@@ -1134,7 +1134,7 @@ function drawParcels(){
 }
 /* ---------- satellite (USGS NAIP imagery, public domain, stored with the app) ---------- */
 const SAT={img:{},cell:[0.03,0.02],x0:-122.75,y0:45.64,ni:5,nj:6};
-function satImg(name){let im=SAT.img[name];if(!im){im=new Image();im.onload=()=>{im.ok=true;drawParcels()};im.onerror=()=>{im.bad=true};im.src='sat/'+name+'.jpg';SAT.img[name]=im}return im}
+function satImg(name){let im=SAT.img[name];if(!im){im=new Image();im.onload=()=>{im.ok=true;drawParcels()};im.onerror=()=>{im.bad=true};im.src=name+'.jpg';SAT.img[name]=im}return im}
 function satDraw(c,name,lx0,ly0,lx1,ly1){const im=satImg(name);if(!im.ok)return false;const [X0,Y1]=P(lx0,ly1),[X1,Y0]=P(lx1,ly0);c.drawImage(im,X0,Y1,X1-X0,Y0-Y1);return true}
 function drawSat(c,zpx){
   satDraw(c,'ov',-122.75,45.64,-122.60,45.76);

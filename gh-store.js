@@ -9,7 +9,7 @@
   'use strict';
   // Which repository? Worked out from the web address: https://OWNER.github.io/REPO/
   const host=location.hostname, seg=location.pathname.split('/').filter(Boolean)[0]||'';
-  const GH=window.GH_REPO||{owner:host.endsWith('.github.io')?host.split('.')[0]:'',repo:host.endsWith('.github.io')?(seg&&!/\.html?$/.test(seg)?seg:host):'',branch:'main',path:'data/db.json'};
+  const GH=window.GH_REPO||{owner:host.endsWith('.github.io')?host.split('.')[0]:'',repo:host.endsWith('.github.io')?(seg&&!/\.html?$/.test(seg)?seg:host):'',branch:'main',path:'db.json'};
   const API='https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/'+GH.path;
   const LS={tok:'ghpoc_token',pend:'ghpoc_pending',local:'ghpoc_local'};
   const tok=()=>{try{return localStorage.getItem(LS.tok)||''}catch{return ''}};
@@ -73,7 +73,7 @@
   // Is the editor key good for this repository?
   const ready=(async()=>{const t=tok();if(t&&GH.owner){try{const r=await fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo,{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+t}});
       if(r.ok){const j=await r.json();canWrite=!!(j.permissions&&(j.permissions.push||j.permissions.admin))}else if(r.status===401)keyProblem()}catch{}}
-    try{await load()}catch(e){console.warn(e)}
+    try{await load()}catch(e){console.warn(e);loaded=true;notify();setTimeout(()=>{const b=document.getElementById('banner');if(b){b.hidden=false;b.textContent='Plan data (db.json) could not be loaded.'}},300)}
     if(canWrite&&pending.length)flush().catch(e=>console.warn(e));
     setInterval(()=>{if(document.visibilityState==='visible'&&!pending.length)load().catch(()=>{})},canWrite?60000:300000);
     keyButton()})();
