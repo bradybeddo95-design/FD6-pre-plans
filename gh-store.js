@@ -6,7 +6,7 @@
      status (Editing first draft -> Field checking -> Complete).
    - Without a key, quick edits and change requests are kept on that device only. */
 (function(){
-  'use strict';
+  'use strict';console.log('gh-store v3');
   // Which repository? Worked out from the web address: https://OWNER.github.io/REPO/
   const host=location.hostname, seg=location.pathname.split('/').filter(Boolean)[0]||'';
   const GH=window.GH_REPO||{owner:host.endsWith('.github.io')?host.split('.')[0]:'',repo:host.endsWith('.github.io')?(seg&&!/\.html?$/.test(seg)?seg:host):'',branch:'main',path:'db.json'};
@@ -38,7 +38,7 @@
     const j=await r.json();let txt;if(j.content&&j.encoding==='base64')txt=b64dec(j.content);else{const r2=await fetch(j.download_url,{cache:'no-store'});txt=await r2.text()}
     return{sha:j.sha,data:JSON.parse(txt)}}
   async function pagesGet(){const r=await fetch(GH.path+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw err('read-failed');return{sha:'',data:await r.json()}}
-  async function load(){let g;try{g=GH.owner?await apiGet():await pagesGet()}catch(e){if(tok()&&e.code==='bad-key')keyProblem();g=await pagesGet()}
+  async function load(){let g;try{g=(GH.owner&&tok())?await apiGet():await pagesGet()}catch(e){if(tok()&&e.code==='bad-key')keyProblem();g=await pagesGet()}
     base=g.data||{};if(g.sha)sha=g.sha;loaded=true;notify()}
 
   let chain=Promise.resolve();
