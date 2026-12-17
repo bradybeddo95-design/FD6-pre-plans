@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>District 6 Pre-Fire Plans</title>
+<meta name="claude:search" content="A fire district's pre-fire plan manager. Request a new plan by address, review drafts, mark plans complete into a searchable library, browse them on a district map with major roads and stations, and quick-edit finished plans with field notes such as Knox box location or gate access. Similar to a pre-incident planning binder or pre-plan database.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working tool for a fire officer; plain, fast, no decoration.
+   IDEA: the rig's pre-plan binder: red cover, tabbed sections, one plan per sheet.
+   PICTURE: the library list and the district map are the picture.
+   COLOUR and TYPE: apparatus red cover band, white sheets, ink; Barlow like the plans.
+   LAYOUT: red band with tabs, then one working view at a time. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ee,#141414);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#151515,#eeeae4);--mut:light-dark(#5f5a55,#a8a29b);--line:light-dark(#dcd7d0,#353330);--red:#c8102e;--redd:light-dark(#9e0c23,#ff5a6e);--amb:light-dark(#9a6400,#f2b33d);--grn:light-dark(#0a7d32,#4fd17c);--blu:light-dark(#2f5d8a,#8db9e6);--hdr:light-dark(#46729e,#2c4a68);--road:light-dark(#b9b2a8,#4a4744);--hwy:light-dark(#8c8479,#7a756f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.hbtns{display:flex;flex:none;gap:10px;align-items:center}.thm{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:22px;padding:0 14px;min-height:44px;font-weight:600;white-space:nowrap}.thm:hover{background:rgba(255,255,255,.26)}
+.top{background:var(--hdr);color:#fff;padding:18px max(4vw,16px) 0}
+.top .row{display:flex;flex-wrap:nowrap;align-items:flex-start;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(28px,4vw,40px)}.top .row>div:first-child{min-width:0}
+.top p{margin:2px 0 0;opacity:.9;font-size:15px}
+.newbtn{flex:none;background:transparent;color:#fff;border:0;border-radius:8px 8px 0 0;padding:10px 16px;font-weight:600;opacity:.88}.newbtn:hover{opacity:1;background:rgba(255,255,255,.12)}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px 8px 0 0;font-weight:600;opacity:.88}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+nav .ct:empty{display:none}nav .ct{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:11px;background:#fff;color:var(--hdr);font-size:13px;text-align:center}
+nav a[aria-current=page] .ct{background:var(--hdr);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.lseg.n3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:640px){.lseg.n3{grid-template-columns:1fr 1fr}.lseg.n3 button:first-child{grid-column:1/-1}}.lseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}.lseg button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit;font-weight:600;font-size:15px;text-align:left;cursor:pointer}.lseg .lc{min-width:28px;padding:2px 8px;border-radius:999px;background:light-dark(#e8eef5,#33404d);color:var(--hdr);font-size:13px;font-weight:700;text-align:center}.lseg button[aria-pressed=true]{background:var(--hdr);border-color:var(--hdr);color:#fff}.lseg button[aria-pressed=true] .lc{background:rgba(255,255,255,.22);color:#fff}@media(max-width:640px){.lseg{grid-template-columns:1fr 1fr}}.dbox{display:flex;flex-direction:column;gap:0}.dttl{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.dchk{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}.dchk label{display:flex;gap:6px;align-items:center;min-height:36px}.dchk input{width:18px;height:18px}.bar select{width:auto;flex:0 0 auto;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}.bar input[type=search]{flex:1 1 260px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;min-height:42px;padding:0 14px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.item:first-child{border-top:0}
+.item:hover{background:light-dark(#faf7f3,#262626)}
+.item b{font-size:18px}
+.item .sub{color:var(--mut);font-size:15px}
+.letter{padding:6px 18px;background:light-dark(#f7f4f0,#191919);font:700 14px "Barlow Condensed",sans-serif;color:var(--mut);border-top:1px solid var(--line)}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.s-complete{color:var(--grn)}.s-draft{color:var(--amb)}.s-review{color:#7b4fc9}.s-fieldchecked{color:#0e8a8a}.s-cantbuild{color:var(--red)}.pgl .cb{color:var(--red);font-weight:700}.qpg{margin-top:6px}.qpg .pgl>b{display:none}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.steps .btn[disabled]{opacity:.55;cursor:default}.steps .done{color:var(--grn);border-color:var(--grn)}.steps .arr{color:var(--mut)}.pfoot{margin:16px 0 8px}.dis{border:1px solid var(--line);border-radius:8px;padding:6px 12px 10px;margin:10px 0 0;display:grid;gap:6px;max-width:520px}.dis legend{font-weight:700;padding:0 4px}.dis label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:32px}.dis input{width:20px;height:20px}.stb{background:none;border:0;padding:4px 2px;font-size:13px;color:var(--mut);text-decoration:underline;cursor:pointer}.s-building{color:var(--blu)}.s-requested{color:var(--mut)}
+.empty{padding:28px 18px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+h2{font-size:28px;margin-bottom:10px}
+h3{font-size:21px;margin:0 0 8px}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+input[type=text],textarea,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+textarea{min-height:90px;resize:vertical}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ok{background:var(--grn);border-color:var(--grn);color:light-dark(#fff,#0b1a10)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:15px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.pzc2{position:fixed;right:12px;bottom:calc(12px + var(--pb,0px));z-index:45;display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.2)}.pzc2 button{min-width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:700;font-size:18px}.pzc2 #pzr{font-size:14px;min-width:56px}
+.bprog{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:2px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.12);padding:8px 16px calc(8px + env(safe-area-inset-bottom));display:grid;gap:6px}.bprog a{color:inherit;text-decoration:none}.pgl{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-size:14px}.pgt{height:10px;border-radius:5px;background:light-dark(#e6e6e6,#3a3a3a);overflow:hidden;margin-top:3px}.pgt i{display:block;height:100%;background:#2b6fd6;border-radius:5px;transition:width .6s}
+#tfb[aria-pressed=true]{background:#1e1e1e;color:#fff;border-color:#1e1e1e}#tfr[aria-pressed=true]{background:#c8102e!important;color:#fff!important;border-color:#c8102e}.tebar{position:fixed;top:max(6px,env(safe-area-inset-top));left:8px;right:8px;max-width:760px;margin:0 auto!important;box-sizing:border-box;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:60;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:2px solid #0a7d32;border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--card)}
+.note{border-left:4px solid var(--amb);padding:10px 14px;background:light-dark(#fff8ea,#2a2312);border-radius:0 8px 8px 0;margin:12px 0}
+.mapwrap{position:relative;height:min(72vh,720px);min-height:380px;background:light-dark(#ebe7e1,#1b1b1b);border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:none}
+.mapwrap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.sw{display:inline-block;width:14px;height:12px;margin-right:6px;vertical-align:-1px;border:1.5px solid}
+.maptip{position:absolute;z-index:5;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap}
+.mapwrap svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.mapctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.mapctl button[aria-pressed=true]{background:#c8102e;color:#fff;border-color:#c8102e}
+.mapwrap.sat .ra,.mapwrap.sat .rh{opacity:.55}
+.mapctl button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:700}
+.maplegend [data-mf]{cursor:pointer;border-radius:5px;padding:2px 5px;margin:-2px -5px;user-select:none}.maplegend [data-mf][aria-pressed=true]{font-weight:600}.sw.ck{width:15px;height:15px;border:2.5px solid var(--ck);border-radius:3px;background:var(--card);position:relative;vertical-align:-3px;box-sizing:border-box}[data-mf][aria-pressed=true] .sw.ck{background:var(--ck)}[data-mf][aria-pressed=true] .sw.ck::after{content:'';position:absolute;left:3px;top:0;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}.maplegend .mfall{cursor:pointer;text-decoration:underline;font-weight:600}
+.maplegend{position:static;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
+.popx{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:15px;background:transparent;color:var(--mut);font-size:15px;line-height:30px;padding:0}.popx:hover{background:var(--line);color:var(--ink)}.pop>b:first-of-type{display:block;padding-right:22px}
+.pop{position:absolute;left:12px;top:12px;max-width:min(360px,calc(100% - 80px));background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 6px 20px #0003}
+.pop b{font-size:18px}
+.phead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.phead h2{font-size:clamp(28px,4vw,40px);margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.back{display:inline-block;margin-bottom:10px;color:var(--mut);text-decoration:none;font-weight:600}
+.frame{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:70vh;display:block}
+.frame.full{position:fixed;inset:0;width:100vw;height:100vh!important;height:100dvh!important;min-height:0;z-index:1000;border:0;border-radius:0}
+.qe{margin-bottom:16px}
+.qrow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.qrow:first-of-type{border-top:0}
+.qrow .lab{font-weight:600}.qrow.qi{grid-template-columns:minmax(0,1fr) auto!important}.qrow.qi .btn{width:auto}
+.vrow{padding:10px 0;border-top:1px solid var(--line)}
+.vrow .ctx{font-size:15px;margin-bottom:6px}
+.vtag{background:#ffd60a;color:#111;padding:0 5px;border-radius:2px;font-weight:600;font-size:13px}
+.ftag{background:var(--grn);color:#fff;padding:0 5px;border-radius:2px;font-weight:600;font-size:13px}
+details>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.pview{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}.pbar{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card)}.pbar .pvt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pdesk{flex:1;overflow:auto;background:#8a8f96;padding:24px 0}.pview iframe{display:block;width:7.7in;max-width:calc(100% - 16px);margin:0 auto;border:0;background:#fff;box-shadow:0 0 0 .4in #fff,0 6px 24px rgba(0,0,0,.4)}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.phgrid figure{margin:0}.phgrid img{width:100%;height:120px;object-fit:cover;border-radius:6px;display:block}.phgrid figcaption{font-size:13px;margin-top:4px}
+.chg{padding:12px 0;border-top:1px solid var(--line)}
+.nlist{max-height:60vh;overflow:auto;border-top:1px solid var(--line)}.nrow.exist{opacity:.8}.risk{display:inline-block;font-size:12px;font-weight:700;padding:0 6px;border-radius:3px;margin-right:4px}.r-High{background:#c8102e;color:#fff}.r-Medium{background:#e0a100;color:#111}.r-Low{background:var(--line);color:var(--ink)}.nrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line)}
+.chg:first-child{border-top:0}
+.prompt{white-space:pre-wrap;font-size:15px;line-height:1.55;max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.dlg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:16px;z-index:10}
+.dlg .card{width:min(560px,100%);max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:20;font-weight:600;max-width:90vw}
+.rl{fill:none;stroke:var(--road);stroke-width:1px;opacity:.8}.mapwrap.sat .rl{opacity:.45}.lbll{font-weight:400}.d6{fill:none;stroke:var(--red);stroke-width:2.5px;stroke-dasharray:8 5}.rh,.ra{fill:none}.rh{stroke:var(--hwy)}.ra{stroke:var(--road)}.lbl{fill:var(--mut);stroke:light-dark(#fff,#232323)}.stb{fill:light-dark(#222,#ddd)}.stt{fill:light-dark(#fff,#111)}.pinl{fill:var(--ink);stroke:light-dark(#fff,#232323)}
+.banner{background:light-dark(#fff3cd,#3a2f0b);border-bottom:1px solid var(--line);padding:8px max(4vw,16px);font-size:15px}
+@media(max-width:600px){.qrow{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.item,.btn{transition:background .15s}}
+.repck{display:inline-block;margin-top:3px;font-size:12px;font-weight:600;color:#fff;background:#148c3c;border-radius:10px;padding:1px 8px;white-space:nowrap}
+</style>
+<script>try{const t=localStorage.getItem('d6theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<script src="gh-store.js"></script>
+<header class="top">
+  <div class="row">
+    <div><h1>District 6 Pre-Fire Plans</h1></div>
+    <div class="hbtns"><button class="thm" id="thm" type="button"></button></div>
+  </div>
+  <nav id="nav" aria-label="Sections">
+    <a href="#library" data-v="library">Library <span class="ct" id="ctLib"></span></a>
+    <a href="#map" data-v="map">Map</a>
+    <a href="#queue" data-v="queue" hidden style="display:none">Work queue <span class="ct" id="ctQ"></span></a>
+    <a href="#standards" data-v="standards" hidden style="display:none">Plan standards</a>
+  </nav>
+</header>
+<div id="banner" class="banner" hidden></div>
+<main id="main"><p class="mut">Loading plans…</p></main>
+<div id="dlg"></div><div id="bprog" class="bprog" hidden role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+$('#thm').onclick=()=>setTheme(dark()?'light':'dark');themeUI();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeUI);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={cantbuild:'Can’t be built',requested:'Requested',building:'Claude building',review:'Editing with Claude',draft:'Field checking',fieldchecked:'Field checked',complete:'Complete'};
+const S={plans:[],changes:[],reqs:[],loaded:false,db:null,sort:'num',sat:(()=>{try{return !!localStorage.getItem('d6sat')}catch{return false}})(),q:'',filter:null,sel:null,qe:false,planHtml:{},prompt:null,base:null};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDT=s=>{if(!s)return'';const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const byWho=p=>p.updatedBy?` by <span data-uid="${esc(p.updatedBy)}">${p.updatedBy==='claude'?'Claude':'…'}</span>`:'';
+const stamp=()=>({who:S.me||'',date:today()});
+const fdate=s=>{if(!s)return'';const d=new Date(/^\d{4}-\d\d-\d\d$/.test(s)?s+'T12:00':s);return isNaN(d)?String(s):d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+const fmtD=s=>{if(!s)return'';const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+const slugify=a=>a.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+const houseNo=a=>{const m=String(a||'').match(/^\s*(\d+)/);return m?+m[1]:Infinity};
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),3200)}
+function banner(t){const b=$('#banner');b.hidden=!t;b.textContent=t||''}
+
+/* ---------- data ---------- */
+(async()=>{try{S.user=await claude.use('user');if(S.user){S.uid=await S.user.id();fillNames();try{const ps=await S.user.profiles([S.uid]);S.me=(ps[S.uid]&&ps[S.uid].name)||''}catch{}}}catch{}})();
+let fnT=0;function fillNames(){clearTimeout(fnT);fnT=setTimeout(async()=>{if(!S.user)return;const els=[...document.querySelectorAll('[data-uid]:not([data-nd])')].filter(e=>e.dataset.uid!=='claude');const ids=[...new Set(els.map(e=>e.dataset.uid))];if(!ids.length)return;try{const ps=await S.user.profiles(ids);els.forEach(e=>{const p=ps[e.dataset.uid];e.dataset.nd=1;e.textContent=(p&&p.name)||'Someone'})}catch{}},50)}
+new MutationObserver(()=>{if(document.querySelector('[data-uid]:not([data-nd]):not([data-uid=claude])'))fillNames()}).observe(document.getElementById('main')||document.body,{childList:true,subtree:true});
+let timer=setTimeout(()=>{if(!S.loaded){banner('Saved plans can’t be reached yet. Showing what is available.');render()}},10000);
+(async()=>{
+  const db=await claude.use('db');
+  if(!db){banner('Saving is unavailable in this view. Open the app on claude.ai while signed in to see and change plans.');S.loaded=true;clearTimeout(timer);render();return}
+  S.db=db;
+  db.collection('plans').onSnapshot(s=>{S.rawPlans=s.docs.map(d=>({id:d.id,...d.data()}));mergeF();if(!s.metadata.fromCache){S.loaded=true;clearTimeout(timer);banner('')}render()},e=>{S.loaded=true;clearTimeout(timer);banner('Plans could not be loaded ('+e.code+').');render()});
+  db.collection('changes').onSnapshot(s=>{S.changes=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  // requests/<uid>: plan requests from people who can view the app but not edit it (only admins can read them all)
+  db.collection('requests').onSnapshot(s=>{S.admin=true;S.reqs=s.docs.map(d=>({uid:d.id,v:d,...d.data()}));render()},()=>{S.admin=false;S.reqs=[];render()});
+  db.collection('field').onSnapshot(s=>{S.field={};s.docs.forEach(d=>S.field[d.id]=d.data());mergeF();render()},()=>{});
+  db.collection('unplaced').onSnapshot(s=>{S.unp={};s.docs.forEach(d=>S.unp[d.id]=d.data());if($('#nlist'))renderNeed()},()=>{});db.collection('existing').onSnapshot(s=>{S.ex={};s.docs.forEach(d=>S.ex[d.id]=d.data());if($('#nlist'))renderNeed();if($('#cv')){drawParcels();drawPop()}const v=view();if(v==='library'||v==='plan')render()},()=>{});
+  db.collection('auto').onSnapshot(s=>{S.auto={};s.docs.forEach(d=>S.auto[d.id]=d.data());if(view()==='queue')render()},()=>{});
+  db.collection('removed').onSnapshot(s=>{S.rm={};s.docs.forEach(d=>S.rm[d.id]=d.data());if($('#nlist'))renderNeed();if($('#cv')){drawParcels();drawPop()}},()=>{});
+})();
+// Field data (quick edits, dissemination) lives in field/<plan id> so Contributors can write it (Brady 12-11)
+S.field={};S.rawPlans=[];
+function mergeF(){S.plans=S.rawPlans.map(p=>{const f=S.field[p.id];if(!f)return p;const o={...p};if(f.quick)o.quick=f.quick;if(f.dissem)o.dissem=f.dissem;if(f.updatedAt&&String(f.updatedAt)>String(p.updatedAt||'')){o.updatedAt=f.updatedAt;o.updatedBy=f.updatedBy}return o})}
+async function saveF(id,data){try{const ref=S.db.collection('field').doc(id);const cur=S.field[id]||{};const p=S.plans.find(x=>x.id===id)||{};await ref.set({quick:p.quick||null,dissem:p.dissem||null,...cur,...data,updatedAt:new Date().toISOString(),...(S.uid?{updatedBy:S.uid}:{})});return true}catch(e){toast('Not saved: '+(e.code||e.message));return false}}
+async function save(id,data){try{await S.db.collection('plans').doc(id).update({...data,updatedAt:new Date().toISOString(),...(S.uid?{updatedBy:S.uid}:{})});return true}catch(e){toast('Not saved: '+(e.code||e.message));return false}}
+
+/* ---------- routing ---------- */
+// PDF QR/link (#td-<plan id>, Brady 12-11): cover the app with "Opening 3D model" until the plan's 3D view is full screen.
+function o3dCover(){if(document.getElementById('o3d'))return;const c=document.createElement('div');c.id='o3d';c.setAttribute('role','status');c.style.cssText='position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:#1f2a36;color:#fff;font:600 18px/1.4 Barlow,system-ui,sans-serif';c.textContent='Opening 3D model…';document.body.append(c);
+  let dt=0;const done=()=>{c.remove();removeEventListener('message',on)};const on=e=>{if(e.data&&e.data.prefire3d===true){clearTimeout(dt);dt=setTimeout(done,1500)}};addEventListener('message',on);setTimeout(done,20000)}
+function view(){let h=location.hash.slice(1);if(h.startsWith('td-')){S.open3d=h.slice(3);S.o3dT=Date.now();o3dCover();h='plan-'+S.open3d;try{history.replaceState(null,'','#'+h)}catch{}}if(h.startsWith('plan-'))return'plan';return['library','map'].includes(h)?h:'library'}
+addEventListener('hashchange',()=>{S.qe=false;render();scrollTo(0,0)});
+document.addEventListener('click',e=>{if(e.target.closest('#newBtn'))openNew();if(e.target.closest('#autoBtn'))toggleAuto();if(e.target.closest('#qref'))refreshQueue()});
+/* Automatic first drafts (Brady 12-17): an hourly scheduled task keeps 3 auto builds going; auto/state.paused stops new starts. A pause left on clears at the 04:00 PT run. */
+function autoCard(){if(S.admin!==true)return '';const st=(S.auto||{}).state||{};const n=S.plans.filter(p=>/Auto first draft/.test(p.requestNotes||'')&&(p.status==='building'||p.status==='requested')).length;
+  return `<div class="card" id="autoCard" style="margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>Automatic first drafts:</b> ${st.paused?'<span style="color:var(--red)">Paused</span>':'Running'} <span class="small mut">· ${n} building</span>${st.paused?`<div class="small mut">No new automatic builds start. Builds already going will finish. Restarts at 4:00 AM if you don't resume.</div>`:''}</div><button class="btn sm${st.paused?' pri':''}" id="autoBtn" type="button">${st.paused?'Resume':'Pause'}</button></div>`}
+async function toggleAuto(){if(!S.db){toast('Saving is unavailable here');return}const st=(S.auto||{}).state||{};const now=new Date().toISOString();
+  try{await S.db.collection('auto').doc('state').set(st.paused?{paused:false,resumedAt:now,...(S.uid?{resumedBy:S.uid}:{})}:{paused:true,pausedAt:now,...(S.uid?{pausedBy:S.uid}:{})});toast(st.paused?'Automatic first drafts resumed':'Automatic first drafts paused')}catch(e){toast('Not saved: '+(e.code||e.message))}}
+async function refreshQueue(){const b=$('#qref');if(b){b.disabled=true;b.textContent='Refreshing…'}try{if(!S.db)throw 0;const [a,c]=await Promise.all([S.db.collection('plans').get(),S.db.collection('changes').get()]);S.rawPlans=a.docs.map(d=>({id:d.id,...d.data()}));mergeF();S.changes=c.docs.map(d=>({id:d.id,...d.data()}));render();toast('Refreshed')}catch(e){location.reload()}}
+
+/* ---------- render ---------- */
+let lastView='';
+// plans Claude is building: progress {pct,step,at} written by Claude as it works
+function progBar(p,cls){if(p.status==='cantbuild')return `<div class="${cls||'pg'}"><div class="pgl"><b>${esc(p.address)}</b> <span class="cb">Can’t be built: ${esc(p.cantWhy||'no reason given')}</span></div></div>`;const g=p.progress||{};const pct=Math.max(0,Math.min(100,+g.pct||0));const age=g.at?Math.round((Date.now()-new Date(g.at))/60000):null;
+  return `<div class="${cls||'pg'}"><div class="pgl"><b>${esc(p.address)}</b> <span>${p.status==='requested'?'Waiting for Claude to start':esc(g.step||'Starting')} · ${pct}%</span>${age!=null&&age>=20?` <span class="mut">(last update ${age<120?age+' min':Math.round(age/60)+' h'} ago)</span>`:''}</div><div class="pgt" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(p.address)} build progress"><i style="width:${p.status==='requested'?0:Math.max(3,pct)}%"></i></div></div>`}
+function drawProg(){const el=$('#bprog');if(!el)return;const bs=S.plans.filter(p=>p.status==='building'||p.status==='requested'||p.status==='cantbuild');
+  if(true){el.hidden=true;el.innerHTML='';document.body.style.paddingBottom='';document.documentElement.style.removeProperty('--pb');return}
+  el.hidden=false;el.innerHTML=bs.map(p=>`<a href="#plan-${esc(p.id)}">${progBar(p)}</a>`).join('');document.body.style.paddingBottom=(el.offsetHeight+8)+'px';document.documentElement.style.setProperty('--pb',el.offsetHeight+'px')}
+setInterval(()=>{if(S.plans.some(p=>p.status==='building'))drawProg()},60000);
+function render(){
+  drawProg();
+  const v=view();
+  document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const done=S.plans.filter(p=>p.status==='complete').length;
+  const work=S.plans.filter(p=>p.status==='requested'||p.status==='building'||p.status==='cantbuild').length+S.changes.filter(c=>c.status!=='done').length;
+  $('#ctLib').textContent='';$('#ctQ').textContent=work||'';
+  if(v==='map'){if(lastView!=='map')renderMap();else drawPins();}
+  else if(v==='plan')renderPlan();
+  else if(v==='queue')renderQueue();
+  else if(v==='standards')renderStandards();
+  else renderLibrary();
+  lastView=v;
+}
+
+function repOld(p){if(!S.ex)return false;const ids=[p.parcel,...(Array.isArray(p.parcels)?p.parcels:[])].filter(Boolean).map(String);if(ids.some(i=>S.ex[i]))return true;try{if(PAR&&PAR.n&&PAR.info)return lotsOf(p.id).some(i=>PAR.info[i]&&S.ex[String(PAR.info[i][0])])}catch{}return false}
+const REPCK='<span class="repck" title="Replaces an old D6 pre-plan">✓ Replaces old D6 plan</span>';
+function row(p){return `<a class="item" href="#plan-${esc(p.id)}"><div><b>${esc(p.address)}${p.city?', '+esc(p.city):''}</b><div class="sub">${[p.name,p.occupancy].filter(Boolean).map(esc).join(' · ')}</div>${repOld(p)?REPCK:''}${p.updatedAt?`<div class="sub small">Modified ${fmtD(p.updatedAt)}${byWho(p)}</div>`:''}</div><div><span class="pill s-${esc(p.status)}">${esc(ST[p.status]||p.status)}</span></div></a>`}
+
+function renderLibrary(){
+  const m=$('#main');
+  const keepFocus=document.activeElement&&document.activeElement.id==='q';
+  if(!S.filter&&S.loaded)S.filter=S.plans.some(p=>p.status==='complete')?'complete':'all';
+  const TAB={review:['review'],draft:['draft','fieldchecked'],complete:['complete']};
+  let list=S.plans.filter(p=>S.filter==='all'||(TAB[S.filter]||[S.filter]).includes(p.status));
+  const dc=S.dchk||[];if(dc.length)list=list.filter(p=>dc.every(k=>(p.dissem||{})[k]));
+  const q=S.q.trim().toLowerCase();
+  if(q)list=list.filter(p=>[p.name,p.address,p.city,p.occupancy,p.parcel,...DIS.filter(([k])=>(p.dissem||{})[k]).map(([,l])=>l)].join(' ').toLowerCase().includes(q));
+  list.sort((a,b)=>houseNo(a.address)-houseNo(b.address)||String(a.address).localeCompare(b.address));
+  const body=list.map(row).join('');
+  const msg=!S.loaded?'Loading plans…':!q&&S.filter!=='all'?'No plans at this step yet.':'No plans match.';
+  m.innerHTML=`<div class="bar"><input type="search" id="q" placeholder="Search name, address, occupancy" value="${esc(S.q)}" aria-label="Search plans">
+  <div class="dbox" role="group" aria-labelledby="dttl"><div id="dttl" class="dttl">Disseminated to</div><span class="dchk">${DIS.map(([k,l])=>`<label><input type="checkbox" data-dk="${k}" ${(S.dchk||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</span></div>
+  
+  <div class="lseg" role="group" aria-label="Show">${[['review','Editing first draft',p=>p.status==='review'],['draft','Field checking',p=>p.status==='draft'||p.status==='fieldchecked'],['complete','Complete',p=>p.status==='complete'],['all','All',p=>true]].map(([f,l,fn])=>`<button data-f="${f}" aria-pressed="${S.filter===f}"><span class="lt">${l}</span><span class="lc">${S.plans.filter(fn).length}</span></button>`).join('')}</div></div>
+  <div class="list">${body||`<div class="empty">${msg}</div>`}</div>`;
+  m.querySelectorAll('[data-dk]').forEach(c=>c.onchange=()=>{S.dchk=[...m.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk);renderLibrary()});
+  const qi=$('#q');qi.oninput=()=>{S.q=qi.value;renderLibrary()};
+  if(keepFocus){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}
+  m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.sort=b.dataset.s;renderLibrary()});
+  m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;renderLibrary()});
+}
+
+/* ---------- queue ---------- */
+/* Plan status flow (Brady): editing with Claude -> First draft complete (yellow, needs field check) -> Field check done -> Complete. */
+const FLOW=['review','draft','fieldchecked','complete'];
+function steps(p){let k=FLOW.indexOf(p.status);if(k<0||S.admin!==true)return '';if(k===2)k=1;
+  const b=(n,i,lab,dn)=>{const done=k>i,next=k===i||(i===1&&k===1);return `<button class="btn sm ${done?'done':next?'ok':''}" id="st${n}" ${next?'':'disabled'}>${done?'✓ ':''}${esc(done?dn:lab)}</button>`};
+  return `<div class="steps" role="group" aria-label="Plan status">${b(1,0,'Editing first draft','Editing first draft')}<span class="arr">›</span>${b(2,1,'Field checking','Field checking')}${k>=1?' <button class="stb" id="stb" type="button">Step back</button>':''}</div>`}
+const DIS=[['printed','Plan books'],['ispy','iSpy'],['cresa','CRESA'],['pub','Pub files'],['jordan',"Jordan's app"]];
+function dissem(p){if(!['draft','fieldchecked','complete'].includes(p.status))return '';const d=p.dissem||{};
+  return `<fieldset class="dis"><legend>Disseminated</legend>${DIS.map(([k,l])=>`<label><input type="checkbox" data-dis="${k}" ${d[k]?'checked':''} ${d[k]&&S.admin!==true?'disabled title="Only the plan manager can uncheck this"':''}> ${l}${d[k]?` <span class="small mut">${fmtD(d[k].at)}${d[k].who?' · '+esc(d[k].who):''}</span>`:''}</label>`).join('')}</fieldset>`}
+function renderQueue(){
+  const byAddr=(a,b)=>houseNo(a.address)-houseNo(b.address)||String(a.address).localeCompare(b.address);
+  const req=S.plans.filter(p=>p.status==='requested'||p.status==='building'||p.status==='cantbuild').sort(byAddr);
+  const open=S.changes.filter(c=>c.status!=='done').sort((a,b)=>String(a.created).localeCompare(b.created));
+  const done=S.changes.filter(c=>c.status==='done').sort((a,b)=>String(b.doneAt||'').localeCompare(a.doneAt||''));
+  const pname=id=>{const p=S.plans.find(x=>x.id===id);return p?(p.address||p.name):id};
+  const chg=c=>`<div class="chg"><div><span class="pill ${c.scope==='all'?'s-review':'s-building'}">${c.scope==='all'?'All plans + standards':'This plan only'}</span> ${c.plan?`<a href="#plan-${esc(c.plan)}">${esc(pname(c.plan))}</a>`:'<span class="mut">General</span>'} <span class="mut small">· ${fmtD(c.created)}</span></div><div>${esc(c.text)}</div>${c.doneNote?`<div class="small mut">Claude: ${esc(c.doneNote)}</div>`:''}${c.status!=='done'?`<button class="btn sm" data-del="${esc(c.id)}">Withdraw</button>`:''}</div>`;
+  $('#main').innerHTML=`
+  <button class="btn pri" id="newBtn" type="button" style="margin-bottom:16px">Generate new plan</button>${autoCard()}
+  <div>
+   <section class="card"><h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">New plan requests (${req.length}) <button class="btn sm" id="qref" type="button">↻ Refresh</button></h3>${S.reqs.flatMap(r=>(r.items||[]).map((it,i)=>({r,it,i}))).sort((x,y)=>byAddr(x.it,y.it)).map(({r,it,i})=>`<div class="chg"><b>${esc(it.address)}${it.city?', '+esc(it.city):''}</b> <span class="pill s-requested">From <span data-uid="${esc(r.uid)}">someone</span></span><div class="small mut">${it.name?esc(it.name)+' · ':''}${it.parcel?'account '+esc(it.parcel)+' · ':''}asked ${fmtD(it.at)}</div>${it.notes?`<div class="small">${esc(it.notes)}</div>`:''}<button class="btn sm pri" data-gacc="${esc(r.uid)}|${i}">Accept and build</button> <button class="btn sm" data-gdec="${esc(r.uid)}|${i}">Decline</button></div>`).join('')}${req.map(p=>`<div class="chg"><a href="#plan-${esc(p.id)}"><b>${esc(p.address)}</b></a> <span class="pill s-${esc(p.status)}">${esc(ST[p.status])}</span><div class="small mut">${p.name?esc(p.name)+' · ':''}${p.parcel?'account '+esc(p.parcel)+' · ':''}requested ${fmtD(p.requestedAt)}</div>${p.requestNotes?`<div class="small">${esc(p.requestNotes)}</div>`:''}${progBar(p,'pg qpg')}</div>`).join('')||''}</section>
+  </div>
+  <section class="card" style="margin-top:16px"><h3>Change requests (${open.length} open)</h3>${open.map(chg).join('')||''}
+  ${done.length?`<details><summary>Done (${done.length})</summary>${done.map(chg).join('')}</details>`:''}</section>
+  <section class="card" style="margin-top:16px" id="need"><h3>Properties needing a pre-plan <span id="ncount" class="mut"></span></h3><p class="small mut" style="margin:2px 0 10px">Commercial, apartment and condo buildings in District 6 with no plan yet, highest risk first.</p>
+  <div class="acts" style="margin-bottom:8px"><input type="search" id="nq" placeholder="Search address or type" value="${esc(S.nq||'')}" aria-label="Search properties" style="flex:1 1 220px"></div>
+  <div class="dbox" role="group" aria-labelledby="rttl" style="margin-bottom:10px"><div id="rttl" class="dttl">Risk</div><span class="dchk">${['High','Medium','Low'].map(l=>`<label><input type="checkbox" data-rk="${l}" ${(S.nrisk||[]).includes(l)?'checked':''}> ${l}</label>`).join('')}</span></div>
+  <div class="lseg" role="group" aria-label="Show" id="ntabs" style="margin-bottom:10px"></div>
+  <div id="nlist" class="nlist"><p class="mut">Loading county records…</p></div></section>`;
+  renderNeed();
+  $('#main').querySelectorAll('[data-gacc],[data-gdec]').forEach(b=>b.onclick=()=>{const [u,i]=(b.dataset.gacc||b.dataset.gdec).split('|');takeGuest(u,+i,!!b.dataset.gacc)});
+  $('#main').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{try{await S.db.collection('changes').doc(b.dataset.del).delete();toast('Withdrawn')}catch(e){toast('Not saved: '+(e.code||e.message))}});
+}
+const NEEDX=new Set(['DUPLEX','MOBILE HOME','CONVENTIONAL','CONDO-INTERIOR']);
+const DIRS=new Set(['N','S','E','W','NE','NW','SE','SW']);
+const tcAddr=a=>a.toLowerCase().split(' ').map(w=>DIRS.has(w.toUpperCase())?w.toUpperCase():/^\d/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+const tcUse=u=>u==='APTS'?'Apartments':u.toLowerCase().replace(/(^|[\s(/-])\w/g,c=>c.toUpperCase());
+let NEED=null;
+/* Risk ranking: occupancy life hazard first, then size, units and building age (older = less likely sprinklered). */
+const RISK=[[/CONVALESCENT|ELDERLY|ASSISTED|GROUP CARE|GENERAL HOSPITAL|DORMITORY/,13,'Care / sleeping'],[/HOTEL|MOTEL/,11,'Hotel / motel'],[/SCHOOL|CLASSROOM|DAY CARE/,11,'School / day care'],[/APTS|MULTIFAMILY|CONDO/i,8,'Residential'],
+  [/CHURCH|AUDITORIUM|CINEMA|THEATER|TAVERN|RESTAURANT|GYMNASIUM|HEALTH CLUB|CLUBHOUSE|FRATERNAL|LIBRARY|ARMORY/,7,'Assembly'],[/MANUFACTURING|SERVICE GARAGE|MINI-LUBE|AUTOMOTIVE|INDUSTRIAL|DISTRIBUTION|WAREHOUSE|FLEX/i,6,'Industrial / storage'],
+  [/SHOPPING|DEPARTMENT|DISCOUNT|RETAIL|MARKET|CONVENIENCE|SHOWROOM|STORE/,5,'Mercantile'],[/OFFICE|BANK|MEDICAL|VETERINARY|BARBER|MORTUARY/,4,'Business'],[/STORAGE|PARKING/,4,'Storage'],[/./,3,'Other']];
+function riskScore(x){const r=RISK.find(([re])=>re.test(x.raw));x.grp=r[2];let s=r[1]*10;const q=x.sq;s+=q>=50000?25:q>=15000?18:q>=5000?10:q>=2000?5:0;
+  if(r[2]==='Residential')s+=Math.min(25,Math.round(x.un/4));if(x.yr&&x.yr<1975)s+=10;else if(x.yr&&x.yr<1995)s+=5;x.score=s;x.lvl=s>=95?'High':s>=70?'Medium':'Low'}
+async function loadNeed(){
+  if(NEED)return NEED;let info={};
+  try{info=PAR&&PAR.info&&Object.keys(PAR.info).length?PAR.info:await (await fetch('parcel-info.json')).json()}catch{return []}
+  const m=new Map();
+  for(const v of Object.values(info)){const [pid,a0,city,use,sq,un,yr]=v;if(!a0||!use||NEEDX.has(use))continue;
+    const addr=tcAddr(String(a0).replace(/\s+UNIT\s+\S+$/i,'').replace(/\s+/g,' ').trim());const k=addr+'|'+city;const e=m.get(k);
+    if(e){e.n++;e.pids.push(String(pid));e.sq+=sq||0;e.un+=un||0;if(yr&&(!e.yr||yr<e.yr))e.yr=yr}else m.set(k,{addr,city:city?tcAddr(String(city)):'',pid:String(pid),pids:[String(pid)],raw:String(use),use:tcUse(String(use).replace(/^CONDO-EXTERIOR$/,'Condos')),n:1,sq:sq||0,un:un||0,yr:yr||0})}
+  NEED=[...m.values()];NEED.forEach(riskScore);return NEED;
+}
+async function setRemoved(pid,on,info){if(!S.db){toast('Saving is unavailable here');return false}const ref=S.db.collection('removed').doc(String(pid));
+  try{if(on){const why=await askWhy([info.address,info.city].filter(Boolean).join(', '));if(!why)return false;await ref.set({...info,why,removedAt:new Date().toISOString(),...(S.uid?{removedBy:S.uid}:{})});toast('Removed as a target hazard')}else{await ref.delete();toast('Restored as a target hazard')}return true}catch(e){toast('Not saved: '+(e.code||e.message));return false}}
+async function renderNeed(){
+  const all=await loadNeed();const box=$('#nlist');if(!box)return;
+  const pids=new Set(S.plans.flatMap(p=>[String(p.parcel||''),...(Array.isArray(p.parcels)?p.parcels.map(String):[])]).filter(Boolean));const ids=new Set(S.plans.map(p=>p.id));
+  const nA=a=>String(a||'').replace(/\s+UNIT\s+\S+$/i,'').replace(/\s+/g,' ').trim().toUpperCase();const pad=new Set(S.plans.map(p=>nA(p.address)).filter(Boolean));const left=all.filter(x=>!pids.has(x.pid)&&!ids.has(slugify(x.addr))&&!pad.has(nA(x.addr)));
+  const sel=$('#nty');if(sel&&sel.options.length<2){const ts=[...new Set(left.map(x=>x.use))].sort();sel.innerHTML='<option value="">All types</option>'+ts.map(t=>`<option${S.nty===t?' selected':''}>${esc(t)}</option>`).join('')}
+  // Brady 12-17: "App plan" tab = properties that already have a plan made in the app
+  const leftS=new Set(left),planOf=x=>{if(x._p)return x._p;const ps=(x.pids||[x.pid]).map(String);return S.plans.find(p=>ps.includes(String(p.parcel||''))||(Array.isArray(p.parcels)&&p.parcels.map(String).some(q=>ps.includes(q))))||S.plans.find(p=>p.id===slugify(x.addr)||nA(p.address)===nA(x.addr))};
+  const appRows=all.filter(x=>!leftS.has(x)),hit=new Set(appRows.map(planOf).filter(Boolean));
+  const extras=S.plans.filter(p=>!hit.has(p)&&p.status!=='cancelled').map(p=>({addr:p.address||p.name||p.id,city:p.city||'',use:p.occupancy||'',pid:String(p.parcel||''),lvl:'',score:-1,sq:0,_p:p}));
+  const rows=left.concat(appRows,extras),isApp=x=>!!x._p||!leftS.has(x);
+  const rm=S.rm||{};const isRm=x=>!isApp(x)&&!!rm[x.pid];const nRm=left.filter(isRm).length;
+  const ex=S.ex||{};const isEx=x=>!isApp(x)&&(x.pids||[x.pid]).some(p=>ex[p])&&!isRm(x);const rk=S.nrisk||[];const rOk=x=>!rk.length||rk.includes(x.lvl)||(!x.lvl&&isApp(x));const tab=S.ntab&&S.ntab!=='pri'?S.ntab:'all';const cnt=f=>rows.filter(x=>rOk(x)&&f(x)).length;
+  document.querySelectorAll('[data-rk]').forEach(c=>c.onchange=()=>{S.nrisk=[...document.querySelectorAll('[data-rk]:checked')].map(x=>x.dataset.rk);renderNeed()});
+  const tb=$('#ntabs');if(tb){tb.innerHTML=[['all','All',cnt(x=>!isRm(x))],['new','No current plan',cnt(x=>!isApp(x)&&!isRm(x)&&!isEx(x))],['app','App plan',cnt(isApp)],['ex','Existing D6 plan',cnt(isEx)],['rm','Removed',cnt(isRm)]].map(([k,l,c])=>`<button data-nt="${k}" aria-pressed="${tab===k}"><span class="lt">${l}</span><span class="lc">${c}</span></button>`).join('');tb.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>{S.ntab=b.dataset.nt;renderNeed()})}
+  const draw=()=>{const q=(S.nq||'').trim().toLowerCase();let list=rows.filter(x=>(!q||(x.addr+' '+x.city+' '+x.use+' '+x.pid).toLowerCase().includes(q)));
+    const bySort=false?(a,b)=>houseNo(a.addr)-houseNo(b.addr)||a.addr.localeCompare(b.addr):(a,b)=>b.score-a.score||b.sq-a.sq;list=list.slice().sort(bySort);
+    list=list.filter(rOk);if(tab==='rm')list=list.filter(isRm);else if(tab==='app')list=list.filter(isApp);else{list=list.filter(x=>!isRm(x));if(tab==='ex')list=list.filter(isEx);else if(tab==='new')list=list.filter(x=>!isApp(x)&&!isEx(x));else list=list.filter(x=>!isApp(x)&&!isEx(x)).concat(list.filter(isEx),list.filter(isApp))}
+    $('#ncount').textContent='('+list.length+')';const st=box.scrollTop;
+    box.innerHTML=list.map(x=>{if(isApp(x)){const pl=planOf(x);return pl?`<div class="nrow"><div><b>${esc(x.addr)}</b>${x.city?', '+esc(x.city):''} <span class="pill s-${esc(pl.status)}">${esc(ST[pl.status]||pl.status||'')}</span><div class="small mut">${x.lvl?`<span class="risk r-${x.lvl}">${x.lvl} risk</span> `:''}${esc(pl.name||x.use||'')}${x.pid?' · account '+esc(x.pid):''}</div></div><div class="acts" style="flex:none"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none" href="#plan-${esc(pl.id)}">Open plan</a></div></div>`:''}const e=isEx(x),k=all.indexOf(x);return `<div class="nrow${e?' exist':''}"><div><b>${esc(x.addr)}</b>${x.city?', '+esc(x.city):''}${e?' <span class="pill s-building">Existing D6 pre-plan · update</span>':''}<div class="small mut"><span class="risk r-${x.lvl}">${x.lvl} risk</span> ${esc(x.use)}${x.sq?' · '+x.sq.toLocaleString()+' sq ft':''}${x.un?' · '+x.un+' units':''}${x.yr?' · built '+x.yr:''} · account ${esc(x.pid)}${x.n>1?' · '+x.n+' parcels':''}</div>${tab==='rm'?`<div class="small" style="margin-top:3px">${rmWhy(rm[x.pid])}</div>`:''}</div><div class="acts" style="flex:none">${tab==='rm'?`<button class="btn sm" data-rw="${k}">${rm[x.pid]&&rm[x.pid].why?'Edit reason':'Add reason'}</button><button class="btn sm" data-rs="${k}">Restore</button>`:`<button class="btn sm" data-mx="${k}" aria-pressed="${e}">${e?'Unmark existing':'Has D6 pre-plan'}</button><button class="btn sm" data-rmv="${k}">Not a target hazard</button><button class="btn sm" data-rq="${k}">Request plan</button>`}</div></div>`}).join('')||`<p class="mut">${tab==='app'?'No plans made in the app yet.':tab==='ex'?'No properties marked yet. Use “Has D6 pre-plan” on a property in the priority list.':tab==='rm'?'Nothing removed. Use “Remove as target hazard” on the map, or “Not a target hazard” here.':'No properties match.'}</p>`;
+    if(tab==='ex'){const u=Object.values(S.unp||{}).sort((a,b)=>String(a.name).localeCompare(String(b.name)));if(u.length)box.insertAdjacentHTML('beforeend',`<details class="unp" style="margin-top:12px"${S.unpOpen?' open':''}><summary style="cursor:pointer;font-weight:600;padding:8px 0">Old plans not matched to a lot (${u.length})</summary>${u.map(x=>`<div class="nrow"><div><b>${esc(x.name)}</b><div class="small mut">${esc(x.source||'')}${x.note?' · '+esc(x.note):''}</div></div></div>`).join('')}</details>`);const dd=box.querySelector('details.unp');if(dd)dd.ontoggle=()=>{S.unpOpen=dd.open}}
+    box.querySelectorAll('[data-rmv]').forEach(b=>b.onclick=async()=>{const x=all[+b.dataset.rmv];b.disabled=true;if(!await setRemoved(x.pid,true,{address:x.addr,city:x.city,use:x.use}))b.disabled=false});
+    box.querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{const x=all[+b.dataset.rw];setWhy(x.pid,x.addr+(x.city?', '+x.city:''))});
+    box.querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{const x=all[+b.dataset.rs];b.disabled=true;if(!await setRemoved(x.pid,false))b.disabled=false});
+    box.scrollTop=st;
+    box.querySelectorAll('[data-rq]').forEach(b=>b.onclick=async()=>{const x=all[+b.dataset.rq];b.disabled=true;if(!await createRequest({address:x.addr,city:x.city,parcel:x.pid,name:'',notes:x.use+' (from the county parcel list)'+(isEx(x)?'. Existing District 6 pre-plan: simple update.':'')}))b.disabled=false});
+    box.querySelectorAll('[data-mx]').forEach(b=>b.onclick=async()=>{const x=all[+b.dataset.mx];if(!S.db){toast('Saving is unavailable here');return}b.disabled=true;const ref=S.db.collection('existing').doc(x.pid);
+      try{if(isEx(x)){await ref.delete();toast('Unmarked')}else{await ref.set({address:x.addr,city:x.city,use:x.use,markedAt:new Date().toISOString(),...(S.uid?{markedBy:S.uid}:{})});toast('Marked: moved to the bottom as an update')}}catch(e){b.disabled=false;toast('Not saved: '+(e.code||e.message))}})};
+  draw();
+  const nq=$('#nq');if(nq)nq.oninput=()=>{S.nq=nq.value;draw()};
+  if(sel)sel.onchange=()=>{S.nty=sel.value;draw()};
+  const so=$('#nso');if(so)so.onchange=()=>{S.nsort=so.value;draw()};
+}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied. Paste it in the project chat.')}catch{toast(t)}}
+
+/* ---------- standards ---------- */
+async function renderStandards(){
+  const rules=S.changes.filter(c=>c.scope==='all').sort((a,b)=>String(b.created).localeCompare(a.created));
+  $('#main').innerHTML=`<div class="grid2" style="align-items:start"><section><h2>Plan standards</h2><p class="mut">The rules Claude follows for every new plan. Any change marked “all plans” is written in here and applied to every plan in the library.</p><div class="prompt" id="pt">Loading…</div></section>
+  <section>${S.admin===true?'':'<!--'}<div class="card"><h3>Add or change a standard</h3><form id="rf"><label for="rt">What should every plan do differently?</label><textarea id="rt" required placeholder="Example: show the PIV location on the map with a green square"></textarea><p><button class="btn pri">Send to queue</button></p></form></div>${S.admin===true?'':'-->'}
+  <div class="card" style="margin-top:16px"><h3>Standard changes</h3>${rules.map(c=>`<div class="chg"><span class="pill ${c.status==='done'?'s-complete':'s-review'}">${c.status==='done'?'Applied':'Waiting'}</span> <span class="small mut">${fmtD(c.created)}</span><div>${esc(c.text)}</div></div>`).join('')||'<p class="mut">None yet.</p>'}</div></section></div>`;
+  if($('#rf'))$('#rf').onsubmit=async e=>{e.preventDefault();const t=$('#rt').value.trim();if(t&&await addChange('',t,'all'))renderStandards()};
+  if(S.prompt===null){try{S.prompt=await (await fetch('prompt.txt')).text()}catch{S.prompt='The standards file could not be loaded.'}}
+  const pt=$('#pt');if(pt)pt.textContent=S.prompt;
+}
+const WORK='Work the pre-fire app queue: build the requested plans, apply the open change requests, then update the app.';
+let CM=null;
+(async()=>{try{CM=await claude.use('comments')}catch{}})();
+async function pingClaude(text){try{if(!CM)CM=await claude.use('comments');if(!CM)return false;if(await CM.canSendToClaude()!=='available')return false;const anchor=await CM.anchorFor(document.querySelector('.top h1'));await CM.sendToClaude({anchor,text});return true}catch{return false}}
+async function sendOrCopy(text){if(await pingClaude(text)){toast('Sent to Claude, who is starting on it');return true}await copy(text);return false}
+async function createRequest(f){
+  if(!S.db){toast('Saving is unavailable here');return false}
+  const address=String(f.address||'').trim().replace(/\s+/g,' ');const id=slugify(address);if(!id)return false;
+  if(S.plans.some(p=>p.id===id)){toast('That address already has a plan');location.hash='plan-'+id;return true}
+  const parcel=String(f.parcel||'').trim();const now=new Date().toISOString();
+  const ping=()=>pingClaude('Pre-fire app: new plan request for '+address+(f.city?', '+f.city:'')+(parcel?' (account '+parcel+')':'')+(f.notes?'. Notes: '+String(f.notes).slice(0,400):'')+'.\n'+WORK);
+  try{await S.db.collection('plans').doc(id).set({address,city:String(f.city||'').trim(),name:String(f.name||'').trim(),parcel,...(Array.isArray(f.parcels)&&f.parcels.length>1?{parcels:f.parcels.map(String)}:{}),requestNotes:String(f.notes||'').trim(),status:'requested',requestedAt:now,updatedAt:now,...(S.uid?{updatedBy:S.uid,requestedBy:S.uid}:{})})}catch(err){if(/permission|invalid_argument/i.test(String(err.code||err.message)))return guestRequest(f,address,parcel,now);toast('Not saved: '+(err.code||err.message));return false}
+  if(await ping())toast('Requested and sent to Claude, who is starting on it');else{await copy(WORK);toast('Requested. Claude could not be reached from here, so the message is copied: paste it in the project chat.')}
+  location.hash='plan-'+id;return true;
+}
+// viewers who can't edit the app: the request goes to requests/<their id> for an admin to accept
+async function guestRequest(f,address,parcel,now){
+  if(!S.uid){toast('Sign in to claude.ai to request a plan');return false}
+  const ref=S.db.collection('requests').doc(S.uid);
+  try{const snap=await ref.get();const old=snap.exists&&Array.isArray(snap.data().items)?snap.data().items:[];
+    if(old.some(x=>x.address===address)){toast('You already requested that address');return true}
+    const item={address,city:String(f.city||'').trim(),name:String(f.name||'').trim(),parcel,notes:String(f.notes||'').trim().slice(0,600),at:now};
+    if(Array.isArray(f.parcels)&&f.parcels.length>1)item.parcels=f.parcels.map(String);
+    await ref.set({items:[...old,item].slice(-20),updatedAt:now})}catch(err){if(/permission|invalid_argument/i.test(String(err.code||err.message))){await copy('Pre-fire plan request: '+address+(f.city?', '+f.city:'')+(parcel?' (account '+parcel+')':'')+(f.notes?'. Notes: '+String(f.notes).slice(0,400):''));toast('Your link can only view the app, so the request is copied. Text or email it to the plan manager.');return true}toast('Not saved: '+(err.code||err.message));return false}
+  toast('Request sent. The plan manager will review it and start the plan.');return true;
+}
+async function takeGuest(uid,i,accept){
+  const r=S.reqs.find(x=>x.uid===uid);if(!r)return;const it=(r.items||[])[i];if(!it)return;
+  if(accept&&!(await createRequest({...it,notes:it.notes})))return;
+  const rest=(r.items||[]).filter((_,k)=>k!==i);const ref=S.db.collection('requests').doc(uid);
+  try{if(rest.length)await ref.set({items:rest,updatedAt:new Date().toISOString()});else await ref.delete()}catch(e){toast('Not saved: '+(e.code||e.message))}
+}
+async function addChange(plan,text,scope){if(!S.db){toast('Saving is unavailable here');return false}const ping=pingClaude('Pre-fire app: new change request'+(plan?' for '+plan:'')+' ('+(scope==='all'?'all plans + standards':'this plan only')+'): '+text.slice(0,600)+'\nWork the queue.');try{await S.db.collection('changes').add({plan,text,scope,status:'open',created:new Date().toISOString()});toast((await ping)?'Sent to Claude, who is starting on it':(window.GH_POC&&!GH_POC.canWrite()?'Saved on this device only':'Change request saved'));return true}catch(e){toast('Not saved: '+(e.code||e.message));return false}}
+
+/* ---------- new plan ---------- */
+function askWhy(where,cur){return new Promise(res=>{const d=$('#dlg');   // Brady 12-15: removing a lot as a target hazard needs a reason
+  d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rwt"><div class="card"><h2 id="rwt">${cur?'Edit reason':'Remove as target hazard?'}</h2><p style="margin:8px 0 4px"><b>${esc(where||'')}</b></p><label for="rwx">Why doesn't it need a pre-plan?</label><textarea id="rwx" rows="3" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid var(--line,#ccc);border-radius:6px" placeholder="e.g. Coffee stand, no interior access">${esc(cur||'')}</textarea><p class="acts" style="margin-top:16px"><button class="btn pri" id="rwy" disabled>${cur?'Save':'Remove'}</button><button type="button" class="btn" id="rwn">Cancel</button></p></div></div>`;
+  const t=$('#rwx'),y=$('#rwy');const close=v=>{d.innerHTML='';res(v)};const chk=()=>{y.disabled=!t.value.trim()};t.oninput=chk;chk();t.focus();
+  $('#rwn').onclick=()=>close(null);d.querySelector('.dlg').onclick=e=>{if(e.target.classList.contains('dlg'))close(null)};y.onclick=()=>{const v=t.value.trim();if(v)close(v)}})}
+function rmWhy(r){return r&&r.why?`Why: ${esc(r.why)}`:'<span style="color:#c8102e">No reason given</span>'}
+async function setWhy(pid,where){const r=(S.rm||{})[String(pid)];if(!r||!S.db)return;const v=await askWhy(where,r.why||' ');if(!v)return;try{await S.db.collection('removed').doc(String(pid)).update({why:v,whyAt:new Date().toISOString()});toast('Reason saved')}catch(e){toast('Not saved: '+(e.code||e.message))}}
+function confirmReq(f,done){   // Brady 12-10: map requests get a one-tap confirm, no address form
+  const d=$('#dlg');const n=(f.parcels||[]).length;const where=f.address?esc(f.address)+(f.city?', '+esc(f.city):''):'County account '+esc(f.parcel)+' (no street address on file)';
+  d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cft"><div class="card"><h2 id="cft">Request a pre-fire plan?</h2><p style="margin:8px 0 4px"><b>${where}</b></p>${n>1?`<p class="small mut" style="margin:0">${n} lots combined into one plan</p>`:''}<p class="acts" style="margin-top:16px"><button class="btn pri" id="cfy">Request</button><button type="button" class="btn" id="cfn">Cancel</button></p></div></div>`;
+  const close=()=>d.innerHTML='';$('#cfn').onclick=close;d.querySelector('.dlg').onclick=e=>{if(e.target.classList.contains('dlg'))close()};
+  $('#cfy').focus();$('#cfy').onclick=async()=>{const b=$('#cfy');b.disabled=true;b.textContent='Requesting…';const ok=await createRequest({...f,address:f.address||('Account '+f.parcel)});close();if(done)done(ok)}}
+function openNew(pre={}){
+  const d=$('#dlg');
+  d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nt"><div class="card"><h2 id="nt">Request a new pre-fire plan</h2><p class="mut small">Claude pulls the permit drawings from the county by address, builds the plan to your standards, and puts it in the work queue for your review.</p>
+  <form id="nf"><label for="na">Street address</label><input type="text" id="na" required placeholder="1304 NE 154th St" autocomplete="off" value="${esc(pre.address||'')}">
+  <label for="nc">City</label><input type="text" id="nc" value="${esc(pre.city||'Vancouver')}">
+  <label for="nn">Business or building name (optional)</label><input type="text" id="nn">
+  <label for="np">County account / parcel number (optional)</label><input type="text" id="np" inputmode="numeric" value="${esc(pre.parcel||'')}">
+  <label for="nr">Notes for Claude (optional)</label><textarea id="nr" placeholder="Priority, known hazards, which buildings matter most">${esc(pre.notes||'')}</textarea>
+  <p class="acts"><button class="btn pri">Request and start building</button><button type="button" class="btn" id="nx">Cancel</button></p></form></div></div>`;
+  const close=()=>d.innerHTML='';
+  $('#nx').onclick=close;d.querySelector('.dlg').onclick=e=>{if(e.target.classList.contains('dlg'))close()};
+  $('#na').focus();
+  $('#nf').onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;
+    if(await createRequest({address:$('#na').value,city:$('#nc').value,name:$('#nn').value,parcel:$('#np').value,parcels:pre.parcels,notes:$('#nr').value}))close();else if(b)b.disabled=false};
+}
+
+/* ---------- plan view ---------- */
+const keyOf=t=>t.replace(/\s+/g,' ').replace(/:\s*$/,'').trim();
+function parsePlan(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const lines=[];doc.querySelectorAll('li').forEach(li=>{const b=li.firstElementChild;if(b&&b.tagName==='B'&&li.firstChild===b){const k=keyOf(b.textContent);let t='';let n=b.nextSibling;while(n){t+=n.textContent;n=n.nextSibling}lines.push({k,t:t.replace(/\s+/g,' ').trim()})}});
+  const verifies=[...doc.querySelectorAll('.v')].map(v=>{const c=v.closest('li,p,figcaption,td,div')||v.parentElement;return keyOf((c?c.textContent:'').replace(/verify( address)?/g,'')).slice(0,220)});
+  return{doc,lines,verifies};
+}
+const SVGNS='http://www.w3.org/2000/svg';
+const mapSvg=d=>d.querySelector('.fig svg')||d.querySelector('svg');
+const placeable=d=>[...d.querySelectorAll('svg[viewBox]')].filter(v=>!v.classList.contains('narrow')&&!(v.parentElement&&v.parentElement.closest('svg'))&&!v.closest('[id^="v3"]')&&!(+v.getAttribute('width')>0&&+v.getAttribute('width')<60));
+function unitSvg(d,u){const ps=placeable(d);return u.m==null?mapSvg(d):ps[u.m]}
+const ICONS={knox:['Knox box','#f28c00','K'],lock:['Lock box','#f28c00','L'],fdc:['FDC','#c8102e','FDC'],riser:['Sprinkler riser','#c8102e','R'],facp:['Fire alarm panel','#c8102e','FA'],gas:['Gas shutoff','#d49a00','G'],elec:['Electric shutoff','#2f5d8a','E'],water:['Water shutoff','#1a7fc1','W'],gate:['Gate','#555','GT'],hyd:['Hydrant','#c8102e','H'],stair:['Stair','#555','S'],roof:['Roof access','#555','RA'],stand:['Standpipe','#c8102e','SP'],piv:['PIV','#c8102e','PIV'],rtu:['Rooftop unit','#6b4f2a','RTU'],fw:['Fire wall','#c8102e','FW'],haz:['Hazard','#c8102e','!'],elev:['Elevator','#555','EL'],other:['Other','#0a7d32','•']};
+const ICON_OF=k=>{k=String(k||'').toLowerCase();return /knox/.test(k)?'knox':/lock ?box/.test(k)?'lock':/fdc|connection/.test(k)?'fdc':/riser|sprinkler/.test(k)?'riser':/alarm|facp|annunc/.test(k)?'facp':/gas/.test(k)?'gas':/electric|power|panel/.test(k)?'elec':/water/.test(k)?'water':/gate/.test(k)?'gate':/hydrant/.test(k)?'hyd':/standpipe/.test(k)?'stand':/\bpiv\b/.test(k)?'piv':/rooftop|rtu/.test(k)?'rtu':/fire wall|firewall/.test(k)?'fw':/roof access|ladder|hatch/.test(k)?'roof':/elevator/.test(k)?'elev':/stair/.test(k)?'stair':/hazard|haz/.test(k)?'haz':null};
+// Brady 12-11: the gate icon is a bar with small "GATE" text above it
+function gateGlyph(d,host,cx,cy,s,cls){const w=s*.85,P=`M${cx-w},${cy}H${cx+w}`;
+  const hit=d.createElementNS(SVGNS,'rect');const ha={x:cx-w-s*.15,y:cy-s*.75,width:2*w+s*.3,height:s*1.05,fill:'transparent'};for(const k in ha)hit.setAttribute(k,ha[k]);if(cls)hit.setAttribute('class',cls);host.append(hit);
+  [['#fff',s*.42],['#333',s*.24]].forEach(([c,sw])=>{const pa=d.createElementNS(SVGNS,'path');const at={d:P,fill:'none',stroke:c,'stroke-width':sw.toFixed(2),'stroke-linecap':'round'};for(const k in at)pa.setAttribute(k,at[k]);if(cls)pa.setAttribute('class',cls);host.append(pa)});
+  const tx=d.createElementNS(SVGNS,'text');const ta={x:cx,y:cy-s*.32,'text-anchor':'middle','font-size':(s*.42).toFixed(2),'font-weight':'800',fill:'#333',stroke:'#fff','stroke-width':(s*.12).toFixed(2),'paint-order':'stroke','letter-spacing':(s*.03).toFixed(2)};for(const k in ta)tx.setAttribute(k,ta[k]);if(cls)tx.setAttribute('class',cls);tx.textContent='GATE';host.append(tx)}
+function findLegend(sv){   // the map legend: the <g> holding the "Hydrant" key text whose first child is the box <rect>
+  for(const tx of sv.querySelectorAll('text')){if(!/hydrant/i.test(tx.textContent))continue;let g=tx.parentElement;
+    while(g&&g!==sv){const r=g.firstElementChild;if(g.tagName==='g'&&r&&r.tagName==='rect'&&+r.getAttribute('height')>20)return g;g=g.parentElement}}return null}
+function legendIcons(d,sv,kinds){   // Brady 12-10: placed icons are icon-only on the map; their names go in the legend
+  sv.querySelectorAll('.qleg').forEach(e=>e.remove());const L=findLegend(sv);
+  if(L&&L.dataset.qh){const r=L.firstElementChild;r.setAttribute('height',L.dataset.qh);if(L.dataset.qt!=null)L.setAttribute('transform',L.dataset.qt);delete L.dataset.qh}
+  if(!kinds.length)return;
+  let host=L,x0,y,step,fsz;
+  if(L){const r=L.firstElementChild;const tx=[...L.querySelectorAll(':scope>text')].filter(e=>e.getAttribute('y')!=null);
+    const ys=tx.map(e=>+e.getAttribute('y')).sort((a,b)=>a-b);const xs=tx.map(e=>+(e.getAttribute('x')||0));
+    step=ys.length>1?Math.min(...ys.slice(1).map((v,k)=>v-ys[k]).filter(v=>v>2))||12:12;x0=xs.sort((a,b)=>a-b)[Math.floor(xs.length/2)]||24;
+    fsz=parseFloat(tx[0]&&(tx[0].getAttribute('font-size')||getComputedStyle(tx[0]).fontSize))||10;
+    const h=+r.getAttribute('height'),ry=+(r.getAttribute('y')||0);y=ry+h+step*.55;L.dataset.qh=h;L.dataset.qt=L.getAttribute('transform')||'';
+    r.setAttribute('height',h+step*kinds.length);
+    const vb=(sv.getAttribute('viewBox')||'0 0 400 400').split(/[\s,]+/).map(Number);
+    try{const bb=L.getBBox(),m=L.getCTM(),sm=sv.getCTM();const k=(m&&sm)?m.d/sm.d:1;const bottom=(L.getBoundingClientRect().bottom-sv.getBoundingClientRect().top)/sv.getBoundingClientRect().height*vb[3]+vb[1];
+      const over=bottom-(vb[1]+vb[3])+2;if(over>0)L.setAttribute('transform','translate(0 '+(-over).toFixed(1)+') '+(L.dataset.qt||''))}catch{}}
+  else{const vb=(sv.getAttribute('viewBox')||'0 0 400 400').split(/[\s,]+/).map(Number);fsz=Math.max(vb[2],vb[3])/70;step=fsz*1.4;
+    host=d.createElementNS(SVGNS,'g');host.setAttribute('class','qleg');sv.append(host);const bx=vb[0]+fsz,by=vb[1]+vb[3]-fsz-step*kinds.length-fsz*.6;
+    const r=d.createElementNS(SVGNS,'rect');const ra={x:bx,y:by,width:fsz*11,height:step*kinds.length+fsz*.6,fill:'var(--bg,#fff)',stroke:'var(--line,#ccc)'};for(const k in ra)r.setAttribute(k,ra[k]);host.append(r);x0=bx+fsz*2.4;y=by+step*.75}
+  kinds.forEach((kd,n)=>{const ic=ICONS[kd]||ICONS.other,yy=y+n*step,s=step*.7,w=s*Math.max(1,ic[2].length*.6),cx=x0-step*.9;
+    if(kd==='gate')gateGlyph(d,host,cx,yy-s*.25,s*.7,'qleg');else{
+    const r=d.createElementNS(SVGNS,'rect');const ra={class:'qleg',x:cx-w/2,y:yy-s*.75,width:w,height:s,rx:s*.22,fill:ic[1]};for(const k in ra)r.setAttribute(k,ra[k]);host.append(r);
+    const c=d.createElementNS(SVGNS,'text');const ca={class:'qleg',x:cx,y:yy-s*.25,'text-anchor':'middle','dominant-baseline':'middle','font-size':(s*.6).toFixed(2),'font-weight':'800',fill:'#fff'};for(const k in ca)c.setAttribute(k,ca[k]);c.textContent=ic[2];host.append(c);}
+    const l=d.createElementNS(SVGNS,'text');const la={class:'qleg',x:x0,y:yy,'font-size':fsz,fill:'var(--ink,#111)'};for(const k in la)l.setAttribute(k,la[k]);l.textContent=ic[0];host.append(l)})}
+function fsOf(sv){const vb=(sv.getAttribute('viewBox')||'0 0 400 400').split(/[\s,]+/).map(Number);let fs=Math.max(vb[2]||400,vb[3]||400)/60;try{const c=sv.getScreenCTM();if(c&&c.a>0)fs=15/c.a}catch{}return fs}
+function iconInto(d,gi,kind,x,y,fs){const ic=ICONS[kind]||ICONS.other,s=fs*.82,w=s*Math.max(1,ic[2].length*.6);
+  if(kind==='gate'){gateGlyph(d,gi,x,y,s*1.4);return}
+  const r=d.createElementNS(SVGNS,'rect');const ra={x:x-w/2,y:y-s/2,width:w,height:s,rx:s*.22,fill:ic[1],stroke:'#fff','stroke-width':(fs*.07).toFixed(2)};for(const k in ra)r.setAttribute(k,ra[k]);gi.append(r);
+  const tt=d.createElementNS(SVGNS,'text');const ta={x,y:y+fs*.03,'text-anchor':'middle','dominant-baseline':'middle','font-size':(fs*.5).toFixed(2),'font-weight':'800',fill:'#fff'};for(const k in ta)tt.setAttribute(k,ta[k]);tt.textContent=ic[2];gi.append(tt)}
+function drawUnits(d,units){
+  placeable(d).forEach(v=>v.querySelectorAll('g.qu').forEach(g=>g.remove()));
+  {const by=new Map();(units||[]).forEach(u=>{if(!u.i)return;const sv=unitSvg(d,u);if(!sv)return;if(!by.has(sv))by.set(sv,[]);const a=by.get(sv);if(!a.includes(u.i))a.push(u.i)});
+   placeable(d).forEach(sv=>{try{legendIcons(d,sv,by.get(sv)||[])}catch(e){console.warn(e)}})}
+  (units||[]).forEach((u,i)=>{const sv=unitSvg(d,u);if(!sv)return;
+    let g=sv.querySelector(':scope>g.qu');if(!g){g=d.createElementNS(SVGNS,'g');g.setAttribute('class','qu');sv.append(g)}
+    const fs=fsOf(sv);
+    if(u.i){const ic=ICONS[u.i]||ICONS.other;const gi=d.createElementNS(SVGNS,'g');gi.setAttribute('data-qu',i);gi.setAttribute('style','cursor:pointer');
+      iconInto(d,gi,u.i,u.x,u.y,fs);if(u.r||(u.z&&u.z!==1))gi.setAttribute('transform',`translate(${u.x} ${u.y}) rotate(${u.r||0}) scale(${u.z||1}) translate(${-u.x} ${-u.y})`);
+      gi.append(d.createElementNS(SVGNS,'title'));gi.lastChild.textContent=u.t?ic[0]+': '+u.t:ic[0];
+      g.append(gi);return}
+    const t=d.createElementNS(SVGNS,'text');const a={x:u.x,y:u.y,'text-anchor':'middle','dominant-baseline':'middle','font-size':fs.toFixed(2),'font-weight':'700',fill:'#0a7d32',stroke:'#fff','stroke-width':(fs*.25).toFixed(2),'paint-order':'stroke','data-qu':i,style:'cursor:pointer'};for(const k in a)t.setAttribute(k,a[k]);t.textContent=u.t;g.append(t)});
+}
+/* ---------- unit lines (Brady 12-12): erase or draw wall lines on floor layouts; q.walls=[{a:'add'|'del',m?,w?,x1,y1,x2,y2,c?,s?,who,date}] ---------- */
+const SHP=/^(rect|polygon|polyline|line|path)$/i;
+function wallSvg(d,w){const ps=placeable(d);return w.m==null?mapSvg(d):ps[w.m]}
+function drawWalls(d,walls){
+  placeable(d).forEach(v=>v.querySelectorAll(':scope>g.qw').forEach(g=>g.remove()));
+  const by=new Map();(walls||[]).forEach((w,i)=>{const sv=wallSvg(d,w);if(!sv)return;if(!by.has(sv))by.set(sv,[]);by.get(sv).push([w,i])});
+  by.forEach((L,sv)=>{const g=d.createElementNS(SVGNS,'g');g.setAttribute('class','qw');
+    // covers go right after the last drawn shape, so room labels and icons stay on top
+    const kids=[...sv.children].filter(e=>SHP.test(e.tagName)&&!e.closest('.qu,.qw,.qprev'));const last=kids[kids.length-1];
+    if(last)last.after(g);else sv.append(g);
+    const sw=(()=>{const a=kids.filter(e=>/ink/.test(e.getAttribute('stroke')||'')).map(e=>+e.getAttribute('stroke-width')).filter(v=>v>0).sort((a,b)=>a-b);return a.length?a[Math.floor(a.length/2)]:0.8})();
+    L.forEach(([w,i])=>{const l=d.createElementNS(SVGNS,'line');let x1=w.x1,y1=w.y1,x2=w.x2,y2=w.y2;if(w.a==='del'){const L0=Math.hypot(x2-x1,y2-y1)||1,k=Math.min(.45,(w.s||sw)*.6/L0),dx=(x2-x1)*k,dy=(y2-y1)*k;x1+=dx;y1+=dy;x2-=dx;y2-=dy}const at={x1,y1,x2,y2,'data-qw':i,'stroke-linecap':w.a==='del'?'butt':'round'};
+      if(w.a==='del'){at.stroke=w.c||'var(--bldg)';at['stroke-width']=((w.s||sw)*2.2).toFixed(2)}else{at.stroke='var(--ink)';at['stroke-width']=(w.s||sw).toFixed(2)}
+      for(const k in at)l.setAttribute(k,at[k]);g.append(l)})});
+}
+// every straight wall piece in a drawing, split where other lines meet it
+function wallSegs(sv){const inv=sv.getCTM().inverse();const out=[];
+  sv.querySelectorAll('rect,polygon,polyline,line').forEach(e=>{if(e.closest('.qu,.qw,.qprev,.qleg,text'))return;const st=(e.getAttribute('stroke')||getComputedStyle(e).stroke||'none').toLowerCase();
+    if(st==='none'||/^#fff|white|rgb\(255, ?255, ?255\)/.test(st))return;const sw=+e.getAttribute('stroke-width')||1;
+    let m;try{m=inv.multiply(e.getCTM())}catch{return}const T=(x,y)=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f];let P=[],closed=true;const t=e.tagName.toLowerCase();
+    if(t==='rect'){const x=+e.getAttribute('x')||0,y=+e.getAttribute('y')||0,w=+e.getAttribute('width')||0,h=+e.getAttribute('height')||0;P=[T(x,y),T(x+w,y),T(x+w,y+h),T(x,y+h)]}
+    else if(t==='line'){P=[T(+e.getAttribute('x1')||0,+e.getAttribute('y1')||0),T(+e.getAttribute('x2')||0,+e.getAttribute('y2')||0)];closed=false}
+    else{const n=(e.getAttribute('points')||'').trim().split(/[\s,]+/).map(Number);for(let k=0;k+1<n.length;k+=2)P.push(T(n[k],n[k+1]));closed=t==='polygon'}
+    const fill=(e.getAttribute('fill')||'').trim();
+    for(let k=0;k+1<P.length+(closed?1:0);k++){const a=P[k],b=P[(k+1)%P.length];if(Math.hypot(b[0]-a[0],b[1]-a[1])>0.3)out.push({a,b,sw,fill:/^none$/i.test(fill)||!fill?null:fill,el:e})}});
+  const pts=[];out.forEach(s=>pts.push(s.a,s.b));
+  const cut=[];out.forEach((s,si)=>{const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],L2=dx*dx+dy*dy,L=Math.sqrt(L2);const ts=[0,1];
+    pts.forEach(p=>{const t=((p[0]-s.a[0])*dx+(p[1]-s.a[1])*dy)/L2;if(t<=.01||t>=.99)return;const d2=Math.abs((p[0]-s.a[0])*dy-(p[1]-s.a[1])*dx)/L;if(d2<.25)ts.push(t)});
+    out.forEach((o,oi)=>{if(oi===si)return;const ex=o.b[0]-o.a[0],ey=o.b[1]-o.a[1],den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)return;const t=((o.a[0]-s.a[0])*ey-(o.a[1]-s.a[1])*ex)/den,u=((o.a[0]-s.a[0])*dy-(o.a[1]-s.a[1])*dx)/den;if(t>.01&&t<.99&&u>-.01&&u<1.01)ts.push(t)});
+    ts.sort((x,y)=>x-y);for(let k=0;k+1<ts.length;k++){if(ts[k+1]-ts[k]<1e-3)continue;cut.push({a:[s.a[0]+dx*ts[k],s.a[1]+dy*ts[k]],b:[s.a[0]+dx*ts[k+1],s.a[1]+dy*ts[k+1]],sw:s.sw,fill:s.fill,el:s.el})}});
+  return cut}
+const segDist=(p,s)=>{const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],L2=dx*dx+dy*dy||1;let t=((p[0]-s.a[0])*dx+(p[1]-s.a[1])*dy)/L2;t=Math.max(0,Math.min(1,t));const q=[s.a[0]+dx*t,s.a[1]+dy*t];return[Math.hypot(p[0]-q[0],p[1]-q[1]),q]};
+function snapPt(p,segs,tol){let best=null,bd=tol;segs.forEach(s=>[s.a,s.b].forEach(v=>{const dd=Math.hypot(v[0]-p[0],v[1]-p[1]);if(dd<bd){bd=dd;best=v}}));if(best)return{p:best.slice(),v:true};
+  bd=tol*.8;segs.forEach(s=>{const [dd,q]=segDist(p,s);if(dd<bd){bd=dd;best=q}});return best?{p:best,on:true}:{p}}
+function snapEnd(a,p,segs,tol){const s=snapPt(p,segs,tol);if(s.v)return s.p;
+  // keep the line square with the building: lock to the nearest wall direction
+  const ang=Math.atan2(p[1]-a[1],p[0]-a[0]),len=Math.hypot(p[0]-a[0],p[1]-a[1]);let bestA=null,bd=10*Math.PI/180;
+  segs.forEach(g=>{const ga=Math.atan2(g.b[1]-g.a[1],g.b[0]-g.a[0]);for(let k=0;k<4;k++){const c=ga+k*Math.PI/2;let df=Math.abs(((ang-c)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);if(df<bd){bd=df;bestA=c}}});
+  if(bestA==null)return s.p;const ux=Math.cos(bestA),uy=Math.sin(bestA);let q=[a[0]+ux*len,a[1]+uy*len];
+  // stop on the wall it reaches
+  let bt=null;segs.forEach(g=>{const ex=g.b[0]-g.a[0],ey=g.b[1]-g.a[1],den=ux*ey-uy*ex;if(Math.abs(den)<1e-9)return;const t=((g.a[0]-a[0])*ey-(g.a[1]-a[1])*ex)/den,u=((g.a[0]-a[0])*uy-(g.a[1]-a[1])*ux)/den;if(u>=-.01&&u<=1.01&&t>tol*.3&&Math.abs(t-len)<tol&&(bt==null||Math.abs(t-len)<Math.abs(bt-len)))bt=t});
+  if(bt!=null)q=[a[0]+ux*bt,a[1]+uy*bt];return q}
+function armWall(fr,id){
+  let d;try{d=fr.contentDocument}catch{return}if(!d)return;const ps=placeable(d);
+  if(d._qw){ps.forEach(v=>v.removeEventListener('click',d._qw,true));d._qw=null}d.querySelectorAll('.qpop,g.qwp').forEach(x=>x.remove());
+  if(S.qu!=='wall')return;
+  ps.forEach(v=>v.classList.add('qplace'));d._wa=null;
+  const r1=v=>Math.round(v*10)/10;
+  const prev=(sv,a,b,col,dash)=>{let g=sv.querySelector(':scope>g.qwp');if(!g){g=d.createElementNS(SVGNS,'g');g.setAttribute('class','qwp');g.setAttribute('pointer-events','none');sv.append(g)}g.replaceChildren();const fs=fsOf(sv);
+    if(b){const l=d.createElementNS(SVGNS,'line');const at={x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:col,'stroke-width':(fs*.28).toFixed(2),'stroke-linecap':'round'};if(dash)at['stroke-dasharray']=(fs*.4).toFixed(2);for(const k in at)l.setAttribute(k,at[k]);g.append(l)}
+    [a,b].forEach(p=>{if(!p)return;const c=d.createElementNS(SVGNS,'circle');const at={cx:p[0],cy:p[1],r:(fs*.35).toFixed(2),fill:col,stroke:'#fff','stroke-width':(fs*.08).toFixed(2)};for(const k in at)c.setAttribute(k,at[k]);g.append(c)})};
+  const clear=()=>{d.querySelectorAll('.qpop,g.qwp').forEach(x=>x.remove());d._wa=null};
+  const pop=(e,html,on)=>{d.querySelectorAll('.qpop').forEach(x=>x.remove());const box=d.createElement('div');box.className='qpop';box.innerHTML=html;const W=d.documentElement.clientWidth;box.style.left=Math.max(4,Math.min(e.pageX-20,W-330))+'px';box.style.top=(e.pageY+14)+'px';d.body.append(box);
+    box.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();on(b.dataset.k)})};
+  const save=async(walls,msg)=>{clear();const p=S.plans.find(x=>x.id===id);if(!p)return;const q=structuredClone(p.quick||{});q.walls=walls;if(await saveF(id,{quick:q}))toast(msg)};
+  d._qw=e=>{const sv=e.currentTarget;if(e.target.closest&&(e.target.closest('.b3d')||e.target.closest('.qpop')))return;e.preventDefault();e.stopPropagation();
+    const p=S.plans.find(x=>x.id===id);if(!p)return;const W=structuredClone((p.quick||{}).walls||[]);
+    const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const at=pt.matrixTransform(sv.getScreenCTM().inverse());const P=[at.x,at.y];const fs=fsOf(sv),tol=fs*.75;
+    const mi=placeable(d).indexOf(sv),isMain=sv===mapSvg(d);const where=w=>{if(!isMain){w.m=mi;w.w=(sv.getAttribute('aria-label')||'').slice(0,60)}return w};
+    // tapped a line already changed here: undo it
+    let hi=null,hd=tol*.8;W.forEach((w,i)=>{if(wallSvg(d,w)!==sv)return;const [dd]=segDist(P,{a:[w.x1,w.y1],b:[w.x2,w.y2]});if(dd<hd){hd=dd;hi=i}});
+    if(hi!=null&&d._wa==null){const w=W[hi];prev(sv,[w.x1,w.y1],[w.x2,w.y2],'#c8102e',true);
+      pop(e,(w.a==='del'?'<b>Erased line</b> <button data-k="u">Put it back</button>':'<b>Added line</b> <button data-k="u">Remove it</button>')+'<button data-k="x">Cancel</button>',k=>{if(k==='u'){W.splice(hi,1);save(W,w.a==='del'?'Line put back':'Line removed')}else clear()});return}
+    const segs=wallSegs(sv);
+    if(S.qw==='erase'){let bs=null,bd=tol;segs.forEach(s=>{const [dd]=segDist(P,s);if(dd<bd){bd=dd;bs=s}});
+      if(!bs){clear();toast('Tap right on a line');return}
+      prev(sv,bs.a,bs.b,'#c8102e',true);
+      pop(e,'<button class="ok" data-k="y">Erase this line</button><button data-k="x">Cancel</button>',k=>{if(k!=='y'){clear();return}
+        const same=segs.filter(s=>Math.min(Math.hypot(s.a[0]-bs.a[0],s.a[1]-bs.a[1])+Math.hypot(s.b[0]-bs.b[0],s.b[1]-bs.b[1]),Math.hypot(s.a[0]-bs.b[0],s.a[1]-bs.b[1])+Math.hypot(s.b[0]-bs.a[0],s.b[1]-bs.a[1]))<.5);const swM=Math.max(...same.map(s=>s.sw),bs.sw);const fill=(same.find(s=>s.fill&&s.el.tagName.toLowerCase()!=='line')||{}).fill;
+        W.push(where({a:'del',x1:r1(bs.a[0]),y1:r1(bs.a[1]),x2:r1(bs.b[0]),y2:r1(bs.b[1]),c:fill&&!/^url/.test(fill)?fill:'var(--bldg)',s:swM,...stamp()}));save(W,'Line erased')});return}
+    // draw: first tap = start, second tap = end
+    if(d._wa==null||d._wa.sv!==sv){const s=snapPt(P,segs,tol);d._wa={sv,a:s.p};d.querySelectorAll('.qpop').forEach(x=>x.remove());prev(sv,s.p,null,'#1f5fbf');toast('Now tap where the line ends');return}
+    const a=d._wa.a,b=snapEnd(a,P,segs,tol);if(Math.hypot(b[0]-a[0],b[1]-a[1])<fs*.3){clear();return}
+    prev(sv,a,b,'#1f5fbf');const sw=(segs.map(s=>s.sw).sort((x,y)=>x-y)[Math.floor(segs.length/2)])||.8;
+    pop(e,'<button class="ok" data-k="y">Save line</button><button data-k="x">Cancel</button>',k=>{if(k!=='y'){clear();return}
+      W.push(where({a:'add',x1:r1(a[0]),y1:r1(a[1]),x2:r1(b[0]),y2:r1(b[1]),s:Math.min(sw,1.2),...stamp()}));save(W,'Line added')})};
+  ps.forEach(v=>v.addEventListener('click',d._qw,true));
+  const first=ps.find(v=>v!==mapSvg(d))||ps[0];if(first)first.scrollIntoView({block:'center',behavior:'smooth'});
+}
+/* ---------- direct text edits (q.text = {e:[{k,h,del?}], a:[{id,a,u,h}]}) ---------- */
+const EDSEL='li,p,td,.quick>div>b,.quick>div>span:not(.k)';
+const edEls=doc=>[...doc.querySelectorAll(EDSEL)].filter(e=>!e.closest('svg,figure,.fn,.ectl,[id^="v3"]')&&!e.querySelector('svg,figure,table,ul,ol')&&e.textContent.trim());
+const edLists=doc=>[...doc.querySelectorAll('ul,ol')].filter(e=>!e.closest('svg,figure,.fn'));
+function isRed(c){c=String(c||'').trim().toLowerCase();if(!c)return false;if(c==='red')return true;let m=c.match(/^#([0-9a-f]{6})$/);let r,g,b;if(m){r=parseInt(m[1].slice(0,2),16);g=parseInt(m[1].slice(2,4),16);b=parseInt(m[1].slice(4),16)}else if((m=c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/))){r=+m[1];g=+m[2];b=+m[3]}else return false;return r>150&&g<90&&b<90}
+function fmtKeep(d){try{const s=d.getSelection();if(!s||!s.rangeCount||s.isCollapsed)return;const n=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);if(n&&n.closest('[contenteditable="true"]'))d._fr=s.getRangeAt(0).cloneRange()}catch{}}
+// Brady 12-15: Red toggles red <-> black on ANY text, also lines that are red by CSS (hazard lines li.hz). Black = span.blk with an inline color.
+function colorSel(d,s,n){const ed=n.closest('[contenteditable="true"]');const r=s.getRangeAt(0);
+  const sn=r.startContainer.nodeType===1?(r.startContainer.childNodes[r.startOffset]||r.startContainer):r.startContainer.parentElement;const el=sn&&sn.nodeType===1?sn:(sn&&sn.parentElement)||n;
+  const on=isRed(d.defaultView.getComputedStyle(el).color);
+  const f=r.extractContents();f.querySelectorAll('span.red,span.blk,font[color]').forEach(x=>x.replaceWith(...x.childNodes));f.querySelectorAll('span[style]').forEach(x=>{x.style.color='';if(!x.getAttribute('style').trim())x.replaceWith(...x.childNodes)});
+  const edRed=isRed(d.defaultView.getComputedStyle(ed).color);let w;
+  if(on&&!edRed&&!el.closest('.red')){w=null}else{w=d.createElement('span');if(on){w.className='blk';w.setAttribute('style','color:var(--ink,#111315)')}else{w.className='red';w.setAttribute('style','color:#c8102e')}}
+  const tn=[];const tw=d.createTreeWalker(f,NodeFilter.SHOW_TEXT);let x;while((x=tw.nextNode()))tn.push(x);
+  if(w){w.append(f);r.insertNode(w);let pa;while((pa=w.parentElement)&&pa!==ed&&pa.matches('span.red,span.blk')&&pa.textContent===w.textContent)pa.replaceWith(w)}else r.insertNode(f);
+  // tidy: drop empty color spans and ones that match the color around them
+  let ch=true;while(ch){ch=false;ed.querySelectorAll('span.red,span.blk').forEach(y=>{if(!y.textContent){y.remove();ch=true;return}const pc=d.defaultView.getComputedStyle(y.parentElement).color;if(d.defaultView.getComputedStyle(y).color===pc){y.replaceWith(...y.childNodes);ch=true}})}
+  try{if(tn.length){const nr=d.createRange();nr.setStart(tn[0],0);nr.setEnd(tn[tn.length-1],tn[tn.length-1].length);s.removeAllRanges();s.addRange(nr);d._fr=nr.cloneRange()}}catch{}}
+function fmtText(fr,how){const d=fr&&fr.contentDocument;if(!d)return;let s=d.getSelection();
+  // iPhone: tapping a button outside the plan clears the selection, so put back the last one
+  if((!s||!s.rangeCount||s.isCollapsed)&&d._fr){try{const ed=(d._fr.startContainer.nodeType===1?d._fr.startContainer:d._fr.startContainer.parentElement).closest('[contenteditable="true"]');if(ed)ed.focus({preventScroll:true});s=d.getSelection();s.removeAllRanges();s.addRange(d._fr)}catch{}}if(!s||!s.rangeCount||s.isCollapsed){toast('Select the words first');return}
+  const n=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);if(!n||!n.closest('[contenteditable="true"]')){toast('Select the words first');return}
+  try{if(how==='b'){d.execCommand('styleWithCSS',false,false);d.execCommand('bold',false,null)}
+  else colorSel(d,s,n)}catch(e){console.warn(e)}fmtState(fr)}
+function fmtState(fr){const d=fr&&fr.contentDocument;const B=document.getElementById('tfb'),R=document.getElementById('tfr');if(!d||!B||!R)return;let b=false,r=false;
+  try{const s=d.getSelection();const n=s&&s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);if(n&&n.closest('[contenteditable="true"]')){b=d.queryCommandState('bold');r=isRed(d.defaultView.getComputedStyle(n).color)}}catch{}
+  B.setAttribute('aria-pressed',String(b));R.setAttribute('aria-pressed','false');R.textContent=r?'Black':'Red';R.style.color=r?'var(--ink)':'#c8102e';R.setAttribute('aria-label',r?'Black text':'Red text')}
+// Brady 12-12: verify notes can't be removed with Edit text. base had a verify -> keep it (append if gone); emptied line -> null (no change)
+function keepV(base,h){if(!/class="v"/.test(base||''))return h;if(!h||!h.replace(/<[^>]*>/g,'').replace(/verify/gi,'').trim())return null;return /class="v"/.test(h)?h:h+' <span class="v">verify</span>'}
+function cleanH(h,doc){const t=(doc||document).createElement('template');t.innerHTML=String(h||'').slice(0,4000);t.content.querySelectorAll('.ectl,.fby').forEach(e=>e.remove());
+  const OK=new Set(['B','STRONG','I','EM','BR','SUB','SUP','SPAN']);
+  // Brady 12-12: bold + red text. Red = span.red (inline color so it shows everywhere); colored FONT/SPAN from the editor become span.red or plain text
+  const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===1){walk(c);
+    if((c.tagName==='FONT'||c.tagName==='SPAN')&&!c.classList.contains('v')&&!c.classList.contains('red')&&!c.classList.contains('blk')){const col=c.getAttribute('color')||(c.style&&c.style.color)||'',fw=(c.style&&c.style.fontWeight)||'';const rd=isRed(col),bd=/bold|[6-9]00/.test(fw);
+      let kids=[...c.childNodes];if(bd){const b=c.ownerDocument.createElement('b');b.append(...kids);kids=[b]}if(rd){const s=c.ownerDocument.createElement('span');s.className='red';s.setAttribute('style','color:#c8102e');s.append(...kids);kids=[s]}c.replaceWith(...kids);return}
+    if(c.tagName==='SPAN'&&c.classList.contains('red')){[...c.attributes].forEach(a=>c.removeAttribute(a.name));c.className='red';c.setAttribute('style','color:#c8102e');if(!c.textContent.trim())c.replaceWith(...c.childNodes);return}
+    if(c.tagName==='SPAN'&&c.classList.contains('blk')){[...c.attributes].forEach(a=>c.removeAttribute(a.name));c.className='blk';c.setAttribute('style','color:var(--ink,#111315)');if(!c.textContent.trim())c.replaceWith(...c.childNodes);return}
+    if(!OK.has(c.tagName)||(c.tagName==='SPAN'&&!c.classList.contains('v'))){c.replaceWith(...c.childNodes)}else{[...c.attributes].forEach(a=>{if(!(c.tagName==='SPAN'&&a.name==='class'))c.removeAttribute(a.name)});if(c.tagName==='SPAN')c.className='v'}}else if(c.nodeType!==3)c.remove()})};
+  walk(t.content);const d=document.createElement('div');d.append(t.content.cloneNode(true));return d.innerHTML.replace(/&nbsp;/g,' ').replace(/\u200b/g,'').replace(/\s+/g,' ').trim().replace(/^(<br>\s*)+|(\s*<br>)+$/g,'').trim()}
+function tagEd(doc){const seen={};edEls(doc).forEach(e=>{let k=keyOf(e.textContent).slice(0,160);if(seen[k]!=null){seen[k]++;k+='#'+seen[k]}else seen[k]=0;e.dataset.ek=k});edLists(doc).forEach((l,i)=>l.dataset.eu=i)}
+function fby(doc,x){return null}
+function lastEdit(q){let best=null;const t=q.text||{};[...(q.notes||[]),...(q.lines||[]),...(q.verify||[]),...(t.e||[]),...(t.a||[])].forEach(x=>{if(x&&x.who&&x.date&&(!best||String(x.date)>=String(best.date)))best=x});return best}
+function fbyOld(doc,x){const s=doc.createElement('small');s.className='fby';s.textContent=[x.who,fdate(x.date)].filter(Boolean).join(' · ');return s.textContent?s:null}
+const NOTE_SEC=[[/roof|truss|joist|rafter|purlin|deck/i,'Construction and roof'],[/alarm|facp|annunciator|panel/i,'Alarm investigation'],[/riser|fdc|sprinkler|standpipe|hydrant|pdv|valve/i,'Fire attack'],[/gas|electric|shutoff|meter|utilit|water main|transformer/i,'Utilities'],[/unit|suite|apartment|floor plan|layout|stair|room/i,'Search'],[/knox|gate|door|key|lock|access|entry|contact/i,'Access and entry'],[/hazard/i,'Hazards']];
+const LABEL_SEC={'Roof construction':'Construction and roof','Unit numbers':'Search','Floor plan / drawing':'Search','Riser / FDC / utilities':'Fire attack','Access / Knox':'Access and entry','Hazard':'Hazards','Gate code':'Access and entry','Alarm company':'Alarm investigation','Key holder / contact':'Access and entry','Access note':'Access and entry','Knox box':'Access and entry','Gate access':'Access and entry'};
+function noteSec(n){if(LABEL_SEC[n.label])return LABEL_SEC[n.label];const t=n.label+' '+n.text;for(const [re,h] of NOTE_SEC)if(re.test(t))return h;return 'Hazards'}
+function applyText(doc,t){if(!t)return;const by={};doc.querySelectorAll('[data-ek]').forEach(e=>by[e.dataset.ek]=e);
+  (t.e||[]).forEach(x=>{const el=by[x.k];if(!el)return;const bv=!!el.querySelector('.v');if(x.del){if(!bv)el.remove();return}el.innerHTML=cleanH(bv?(keepV('<span class="v">verify</span>',x.h)||x.h):x.h,doc);el.classList.add('fe');const g=fby(doc,x);if(g)el.append(' ',g)});
+  (t.a||[]).forEach(x=>{const li=doc.createElement('li');li.innerHTML=cleanH(x.h,doc);li.classList.add('fe');li.dataset.ek='n:'+x.id;{const g=fby(doc,x);if(g)li.append(' ',g)}const an=x.a?doc.querySelector(`[data-ek="${CSS.escape(x.a)}"]`):null;
+    if(an&&an.tagName==='LI')an.after(li);else{const l=doc.querySelector(`[data-eu="${+x.u||0}"]`);if(!l)return;if(an)an.after(li);else l.prepend(li)}by['n:'+x.id]=li});
+}
+function minPanel(doc){if(!doc||doc.getElementById('v3min')||!doc.getElementById('v3p'))return;const st=doc.createElement('style');st.textContent='#v3min{position:absolute;top:6px;right:6px;width:34px;height:34px;border:1px solid #888;border-radius:6px;background:#fff;color:#111;font:800 20px/1 Barlow,system-ui,sans-serif;cursor:pointer;padding:0}#v3pt{padding-right:40px}#v3p.min{padding:8px 12px}#v3p.min #v3pt{margin-bottom:0;font-size:16px;cursor:pointer}#v3p.min #v3min{top:50%;transform:translateY(-50%);width:28px;height:28px;font-size:17px}#v3p.min #v3pt small,#v3p.min .v3info,#v3p.min .v3row{display:none!important}';doc.head.append(st);const sc=doc.createElement('script');sc.textContent="(()=>{const p=document.getElementById('v3p');if(!p||document.getElementById('v3min'))return;const b=document.createElement('button');b.id='v3min';b.type='button';const set=m=>{p.classList.toggle('min',m);b.textContent=m?'+':'\\u2013';b.setAttribute('aria-label',m?'Show floor buttons':'Minimize');b.title=m?'Show':'Minimize'};b.onclick=e=>{e.stopPropagation();set(!p.classList.contains('min'))};document.getElementById('v3pt').addEventListener('click',()=>{if(p.classList.contains('min'))set(false)});p.prepend(b);set(false)})();";doc.body.append(sc)}
+const VRX=/\s*\((?:to )?verify[^)]*\)|\s*[·:,]?\s*\bverify\b(?: address)?/gi;
+function noVerify(doc){
+  // Brady 12-12 18:46: verify notes are BACK, small and unobtrusive (were hidden 12-11). Map tags: no yellow box, small amber text.
+  doc.querySelectorAll('svg text,svg tspan').forEach(e=>{if(e.textContent.trim().toLowerCase()==='verify'){const r=e.previousElementSibling;if(e.tagName.toLowerCase()==='text'&&r&&r.tagName.toLowerCase()==='rect'&&/yel|ffe14d/i.test(r.getAttribute('fill')||''))r.remove();e.setAttribute('fill','#a06a00');e.setAttribute('font-weight','600');e.setAttribute('font-style','italic');const fs=parseFloat(e.getAttribute('font-size')||'0');if(fs)e.setAttribute('font-size',String(Math.round(fs*0.75*10)/10))}});
+  doc.querySelectorAll('header.top .test').forEach(e=>{e.textContent=e.textContent.replace(/\s*Items marked verify[^.]*\./i,'')});
+  const w=doc.createTreeWalker(doc.body,4);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{if(n.parentElement&&/^(script|style)$/i.test(n.parentElement.tagName))return;if(n.parentElement&&n.parentElement.closest('.v,svg'))return;const s=n.nodeValue;if(/verify|not shown/i.test(s)){const r=s.replace(/\s*Items marked verify[^.]*\./gi,'').replace(VRX,m=>/verify/i.test(m)?' \u2060VERIFYMARK\u2060':m).replace(/\bnot shown\b/gi,m=>m==='NOT SHOWN'?'UNKNOWN':m[0]==='N'?'Unknown':'unknown');if(r!==s)n.nodeValue=r}});
+  {const w2=doc.createTreeWalker(doc.body,4);const ms=[];while(w2.nextNode())if(w2.currentNode.nodeValue.includes('\u2060VERIFYMARK\u2060'))ms.push(w2.currentNode);
+    ms.forEach(tn=>{const parts=tn.nodeValue.split('\u2060VERIFYMARK\u2060');const fr=doc.createDocumentFragment();parts.forEach((x,i)=>{if(i){const s=doc.createElement('span');s.className='v';s.textContent='verify';fr.append(s)}if(x)fr.append(x)});tn.replaceWith(fr)})}
+  const st=doc.createElement('style');st.textContent='.v{display:inline!important;background:none!important;border:0!important;padding:0 0 0 3px!important;margin:0!important;font-size:.7em!important;font-weight:600!important;font-style:italic!important;color:#a06a00!important;vertical-align:super!important;line-height:1!important;text-transform:lowercase!important;letter-spacing:0!important;box-shadow:none!important;-webkit-user-modify:read-only}.v3v{font-size:.75em!important;color:#a06a00!important;font-style:italic}';doc.head.append(st);
+  const sc=doc.createElement('script');sc.textContent="(()=>{const R="+VRX.toString()+";const f=root=>{const w=document.createTreeWalker(root,4);let n;while(n=w.nextNode()){const s=n.nodeValue;if(/verify|not shown/i.test(s)&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)){const r=s.replace(/\\bnot shown\\b/gi,m=>m==='NOT SHOWN'?'UNKNOWN':m[0]==='N'?'Unknown':'unknown');if(r!==s)n.nodeValue=r}}};new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')f(m.target.parentNode||document.body);else m.addedNodes.forEach(a=>f(a.nodeType===3?a.parentNode:a))})).observe(document.documentElement,{subtree:true,childList:true,characterData:true})})();";doc.head.append(sc);
+}
+// Brady 12-11: icons placed on the main map also float in the 3D view (as glabels in the plan's 3D data)
+function icons3d(doc,units){const all=(units||[]).filter(u=>u.i);if(!all.length)return;
+  const sc=[...doc.querySelectorAll('script')].find(s=>s.textContent.includes('const D='));if(!sc)return;const s=sc.textContent,i=s.indexOf('const D=')+8,j=s.indexOf(';\n',i);if(j<0)return;
+  let D;try{D=JSON.parse(s.slice(i,j))}catch{return}
+  const L=all.filter(u=>u.m==null);
+  if(L.length)D.glabels=(D.glabels||[]).concat(L.map(u=>{const ic=ICONS[u.i]||ICONS.other;return[(u.t?ic[0]+': '+u.t:ic[0]).toUpperCase().slice(0,40),u.x,u.y,9,Math.round(10*(u.z||1)*10)/10,ic[1]]}));
+  // Brady 12-15: icons placed on a floor layout also show on that floor in 3D (drawn into the matching 3D floor texture)
+  const F=all.filter(u=>u.m!=null);
+  if(F.length&&D.svg){const ps=placeable(doc),words=t=>(t||'').toLowerCase().match(/[a-z0-9]+/g)||[];
+    const keyW={};Object.keys(D.svg).forEach(k=>{if(k==='map')return;try{const x=new DOMParser().parseFromString(D.svg[k],'image/svg+xml');keyW[k]=words([...x.querySelectorAll('text')].map(t=>t.textContent).join(' '))}catch{}});
+    const sim=(a,b)=>{if(!a.length||!b.length)return 0;const m={};a.forEach(w=>m[w]=(m[w]||0)+1);let c=0;b.forEach(w=>{if(m[w]>0){m[w]--;c++}});return 2*c/(a.length+b.length)};
+    const add={};
+    F.forEach(u=>{let sv=null;if(u.w)sv=ps.find(v=>v.getAttribute('aria-label')===u.w)||null;if(!sv)sv=ps[u.m];if(!sv||sv===mapSvg(doc))return;
+      const w=words([...sv.querySelectorAll('text')].filter(t=>!t.closest('g.qu,g.qleg')).map(t=>t.textContent).join(' '));let best=0,ks=[];
+      Object.entries(keyW).forEach(([k,kw])=>{const v=sim(w,kw);if(v>best+.001){best=v;ks=[k]}else if(Math.abs(v-best)<=.001)ks.push(k)});if(best<.6)return;
+      const g=doc.createElementNS(SVGNS,'g');const vb=(sv.getAttribute('viewBox')||'0 0 400 400').split(/[\s,]+/).map(Number);const fs=Math.max(vb[2]||400,vb[3]||400)/28*(u.z||1);
+      iconInto(doc,g,u.i,u.x,u.y,fs);if(u.r)g.setAttribute('transform','rotate('+u.r+' '+u.x+' '+u.y+')');const m=g.outerHTML;ks.forEach(k=>add[k]=(add[k]||'')+m)});
+    Object.entries(add).forEach(([k,m])=>{const t=D.svg[k],e=t.lastIndexOf('</svg>');if(e>0)D.svg[k]=t.slice(0,e)+m+t.slice(e)})}
+  sc.textContent=s.slice(0,i)+JSON.stringify(D)+s.slice(j)}
+// Brady 12-11: section order Hazards, Search, Fire attack, Construction and roof, then Alarm investigation, Access and entry, Utilities (display time, every plan)
+function accessTrim(doc){   // Brady 12-15: Access and entry = Knox, gate access/codes, unusually difficult forcible entry only
+  const h=[...doc.querySelectorAll('section>h2')].find(x=>x.textContent.trim()==='Access and entry');if(!h)return;const sec=h.parentElement;
+  const keep=/knox|gate|lock ?box|key ?(box|switch)|forc|security|burglar|bars\b|roll-?down grille|hardened|code/i;
+  sec.querySelectorAll('li').forEach(li=>{if(!keep.test(li.textContent))li.remove()});
+  if(!sec.querySelector('li')){let ul=sec.querySelector('ul');if(!ul){ul=doc.createElement('ul');sec.append(ul)}const li=doc.createElement('li');li.innerHTML='<b>Knox box:</b> Unknown.';ul.append(li)}}
+function sizeStrip(doc){   // Brady 12-17 (all plans): top strip "Height" -> "Size" = stories, length x width, sq ft; size info off the header line
+  const box=[...doc.querySelectorAll('.quick > div')].find(d=>/^(Height|Size)$/.test((d.querySelector('.k')||{}).textContent||''));
+  const hp=[...doc.querySelectorAll('header.top p')].find(p=>!p.classList.contains('test')&&!/NOT AN OFFICIAL|TEST PLAN/.test(p.textContent));
+  let sq=0;if(hp)(hp.textContent.match(/\d[\d,]*\+?\s*(?:sq\.? ?ft|square feet)/gi)||[]).forEach(t=>{const n=+t.replace(/[^\d]/g,'');if(n>sq)sq=n});
+  if(box&&box.querySelector('.k').textContent==='Height'){
+    box.querySelector('.k').textContent='Size';
+    let D=null;const sc=[...doc.querySelectorAll('script')].find(s=>s.textContent.includes('const D='));
+    if(sc){const s=sc.textContent,i=s.indexOf('const D=')+8,j=s.indexOf(';\n',i);try{D=JSON.parse(s.slice(i,j))}catch{}}
+    const area=p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[i],r=p[(i+1)%p.length];a+=q[0]*r[1]-r[0]*q[1]}return Math.abs(a)/2};
+    const pts=b=>{const p=Array.isArray(b.poly)&&b.poly.length>2?b.poly:(b.fp&&Array.isArray(b.fp[String(b.gf||1)])?b.fp[String(b.gf||1)]:null);
+      return p||[[b.b[0],b.b[2]],[b.b[1],b.b[2]],[b.b[1],b.b[3]],[b.b[0],b.b[3]]]};
+    const hull=P=>{P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+      P.forEach(p=>{while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)});
+      P.slice().reverse().forEach(p=>{while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)});return lo.slice(0,-1).concat(up.slice(0,-1))};
+    const mrect=P=>{const p=hull(P);let best={L:0,W:0,A:1e18};for(let i=0;i<p.length;i++){const q=p[i],r=p[(i+1)%p.length],dx=r[0]-q[0],dy=r[1]-q[1],l=Math.hypot(dx,dy);if(l<1e-6)continue;const c=dx/l,s=dy/l;
+        let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;p.forEach(([x,y])=>{const u=x*c+y*s,v=-x*s+y*c;a0=Math.min(a0,u);a1=Math.max(a1,u);b0=Math.min(b0,v);b1=Math.max(b1,v)});
+        const A=(a1-a0)*(b1-b0);if(A<best.A)best={L:a1-a0,W:b1-b0,A}}return best};
+    // blocks that touch (3D often splits one building into wings/blocks) count as one building
+    const raw=((D&&D.bl)||[]).filter(b=>Array.isArray(b.b)).map(b=>{const P=pts(b);return{P,A:area(P),n:b.n||1,bb:[Math.min(b.b[0],b.b[1]),Math.max(b.b[0],b.b[1]),Math.min(b.b[2],b.b[3]),Math.max(b.b[2],b.b[3])]}});
+    const par=raw.map((_,i)=>i),fd=i=>par[i]===i?i:(par[i]=fd(par[i]));
+    const psd=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+    const inside=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+    const near=(P,Q)=>{if(P.some(p=>inside(p,Q))||Q.some(q=>inside(q,P)))return true;for(const p of P)for(let i=0;i<Q.length;i++)if(psd(p,Q[i],Q[(i+1)%Q.length])<=2)return true;
+      for(const q of Q)for(let i=0;i<P.length;i++)if(psd(q,P[i],P[(i+1)%P.length])<=2)return true;return false};
+    raw.forEach((x,i)=>raw.forEach((y,j)=>{if(j<=i||Math.min(x.A,y.A)<=150)return;if(x.bb[0]<=y.bb[1]+2&&y.bb[0]<=x.bb[1]+2&&x.bb[2]<=y.bb[3]+2&&y.bb[2]<=x.bb[3]+2&&near(x.P,y.P))par[fd(i)]=fd(j)}));
+    const G={};raw.forEach((x,i)=>{const k=fd(i);const g=(G[k]=G[k]||{P:[],A:0,n:0,F:0,ma:0});g.P.push(...x.P);g.A+=x.A;if(x.A>g.ma){g.ma=x.A;g.n=x.n}g.F+=x.A*x.n});
+    const bl=Object.values(G).map(g=>Object.assign(mrect(g.P),{A:g.A,n:g.n,F:g.F}));
+    const big=bl.length?Math.max(...bl.map(b=>b.A)):0,main=bl.filter(b=>b.A>=Math.max(400,big*.25));
+    const f=n=>Math.round(n).toLocaleString('en-US'),r5=n=>n>=10000?Math.round(n/100)*100:Math.round(n/10)*10;
+    const dim=b=>{const L=Math.max(b.L,b.W),W=Math.min(b.L,b.W);return Math.round(L)+"' × "+Math.round(W)+"'"};
+    let line='';
+    const hd=hp&&hp.textContent.match(/(\d+(?:\.\d+)?)'?\s*[×x]\s*(\d+(?:\.\d+)?)(?:'| ?ft)/);
+    if(main.length===1)line=hd?dim({L:+hd[1],W:+hd[2]}):dim(main[0]);
+    else if(main.length>1){const m=main.reduce((a,b)=>b.A>a.A?b:a);line=main.length+' buildings, largest '+dim(m)}
+    if(!sq&&main.length)sq=r5(main.reduce((t,b)=>t+b.F,0));
+    if(sq)line+=(line?' · ':'')+(hp&&/\d[\d,]*\+?\s*(?:sq\.? ?ft|square feet)/i.test(hp.textContent)?'':'about ')+f(sq)+' sq ft';
+    {const b=box.querySelector('b'),mx=main.length?main.reduce((a,b)=>b.A>a.A?b:a).n:0;
+      if(b&&mx&&!/stor|level|bsmt|basement/i.test(b.textContent)){const old=b.textContent;b.textContent=mx+(mx>1?' stories':' story');const d=doc.createElement('span');d.setAttribute('style','display:block;font-size:14px;color:var(--mut)');d.textContent=old;box.append(d)}}
+    if(line){const b=box.querySelector('b'),el=doc.createElement('span');el.className='szl';el.setAttribute('style','display:block;font-size:14px;font-weight:600;color:var(--ink)');el.textContent=line;
+      if(b)b.after(el);else box.append(el)}}
+  if(hp){const w=doc.createTreeWalker(hp,4);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+    const R=[/(?:(?:^|\.\s+)about |(?:about |approximately |roughly |approx\. ))?\d[\d,]*\+?\s*(?:sq\.? ?ft|square feet)(?: footprint)?(?: total)?(?: over \d+ levels)?(?:\s*\((?=[^)]*floor)[^)]*\))?(?:\s*:)?/gi,
+      /(?:(?:^|\.\s+)about |about |approximately )?\d+(?:\.\d+)?'?\s*[×x]\s*\d+(?:\.\d+)?(?:'| ?ft)/gi,
+      /(?:,\s*|(?<=:)\s*)\d+(?:½)? stor(?:y|ies)(?=\s*[,.])/gi];
+    ns.forEach(t=>{let s=t.nodeValue,o=s;R.forEach(r=>s=s.replace(r,m=>/^\.\s/.test(m)?'. ':''));if(s===o)return;
+      const tail=/\s$/.test(o);
+      s=s.replace(/\(\s*\)/g,'').replace(/\(\s*,\s*/g,'(').replace(/,\s*\)/g,')').replace(/,(\s*,)+/g,',').replace(/:\s*,/g,':').replace(/([:,;])\s*([.;)])/g,'$2')
+       .replace(/\.\s*:\s*/g,'. ').replace(/ ,/g,',').replace(/ \./g,'.').replace(/\s{2,}/g,' ').replace(/,\s*$/,tail?' ':'');
+      if(tail&&!/\s$/.test(s))s+=' ';
+      s=s.replace(/\.\s+([a-z])/g,(m,c)=>'. '+c.toUpperCase());t.nodeValue=s});
+    hp.innerHTML=hp.innerHTML.replace(/:\s*\./g,'.').replace(/,\s*\./g,'.').replace(/\.\s*\./g,'.')}
+}
+function noBasement(doc){   // Brady 12-15: mention basements only when there is one; drop "no basement" lines
+  const whole=/^\s*(no basements?( or below-grade levels?)?\b|basements?( \/ below-grade levels?)?\s*:\s*none\b)/i,part=/\s*No basements?( or below-grade levels?)?( on record| on any drawing| shown)?\.\s*/gi;
+  doc.querySelectorAll('li').forEach(li=>{if(li.closest('svg'))return;const t=li.textContent.replace(/\bverify\b/gi,'').trim();
+    if(whole.test(t)){const ul=li.parentElement;li.remove();if(ul&&!ul.querySelector('li')&&/^(UL|OL)$/.test(ul.tagName))ul.remove();return}
+    const w=doc.createTreeWalker(li,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(part.test(n.nodeValue)){part.lastIndex=0;n.nodeValue=n.nodeValue.replace(part,' ')}})}
+function secOrder(doc){const sec=n=>{const h=[...doc.querySelectorAll('section>h2')].find(x=>x.textContent.trim()===n);return h?h.parentElement:null};
+  const fa=sec('Fire attack'),cr=sec('Construction and roof'),al=sec('Alarm investigation');if(!fa||!cr||!al)return;const box=al.parentElement;if(!box||!box.classList.contains('cols'))return;
+  fa.style.gridColumn='1/-1';cr.style.gridColumn='1/-1';box.prepend(fa);fa.after(cr)}
+const NOT_OFFICIAL='NOT AN OFFICIAL FIRE DISTRICT 6 PLAN. For reference only.';   // set to '' if the district adopts the plans
+function applyQuick(html,q,done){
+  const {doc}=parsePlan(html);q=q||{};
+  try{accessTrim(doc)}catch{}
+  try{noBasement(doc)}catch{}
+  try{sizeStrip(doc)}catch{}
+  if(done)doc.querySelectorAll('header.top .test').forEach(e=>e.remove());   // Brady 12-10: no TEST PLAN line once complete
+  // Brady 12-12: "not official" line on every plan, even complete ones. Set NOT_OFFICIAL=false if District 6 adopts the plans.
+  if(NOT_OFFICIAL){const h=doc.querySelector('header.top')||doc.body;if(h&&!h.querySelector('.unoff')){const s=doc.createElement('span');s.className='unoff';s.textContent=NOT_OFFICIAL;s.style.cssText='display:table;margin-top:6px;background:#fff;color:#c8102e;font-weight:700;padding:2px 10px;border-radius:3px;font-size:14px;border:1px solid #c8102e';h.append(s)}}
+  const st=doc.createElement('style');st.textContent='.fv{background:#0a7d32;color:#fff;padding:0 4px;border-radius:2px;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact}.fe{}.fby{font-size:11px;color:#55705f;font-weight:400;white-space:nowrap}.fn{border:3px solid #0a7d32;border-radius:6px;padding:10px 16px;margin:16px 0}.fn h2{margin:0 0 6px;color:#0a7d32}.fn ul{margin:0;padding-left:20px}.fn small{color:#666}.fph{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.fph a{color:inherit;text-decoration:none}.fph figure{margin:0}.fph img{width:100%;height:130px;object-fit:cover;border-radius:4px;display:block}.fph .pdf,.phgrid .pdf{display:flex;align-items:center;justify-content:center;height:130px;background:#eee;border-radius:4px;font-weight:700}.fph figcaption{font-size:13px;margin-top:3px}.qpop .qrz{display:flex;gap:4px}.qpop .qrz button{min-width:36px}.qpop{flex-wrap:wrap;max-width:320px;position:absolute;z-index:50;background:#fff;color:#111;border:2px solid #0a7d32;border-radius:6px;padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;gap:6px;align-items:center;font:15px system-ui,sans-serif}.qpop input{font:inherit;padding:6px 8px;width:11em;border:1px solid #999;border-radius:4px}.qpop button{font:inherit;padding:6px 10px;border-radius:4px;border:1px solid #999;background:#f3f3f3;cursor:pointer}.qpop button.ok{background:#0a7d32;color:#fff;border-color:#0a7d32}svg.qplace{cursor:crosshair;outline:3px dashed #0a7d32;outline-offset:2px}';doc.head.append(st);
+  const base=doc.createElement('base');base.target='_blank';doc.head.prepend(base);
+  tagEd(doc);applyText(doc,q.text);
+  const ov={},ol={};(q.lines||[]).forEach(l=>{ov[l.k]=l.t;ol[l.k]=l});
+  doc.querySelectorAll('li').forEach(li=>{const b=li.firstElementChild;if(!(b&&b.tagName==='B'&&li.firstChild===b))return;const k=keyOf(b.textContent);if(!(k in ov))return;while(b.nextSibling)b.nextSibling.remove();li.append(' '+ov[k]);li.classList.add('fe');const g=fby(doc,ol[k]);if(g)li.append(' ',g)});
+  // Brady 12-12: verify notes shown again (small); a past field correction (old Verify items tool) still replaces its tag with plain text
+  const vs=[...doc.querySelectorAll('.v')];vs.forEach((v,i)=>{const x=(q.verify||[]).find(y=>y.i===i);if(x&&x.s==='fix'&&x.t)v.replaceWith(String(x.t))});
+  noVerify(doc);
+  try{minPanel(doc)}catch{}
+  drawUnits(doc,q.units);drawWalls(doc,q.walls);
+  (q.notes||[]).forEach(n=>{const want=noteSec(n);const hs=[...doc.querySelectorAll('h2')];const h=hs.find(x=>x.textContent.trim()===want)||hs.find(x=>x.textContent.trim()==='Hazards')||hs[0];
+    const sec=h?(h.closest('section')||h.parentElement):(doc.querySelector('main')||doc.body);let ul=[...sec.querySelectorAll(':scope>ul,:scope>div>ul')].filter(u=>!u.closest('svg,figure')).pop();
+    if(!ul){ul=doc.createElement('ul');(h&&h.nextSibling?h.parentNode.insertBefore(ul,h.nextSibling):sec.append(ul))}
+    const li=doc.createElement('li');li.className='fe fnote';const b=doc.createElement('b');b.textContent=n.label+': ';li.append(b,n.text+' ');const g=fby(doc,n);if(g)li.append(g);ul.append(li)});
+  {const le=lastEdit(q),h=doc.querySelector('header.top');if(le&&h){const s=doc.createElement('p');s.className='fedit';s.style.cssText='font-size:13px;opacity:.75;margin:4px 0 0';s.textContent='Field edits: last by '+le.who+' · '+fdate(le.date);h.append(s)}}
+  secOrder(doc);icons3d(doc,q.units);
+  return '<!DOCTYPE html>'+doc.documentElement.outerHTML;
+}
+async function getHtml(p){
+  if(!p.file)return null;
+  if(!S.planHtml[p.file]){try{const r=await fetch(p.file);if(!r.ok)throw 0;S.planHtml[p.file]=await r.text()}catch{S.planHtml[p.file]=''}}
+  return S.planHtml[p.file]||null;
+}
+let shown='';
+async function renderPlan(){
+  const id=location.hash.slice(6);const p=S.plans.find(x=>x.id===id);const m=$('#main');
+  if(!p){m.innerHTML=S.loaded?'<p>That plan isn’t in the library.</p>':'<p class="mut">Loading plan…</p>';return}
+  const sig=JSON.stringify([{...p,quick:{...(p.quick||{}),units:0}},S.qe,S.te,S.changes.filter(c=>c.plan===id),repOld(p)]);
+  if(shown===sig&&m.querySelector('.phead')){const fr=$('#fr'),uj=JSON.stringify([(p.quick||{}).units||[],(p.quick||{}).walls||[]]);if(fr&&fr._u!==uj){fr._u=uj;try{drawUnits(fr.contentDocument,(p.quick||{}).units);drawWalls(fr.contentDocument,(p.quick||{}).walls)}catch{}if(S.qe&&S.qu)armPlace(fr,p.id);if(S.qe&&S.planHtml[p.file])renderQE(p,S.planHtml[p.file])}return}
+  shown=sig;
+  const html=await getHtml(p);
+  if(location.hash.slice(6)!==id)return;
+  const pc=S.changes.filter(c=>c.plan===id&&c.status!=='done');
+  const link=p.link&&/^https:\/\//.test(p.link)?p.link:'';
+  m.innerHTML=`
+  <div class="phead"><div>${html?'':`<h2>${esc(p.address||p.name)}</h2><div class="mut">${[p.name&&p.name!==p.address?esc(p.name):'',p.city?esc(p.city):'',p.parcel?'account '+esc(p.parcel):''].filter(Boolean).join(' · ')}</div>`}${FLOW.includes(p.status)?'':`<div style="margin-top:6px"><span class="pill s-${esc(p.status)}">${esc(ST[p.status]||p.status)}</span></div>`}${p.updatedAt?`<div class="small mut" style="margin-top:4px">Last modified ${fmtDT(p.updatedAt)}${byWho(p)}</div>`:''}${repOld(p)?'<div style="margin-top:4px">'+REPCK+'</div>':''}</div>
+  <div class="acts">${html?`<button class="btn ${S.qe?'pri':''}" id="qeb">${S.qe?'Close quick edit':'Quick edit'}</button>`:''}<button class="btn" id="chb">Request a change</button>${p.status==='complete'&&S.admin===true?'<button class="btn" id="reo">Reopen as draft</button>':''}</div></div>
+  ${pc.length?`<div class="note"><b>${pc.length} change${pc.length>1?'s':''} waiting:</b> ${pc.map(c=>esc(c.text)).join(' · ')}</div>`:''}
+  <div id="qe"></div>${S.te===id&&html?`<div class="tebar" role="region" aria-label="Text editing"><div><b>Editing text</b></div><div class="acts"><button class="btn" id="tfb" aria-label="Bold" style="font-weight:800;min-width:44px">B</button><button class="btn" id="tfr" aria-label="Red text" style="color:#c8102e;font-weight:700">Red</button><button class="btn" id="tex">Cancel</button><button class="btn pri" id="tes">Save text</button></div></div><div class="tesp" style="height:70px"></div>`:''}
+  ${html?'<iframe class="frame" id="fr" title="Pre-fire plan"></iframe>':`<div class="card"><h3>${p.status==='cantbuild'?'Claude can’t build this plan':p.status==='requested'?'Waiting for Claude to build this plan':p.status==='building'?'Claude is building this plan':'No plan page yet'}</h3>${p.status==='building'||p.status==='cantbuild'?progBar(p):''}<p class="mut">${p.requestNotes?esc(p.requestNotes):'Tell Claude in the project to work the queue.'}</p><button class="btn sm" id="cp2">Send to Claude</button>${p.status!=='complete'&&S.admin===true?' <button class="btn sm" id="delr">Cancel request</button>':''}</div>`}
+  ${FLOW.includes(p.status)||html?`<div class="pfoot">${p.completedAt&&p.status==='complete'?`<div class="small mut">Completed ${fmtD(p.completedAt)}</div>`:''}${FLOW.includes(p.status)?steps(p)+dissem(p):''}${html?`<div style="margin-top:12px"><button class="btn" id="prb">Printable page</button></div>`:''}</div>`:''}`;
+  const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
+  on('#qeb',()=>{S.qe=!S.qe;S.qu=false;S.te=false;renderPlan()});
+  on('#chb',()=>openChange(p));
+  on('#prb',()=>openPrint(p,html));
+  const now=()=>new Date().toISOString();
+  on('#st1',()=>save(id,{status:'draft',draftAt:now()}).then(ok=>ok&&toast('Moved to field checking')));
+  on('#st2',async()=>{const nm=await fullName();if(nm===null)return;save(id,{status:'complete',fieldCheckedAt:now(),fieldCheckedByName:nm,completedAt:now()}).then(ok=>ok&&toast('Field checked: marked complete'))});
+  on('#st3',()=>save(id,{status:'complete',completedAt:now()}).then(ok=>ok&&toast('Added to the library')));
+  on('#stb',()=>save(id,{status:p.status==='complete'||p.status==='fieldchecked'?'draft':'review'}));
+  document.querySelectorAll('[data-dis]').forEach(c=>c.onchange=()=>{const d={...(p.dissem||{})};const k=c.dataset.dis;if(c.checked)d[k]={at:now(),who:S.me||''};else{if(S.admin!==true){c.checked=true;return}delete d[k]}saveF(id,{dissem:d})});
+  on('#reo',()=>save(id,{status:'fieldchecked'}));
+  on('#cp2',()=>sendOrCopy('Pre-fire app: build the requested plan for '+p.address+(p.parcel?' (account '+p.parcel+')':'')+'.\n'+WORK));
+  on('#delr',async()=>{try{await S.db.collection('plans').doc(id).delete();location.hash='queue'}catch(e){toast('Not saved: '+(e.code||e.message))}});
+  if(html){
+    const fr=$('#fr');
+    fr._u=JSON.stringify((p.quick||{}).units||[]);
+    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(S.qe&&S.qu)armPlace(fr,id);if(S.te===id)armEdit(fr,p,html);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body)}catch{fr.style.height='85vh'}};
+    fr.srcdoc=applyQuick(html,p.quick,p.status==='complete');
+    {const pz=()=>{try{return fr.contentWindow.__pz}catch{return null}};const lab=()=>{const z=pz();$('#pzr').textContent=Math.round((z?z.get():1)*100)+'%'};
+      on('#pzo',()=>{const z=pz();if(z){z.set(z.get()/1.25);lab()}});on('#pzi',()=>{const z=pz();if(z){z.set(z.get()*1.25);lab()}});on('#pzr',()=>{const z=pz();if(z){z.set(1);lab()}});
+      fr.addEventListener('load',()=>{try{fr.contentWindow.addEventListener('touchend',lab);fr.contentWindow.addEventListener('wheel',()=>setTimeout(lab,0))}catch{}})}
+    if(S.qe)renderQE(p,html);
+    on('#tex',()=>{S.te=false;S.qe=true;shown='';renderPlan()});
+    ['#tfb','#tfr'].forEach(k=>{const b=$(k);if(!b)return;b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault());let tt=0;b.addEventListener('touchend',e=>{e.preventDefault();tt=Date.now();fmtText($('#fr'),k==='#tfb'?'b':'r')},{passive:false});b.onclick=()=>{if(Date.now()-tt<800)return;fmtText($('#fr'),k==='#tfb'?'b':'r')}});
+    on('#tes',()=>saveEdit(fr,p,html));
+  }
+}
+function armEdit(fr,p,html){const d=fr.contentDocument;if(!d)return;
+  d.addEventListener('selectionchange',()=>{fmtKeep(d);fmtState(fr)});d.addEventListener('keyup',()=>fmtState(fr));
+  const st=d.createElement('style');st.textContent='[data-ek]{outline:1px dashed #0a7d32;outline-offset:2px;border-radius:2px;position:relative}[data-ek]:focus{outline:2px solid #0a7d32;background:#fff}.ectl{font:600 13px system-ui,sans-serif;border:1px solid #0a7d32;background:#fff;color:#0a7d32;border-radius:4px;cursor:pointer;-webkit-user-select:none;user-select:none}.ex{position:absolute;right:-6px;top:-10px;width:24px;height:24px;padding:0;line-height:20px;background:#fff;color:#b00;border-color:#b00}.eadd{display:block;margin:6px 0 4px;padding:4px 10px;list-style:none}.enew{min-height:1.5em;padding-right:26px;-webkit-user-select:text;user-select:text}[data-ek]{-webkit-user-select:text;user-select:text}';d.head.append(st);
+  d.querySelectorAll('[data-ek]').forEach(el=>{el.contentEditable='true';el.querySelectorAll('.v').forEach(v=>{v.contentEditable='false';v.title='Verify note (can\u2019t be removed)'});if((el.tagName==='LI'||el.tagName==='P')&&!el.querySelector('.v'))addX(d,el)});
+  d.querySelectorAll('[data-eu]').forEach(l=>{const b=d.createElement('button');b.type='button';b.className='ectl eadd';b.contentEditable='false';b.textContent='+ Add line';b.onclick=()=>{const li=d.createElement('li');li.dataset.ek='n:'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);li.dataset.new='1';li.contentEditable='true';li.className='enew';li.append(d.createElement('br'));addX(d,li);l.insertBefore(li,b);li.focus();try{const r=d.createRange();r.setStart(li,0);r.collapse(true);const s=d.getSelection();s.removeAllRanges();s.addRange(r)}catch{}li.scrollIntoView({block:'center'})};l.append(b)});
+}
+function addX(d,el){const x=d.createElement('button');x.type='button';x.className='ectl ex';x.contentEditable='false';x.textContent='✕';x.title='Remove this line';x.setAttribute('aria-label','Remove this line');x.onclick=e=>{e.preventDefault();el.remove()};el.append(x)}
+async function saveEdit(fr,p,html){const d=fr.contentDocument;if(!d)return;
+  const base=parsePlan(html).doc;tagEd(base);const bh={};base.querySelectorAll('[data-ek]').forEach(e=>bh[e.dataset.ek]=cleanH(e.innerHTML));
+  const q=structuredClone(p.quick||{});const old=q.text||{e:[],a:[]};const oldA={};(old.a||[]).forEach(x=>oldA['n:'+x.id]=x);
+  const e=[],a=[];const present=new Set();
+  d.querySelectorAll('[data-ek]').forEach(el=>{const k=el.dataset.ek;present.add(k);const h=cleanH(el.innerHTML,d);
+    if(k.startsWith('n:')){if(!h)return;let prev=el.previousElementSibling;while(prev&&!prev.dataset.ek)prev=prev.previousElementSibling;const l=el.closest('[data-eu]');const wa=oldA[k];a.push({id:k.slice(2),a:prev?prev.dataset.ek:'',u:l?+l.dataset.eu:0,h,...(wa&&wa.h===h?{who:wa.who||'',date:wa.date||''}:stamp())})}
+    else if(k in bh){const was=(old.e||[]).find(x=>x.k===k&&!x.del);const hv=keepV(bh[k],h);if(hv==null)return;if(!hv)e.push({k,del:true,...stamp()});else if(hv!==bh[k])e.push(was&&was.h===hv?was:{k,h:hv,...stamp()})}});
+  Object.keys(bh).forEach(k=>{if(!present.has(k)&&!/class="v"/.test(bh[k]))e.push({k,del:true,...stamp()})});
+  // edits to lines the plan no longer has (rebuilt) are dropped; keep only real changes
+  q.text={e,a};if(!e.length&&!a.length)delete q.text;
+  if(await saveF(p.id,{quick:q})){S.te=false;S.qe=true;shown='';toast((e.length+a.length)?'Text saved':'No text changes');renderPlan()}
+}
+// Printable page extras (Brady 12-11): top = QR + link to the plan's own page (3D works there); bottom = provenance box
+let QRP=null;function loadQR(){return QRP||(QRP=new Promise(r=>{if(window.qrcode)return r(true);const s=document.createElement('script');s.src='qr.js';s.onload=()=>r(true);s.onerror=()=>r(false);document.head.append(s)}))}
+const APP_URL=location.origin+location.pathname.replace(/index\.html$/,'');
+function printExtras(html,p){const doc=new DOMParser().parseFromString(html,'text/html');
+  const st=doc.createElement('style');st.textContent='.p3d{display:flex;gap:14px;align-items:center;border:2px solid #2c4a68;border-radius:8px;padding:8px 12px;margin:0 0 10px;break-inside:avoid;font:14px/1.35 Barlow,system-ui,sans-serif;color:#111;background:#fff}.p3d svg{width:96px;height:96px;flex:none}.p3d b{font-size:16px;display:block}.p3d a{color:#2c4a68;word-break:break-all}.prov{border:1px solid #888;border-radius:8px;padding:10px 14px;margin:18px 0 6px;break-inside:avoid;font:13px/1.4 Barlow,system-ui,sans-serif;color:#111;background:#fff}.prov h2{font-size:15px;margin:0 0 6px;color:#111}.prov dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0}.prov dt{font-weight:700}.prov dd{margin:0}@media print{.p3d{padding:6px 10px;margin:0 0 6px}.p3d svg{width:78px;height:78px}.pg1map svg{max-height:5.8in;width:100%}.pg1map{break-after:page}.pbreak{break-before:page}}';doc.head.append(st);
+  {const mp=doc.querySelector('.mapfig')||doc.querySelector('.planbox');if(mp){mp.classList.add('pg1map');let n=mp.nextElementSibling;while(n&&!/^(SECTION|DIV)$/.test(n.tagName))n=n.nextElementSibling;if(n&&n.classList.contains('fig')&&!n.classList.contains('mapfig')){n.classList.add('pg1map');mp.classList.remove('pg1map');mp.style.breakAfter='avoid';n=n.nextElementSibling}if(n)n.classList.add('pbreak')}}
+  const link=p.id?APP_URL+'#td-'+p.id:'';
+  if(link){const top=doc.createElement('div');top.className='p3d';let qr='';try{if(window.qrcode){const q=qrcode(0,'M');q.addData(link);q.make();qr=q.createSvgTag({cellSize:3,margin:0,scalable:true})}}catch{}
+    top.innerHTML=qr+'<div><b>3D view</b>Scan the code or open this link to go straight to the 3D model:<br><a></a></div>';top.querySelector('a').href=link;top.querySelector('a').textContent=link;doc.body.prepend(top)}
+  const by=p.fieldCheckedByName||'';const fc=p.fieldCheckedAt?fmtD(p.fieldCheckedAt):'';
+  const rows=[['Sources','Clark County permit drawings and GIS records; aerial and street imagery where drawings were incomplete.'],['Prepared','AI-assisted drafting for Clark County Fire District 6.'],['Reviewed and field-checked by',by||'______________________'],['Field-check date',fc||'____________'],['Plan status',ST[p.status]||p.status||''],['Version',p.updatedAt?fmtD(p.updatedAt):'']];
+  const pv=doc.createElement('section');pv.className='prov';pv.innerHTML='<h2>Plan provenance</h2><dl></dl>';const dl=pv.querySelector('dl');rows.forEach(([k,v])=>{const a=doc.createElement('dt');a.textContent=k;const b=doc.createElement('dd');b.textContent=v;dl.append(a,b)});
+  (doc.querySelector('main')||doc.body).append(pv);
+  return '<!DOCTYPE html>'+doc.documentElement.outerHTML}
+// Full name for sign-offs (Brady 12-11): asked once, kept on this device
+function fullName(){return new Promise(res=>{const saved=localStorage.getItem('d6fullname');if(saved){res(saved);return}
+  const d=$('#dlg');d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="fnt"><div class="card"><h2 id="fnt">Your full name for sign-offs</h2><form id="fnf"><label for="fnx">First and last name</label><input id="fnx" required autocomplete="name" value="${esc(S.me||'')}" style="width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px"><p class="acts"><button class="btn pri">Save</button><button type="button" class="btn" id="fnc">Cancel</button></p></form></div></div>`;
+  const x=$('#fnx');x.focus();$('#fnc').onclick=()=>{d.innerHTML='';res(null)};$('#fnf').onsubmit=e=>{e.preventDefault();const v=x.value.trim().replace(/\s+/g,' ');if(!v)return;localStorage.setItem('d6fullname',v);d.innerHTML='';res(v)}})}
+function loadJs(src,test){return new Promise((r,j)=>{if(test())return r();const s=document.createElement('script');s.src=src;s.onload=()=>r();s.onerror=()=>j(new Error('load '+src));document.head.append(s)})}
+async function makePdf(src){
+  await loadJs('jspdf.js',()=>window.jspdf);
+  const W=Math.round(7.7*96);const hf=document.createElement('iframe');hf.setAttribute('aria-hidden','true');hf.style.cssText='position:fixed;left:-20000px;top:0;width:'+W+'px;height:1200px;border:0;background:#fff';document.body.append(hf);
+  try{await new Promise(r=>{hf.onload=r;hf.srcdoc=src});const d=hf.contentDocument;try{await d.fonts.ready}catch{}
+    paginate(hf);await new Promise((r,j)=>{const s=d.createElement('script');s.src=new URL('h2c.js',location.href).href;s.onload=r;s.onerror=()=>j(new Error('h2c'));d.head.append(s)});await new Promise(r=>setTimeout(r,1000));const h2c=hf.contentWindow.html2canvas;
+    const H=d.documentElement.scrollHeight,PH=hf._ph,brk=hf._brk||[];const starts=[0,...brk];
+    const pdf=new jspdf.jsPDF({unit:'in',format:'letter',compress:true});
+    for(let i=0;i<starts.length;i++){const top=starts[i],end=Math.min(i+1<starts.length?starts[i+1]:H,top+PH);const h=Math.max(1,end-top);
+      const c=await h2c(d.documentElement,{x:0,y:top,width:W,height:h,windowWidth:W,windowHeight:H,scrollX:0,scrollY:0,scale:2.5,backgroundColor:'#ffffff',useCORS:true,logging:false,ignoreElements:e=>e.classList&&(e.classList.contains('pgb')||e.id==='v3d')});
+      if(i)pdf.addPage('letter');pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0.4,0.4,7.7,h/96)}
+    {const a=d.querySelector('.p3d');if(a){const r=a.getBoundingClientRect(),u=a.querySelector('a');if(u&&r.top<PH){pdf.setPage(1);pdf.link(0.4+r.left/96,0.4+(r.top+(hf._sy||0))/96,r.width/96,r.height/96,{url:u.href})}}}
+    {const n=pdf.getNumberOfPages();pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(90);for(let i=1;i<=n;i++){pdf.setPage(i);pdf.text('Page '+i+' of '+n,4.25,10.75,{align:'center'})}}
+    return pdf.output('arraybuffer')}
+  finally{hf.remove()}}
+function openPrint(p,html){loadQR().then(()=>openPrint0(p,html))}
+function openPrint0(p,html){
+  const d=$('#dlg');
+  d.innerHTML=`<div class="pview" role="dialog" aria-modal="true" aria-label="Printable plan"><div class="pbar"><button class="btn" id="pvx">✕ Close</button><b class="pvt">${esc(p.address)}</b><span class="small mut" id="pvn">Letter paper</span><button class="btn pri" id="pvp">Print</button></div><div class="pdesk"><iframe id="pvf" title="Printable plan"></iframe></div></div>`;
+  const f=$('#pvf');f.onload=()=>{try{paginate(f)}catch(e){console.warn(e)}};f.srcdoc=printExtras(applyQuick(html,p.quick,p.status==='complete'),p);
+  const close=()=>{d.innerHTML='';document.removeEventListener('keydown',esc1)};const esc1=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc1);
+  $('#pvx').onclick=close;$('#pvx').focus();
+  // print() is blocked in the app's sandboxed frame (Brady 12-11), so Print builds a real PDF: each letter page is drawn from the preview and saved.
+  $('#pvp').onclick=async()=>{const b=$('#pvp');b.disabled=true;const old=b.textContent;b.textContent='Making PDF…';
+    try{const data=await makePdf(f.srcdoc);const dl=await claude.use('downloads');if(!dl)throw{code:'unavailable'};const r=await dl.save({filename:(p.address||'plan')+' pre-fire plan.pdf',data});if(r&&r.status==='saved')toast('PDF saved')}
+    catch(e){if(e&&e.code==='declined'){}else if(e&&e.code==='host_unavailable')toast('Open the app in a browser to save the PDF');else{console.warn(e);toast('The PDF could not be made'+(e&&e.code?' ('+e.code+')':''))}}
+    finally{b.disabled=false;b.textContent=old}};
+}
+/* Print preview: apply the plan's own @media print rules on screen at letter width, then mark where pages break. */
+function paginate(f){
+  const d=f.contentDocument;if(!d)return;let css='';
+  for(const sh of d.styleSheets){let rs;try{rs=sh.cssRules}catch{continue}for(const r of rs){if(r.media&&/print/.test(r.media.mediaText))for(const ir of r.cssRules){if(ir.selectorText)css+=ir.selectorText.split(',').map(x=>':root.pp '+x.trim().replace(/^:root/,'')).join(',')+'{'+ir.style.cssText+'}'}}}
+  const st=d.createElement('style');st.textContent=css+':root.pp{background:#fff}:root.pp body{margin:0;overflow:visible}.pgb{position:absolute;left:-10px;right:-10px;height:0;border-top:2px dashed #c8102e;z-index:30;pointer-events:none}.pgb span{position:absolute;right:0;top:-11px;background:#c8102e;color:#fff;font:600 11px system-ui,sans-serif;padding:1px 6px;border-radius:3px}';
+  d.head.append(st);d.documentElement.classList.add('pp');
+  const run=()=>{d.querySelectorAll('.pgb').forEach(x=>x.remove());f.style.height=(d.documentElement.scrollHeight+4)+'px';
+    const PH=10.2*96;const sy=d.documentElement.scrollTop||0;
+    const SEL='.top,.quick,.planbox,.mapfig,.fig,figure,.cap,tr,li,p,h2,h3,.note,.fn,section';const NO='.planbox,.mapfig,.fig,figure,.quick,.top,li,tr,p';
+    const u=[...d.querySelectorAll(SEL)].filter(e=>e.tagName!=='SECTION'||e.getBoundingClientRect().height<=PH).filter(e=>!(e.parentElement&&e.parentElement.closest(NO))&&!(e.tagName!=='SECTION'&&e.closest('section')&&e.closest('section').getBoundingClientRect().height<=PH)&&!e.closest('#v3d')&&e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return{e,t:r.top+sy,b:r.bottom+sy,h:/^H[23]$/.test(e.tagName)||e.classList.contains('cap')}}).sort((a,b)=>a.t-b.t||a.b-b.b);
+    const brk=[];let ps=u.length?Math.min(0,u[0].t):0;
+    u.forEach((x,i)=>{if(x.e.classList.contains('pbreak')&&x.t>ps+1){brk.push(x.t);ps=x.t}while(x.b>ps+PH+1){let at;if(x.t>ps+1&&x.b-x.t<=PH){at=x.t;const pv=u[i-1];if(pv&&pv.h&&pv.t>ps&&x.t-pv.b<24)at=pv.t}else at=ps+PH;brk.push(at);ps=at}});
+    brk.forEach((y,i)=>{const l=d.createElement('div');l.className='pgb';l.style.top=y+'px';const s=d.createElement('span');s.textContent='Page '+(i+2);l.append(s);d.body.append(l)});
+    f._brk=brk;f._ph=PH;f._sy=sy;if($('#pvn'))$('#pvn').textContent=(brk.length+1)+' page'+(brk.length?'s':'')+' on letter paper';};
+  d.body.style.position='relative';run();setTimeout(run,700);
+}
+function openChange(p){
+  const d=$('#dlg');
+  d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ct"><div class="card"><h2 id="ct">Request a change</h2><p class="mut small">For bigger edits that need the drawings or a redraw. Small fixes like a Knox box location go in Quick edit and show up right away.</p><form id="cf"><label for="cx">What should change?</label><textarea id="cx" required></textarea>
+  <fieldset style="border:0;padding:0;margin:12px 0"><legend style="font-weight:600;font-size:15px">Apply to</legend>
+  <label style="font-weight:400"><input type="radio" name="sc" value="plan" checked> Just this plan</label>
+  ${S.admin===true?'<label style="font-weight:400"><input type="radio" name="sc" value="all"> This plan, every other plan, and the standards for new plans</label>':''}</fieldset>
+  <p class="acts"><button class="btn pri">Send to queue</button><button type="button" class="btn" id="cxx">Cancel</button></p></form></div></div>`;
+  const close=()=>d.innerHTML='';$('#cxx').onclick=close;d.querySelector('.dlg').onclick=e=>{if(e.target.classList.contains('dlg'))close()};$('#cx').focus();
+  $('#cf').onsubmit=async e=>{e.preventDefault();const t=$('#cx').value.trim();const sc=d.querySelector('input[name=sc]:checked').value;if(t&&await addChange(p.id,t,sc))close()};
+}
+function armPlace(fr,id){
+  let d;try{d=fr.contentDocument}catch{return}if(!d)return;const ps=placeable(d);if(!ps.length)return;
+  if(d._qh){ps.forEach(v=>v.removeEventListener('click',d._qh,true));d._qh=null}d.querySelectorAll('.qpop').forEach(x=>x.remove());ps.forEach(v=>v.classList.remove('qplace'));
+  if(!S.qu||S.qu==='wall'){armWall(fr,id);return}armWall(fr,id);
+  ps.forEach(v=>v.classList.add('qplace'));
+  d._qh=e=>{
+    const sv=e.currentTarget;
+    if(e.target.closest&&e.target.closest('.b3d'))return;
+    if((e.target.closest&&e.target.closest('.qprev'))||Date.now()-(d._pvT||0)<400){e.preventDefault();e.stopPropagation();return}
+    e.preventDefault();e.stopPropagation();
+    const hit=e.target.closest&&e.target.closest('[data-qu]');const idx=hit?+hit.getAttribute('data-qu'):null;
+    const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const at=pt.matrixTransform(sv.getScreenCTM().inverse());
+    const mi=placeable(d).indexOf(sv);const isMain=sv===mapSvg(d);
+    d.querySelectorAll('.qpop,g.qprev').forEach(x=>x.remove());
+    const p=S.plans.find(x=>x.id===id);if(!p)return;
+    if(d._mv!=null){const k=d._mv;d._mv=null;const u=structuredClone((p.quick||{}).units||[]);if(!u[k])return;   // move mode (Brady 12-10): next tap sets the new spot
+      u[k].x=Math.round(at.x*10)/10;u[k].y=Math.round(at.y*10)/10;if(isMain){delete u[k].m;delete u[k].w}else{u[k].m=mi;u[k].w=(sv.getAttribute('aria-label')||'').slice(0,60)}
+      const q=structuredClone(p.quick||{});q.units=u;saveF(id,{quick:q}).then(ok=>{if(ok)toast('Moved')});return}
+    const cur=idx!=null?((p.quick||{}).units||[])[idx]:null;
+    const box=d.createElement('div');box.className='qpop';const icon=cur?!!cur.i:S.qu==='icon';
+    box.innerHTML=(icon?'<select aria-label="Icon">'+Object.entries(ICONS).sort((x,y)=>x[0]==='other'?1:y[0]==='other'?-1:x[1][0].localeCompare(y[1][0])).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select><input aria-label="Label (optional)" placeholder="Label (optional)"><span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span>':'<input aria-label="Unit number" placeholder="Unit # or range">')+'<button class="ok">Save</button>'+(cur?'<button data-mv>Move</button><button data-rm>Remove</button>':'')+'<button data-x>Cancel</button>';
+    const inp=box.querySelector('input'),sel=box.querySelector('select');inp.value=cur?(cur.t||''):'';if(sel)sel.value=cur&&cur.i?cur.i:(S.qi||'knox');
+    const W=d.documentElement.clientWidth;box.style.left=Math.max(4,Math.min(e.pageX-20,W-330))+'px';box.style.top=(e.pageY+14)+'px';
+    d.body.append(box);inp.focus();
+    // Brady 12-11: a new spot shows a preview right away; drag it to adjust before Save
+    const cls=()=>{box.remove();d.querySelectorAll('g.qprev').forEach(x=>x.remove());if(cur&&rz.el){if(rz.t0)rz.el.setAttribute('transform',rz.t0);else rz.el.removeAttribute('transform')}};
+    // rotate / resize an icon before saving (Brady 12-11)
+    const rz={r:cur?(cur.r||0):0,z:cur?(cur.z||1):1,f:null,el:null,t0:null};
+    if(cur&&icon){rz.el=sv.querySelector('[data-qu="'+idx+'"]');rz.t0=rz.el?rz.el.getAttribute('transform'):null;rz.f=()=>{if(rz.el)rz.el.setAttribute('transform',`translate(${cur.x} ${cur.y}) rotate(${rz.r}) scale(${rz.z}) translate(${-cur.x} ${-cur.y})`)}}
+    [['rl',()=>rz.r=(rz.r-15)%360],['rr',()=>rz.r=(rz.r+15)%360],['zm',()=>rz.z=Math.max(.5,Math.round((rz.z-.25)*100)/100)],['zp',()=>rz.z=Math.min(3,Math.round((rz.z+.25)*100)/100)]].forEach(([k,f])=>{const b=box.querySelector('[data-'+k+']');if(b)b.onclick=ev=>{ev.preventDefault();f();if(rz.f)rz.f()}});
+    if(!cur){const fs=fsOf(sv);const pv=d.createElementNS(SVGNS,'g');pv.setAttribute('class','qprev');pv.setAttribute('style','cursor:grab;touch-action:none');
+      const pos=()=>pv.setAttribute('transform','translate('+at.x+' '+at.y+') rotate('+rz.r+') scale('+rz.z+')');rz.f=pos;
+      const paint=()=>{pv.replaceChildren();const c=d.createElementNS(SVGNS,'circle');const ca={r:(fs*1.25).toFixed(2),fill:'rgba(31,95,191,.18)',stroke:'#1f5fbf','stroke-width':(fs*.14).toFixed(2),'stroke-dasharray':(fs*.35).toFixed(2)};for(const k in ca)c.setAttribute(k,ca[k]);pv.append(c);
+        if(icon)iconInto(d,pv,sel.value,0,0,fs);else{const tx=d.createElementNS(SVGNS,'text');const ta={'text-anchor':'middle','dominant-baseline':'middle','font-size':fs.toFixed(2),'font-weight':'700',fill:'#0a7d32',stroke:'#fff','stroke-width':(fs*.25).toFixed(2),'paint-order':'stroke'};for(const k in ta)tx.setAttribute(k,ta[k]);tx.textContent=inp.value.trim()||'#';pv.append(tx)}};
+      paint();pos();sv.append(pv);if(sel)sel.addEventListener('change',paint);if(!icon)inp.addEventListener('input',paint);
+      pv.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();try{pv.setPointerCapture(ev.pointerId)}catch{}pv.style.cursor='grabbing';
+        const mvF=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;const a2=q.matrixTransform(sv.getScreenCTM().inverse());at.x=a2.x;at.y=a2.y;pos()};
+        const up=()=>{pv.removeEventListener('pointermove',mvF);pv.removeEventListener('pointerup',up);pv.removeEventListener('pointercancel',up);pv.style.cursor='grab';d._pvT=Date.now()};
+        pv.addEventListener('pointermove',mvF);pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up)})}
+    const done=async(units,msg)=>{cls();const q=structuredClone(p.quick||{});q.units=units;if(await saveF(id,{quick:q}))toast(msg)};
+    const ok=()=>{const t=inp.value.trim();if(!t&&!icon){cls();return}const u=structuredClone((p.quick||{}).units||[]);const extra=icon?{i:sel.value,r:rz.r,z:rz.z,...stamp()}:{};if(icon)S.qi=sel.value;
+      if(cur)u[idx]={...u[idx],t,...extra};else{const n={x:Math.round(at.x*10)/10,y:Math.round(at.y*10)/10,t,...extra};if(!isMain){n.m=mi;n.w=(sv.getAttribute('aria-label')||'').slice(0,60)}u.push(n)}done(u,icon?(cur?'Icon changed':'Icon placed'):(cur?'Unit number changed':'Unit number added'))};
+    box.querySelector('.ok').onclick=ok;inp.onkeydown=k=>{if(k.key==='Enter')ok();if(k.key==='Escape')cls()};
+    box.querySelector('[data-x]').onclick=cls;
+    const mv=box.querySelector('[data-mv]');if(mv)mv.onclick=()=>{box.remove();d._mv=idx;toast('Tap the new spot on the map')};
+    const rm=box.querySelector('[data-rm]');if(rm)rm.onclick=()=>{const u=structuredClone((p.quick||{}).units||[]);u.splice(idx,1);done(u,icon?'Icon removed':'Unit number removed')};
+  };
+  ps.forEach(v=>v.addEventListener('click',d._qh,true));
+  mapSvg(d).scrollIntoView({block:'center',behavior:'smooth'});
+}
+function renderQE(p,html){
+  const box=$('#qe');const {lines,verifies}=parsePlan(html);const q=structuredClone(p.quick||{});q.lines=q.lines||[];q.verify=q.verify||[];q.notes=q.notes||[];
+  const ov=k=>{const l=q.lines.find(x=>x.k===k);return l?l.t:null};
+  const pinned=['Knox box','Gate access'];
+  const keyLines=[...pinned.map(k=>lines.find(l=>l.k===k)||{k,t:'',missing:true}),...lines.filter(l=>!pinned.includes(l.k))];
+  const lrow=(l,i)=>`<div class="qrow"><div class="lab">${esc(l.k)}${l.missing?' <span class="small mut">(new line)</span>':''}</div><input type="text" data-li="${i}" value="${esc(ov(l.k)??l.t)}" aria-label="${esc(l.k)}"><button class="btn sm" data-ls="${i}">Save</button>${ICON_OF(l.k)?`<button class="btn sm pri" data-lp="${ICON_OF(l.k)}">Place on map</button>`:''}</div>`;
+  const vv=verifies.map((c,i)=>{const x=q.verify.find(v=>v.i===i);return `<div class="vrow"><div class="ctx">${esc(c)} ${x?`<span class="ftag">${x.s==='fix'?'field: '+esc(x.t):'field verified'}</span>`:'<span class="vtag">verify</span>'}</div><div class="acts"><button class="btn sm" data-vok="${i}">Confirmed as shown</button><input type="text" data-vt="${i}" placeholder="Or type the correction" style="flex:1 1 200px;min-height:36px" value="${x&&x.s==='fix'?esc(x.t):''}"><button class="btn sm" data-vfx="${i}">Save correction</button>${x?`<button class="btn sm" data-vrs="${i}">Reset</button>`:''}</div></div>`}).join('');
+  box.innerHTML=`<section class="card qe"><h3 style="font-size:22px;margin-bottom:8px">Edit text</h3><div class="acts"><button class="btn sm pri" id="etb">Edit text on the plan</button>${q.text?'<button class="btn sm" id="etr">Undo all text edits</button>':''}</div>
+  <h3 style="font-size:22px;margin-top:14px">Upload a photo or drawing</h3><div style="height:8px"></div>
+  <div class="acts"><select id="phc" aria-label="What it shows" style="flex:0 1 12em"><option>Roof construction</option><option>Unit numbers</option><option>Floor plan / drawing</option><option>Riser / FDC / utilities</option><option>Access / Knox</option><option>Hazard</option><option>Other</option></select><label class="btn sm pri" style="cursor:pointer">Take photo<input type="file" id="phcam" accept="image/*" capture="environment" hidden></label><label class="btn sm" style="cursor:pointer">Upload picture<input type="file" id="phup" accept="image/*" multiple hidden></label></div>
+  <div id="phr"></div>
+  <h3 style="font-size:22px;margin-top:18px">Add field information</h3><form id="nf2" class="acts"><select id="nl" style="flex:0 1 13em" aria-label="Type"><option>Gate code</option><option>Alarm company</option><option>Key holder / contact</option><option>Hazard</option><option>Access note</option><option>Note</option></select><input type="text" id="nt2" required placeholder="Details" style="flex:1 1 220px"><button class="btn pri sm">Add</button></form>
+  ${q.notes.map((n,i)=>`<div class="qrow"><div class="lab">${esc(n.label)}</div><div>${esc(n.text)}</div><button class="btn sm" data-nd="${i}">Remove</button></div>`).join('')}
+  <h3 style="font-size:22px;margin-top:18px">Add unit number</h3><div style="height:8px"></div>
+  <div class="acts"><button class="btn sm pri" id="qub">${S.qu==='unit'?'Done placing':'Place on map'}</button><span class="small mut">${(p.quick&&p.quick.units||[]).filter(u=>!u.i).length} placed</span></div>
+  ${(p.quick&&p.quick.units||[]).map((u,i)=>u.i?'':`<div class="qrow qi"><div><span class="lab">Unit ${esc(u.t)}</span> <span class="small mut">· ${u.m==null?'main map':esc(u.w||'floor plan')}</span></div><button class="btn sm" data-ud="${i}">Remove</button></div>`).join('')}
+  <h3 style="font-size:22px;margin-top:18px">Place an icon</h3><div style="height:8px"></div>
+  <div class="acts"><button class="btn sm pri" id="qib">${S.qu==='icon'?'Done placing':'Place icon on map'}</button><span class="small mut">${(p.quick&&p.quick.units||[]).filter(u=>u.i).length} placed</span></div>
+  ${(p.quick&&p.quick.units||[]).map((u,i)=>!u.i?'':`<div class="qrow qi"><div><span class="lab">${esc((ICONS[u.i]||ICONS.other)[0])}</span>${u.t?' '+esc(u.t):''} <span class="small mut">· ${u.m==null?'main map':esc(u.w||'floor plan')}</span></div><button class="btn sm" data-ud="${i}">Remove</button></div>`).join('')}
+  <h3 style="font-size:22px;margin-top:18px">Unit lines</h3><div style="height:8px"></div>
+  <div class="acts"><button class="btn sm pri" id="qwd">${S.qu==='wall'&&S.qw==='draw'?'Done drawing':'Draw a line'}</button><button class="btn sm pri" id="qwe">${S.qu==='wall'&&S.qw==='erase'?'Done erasing':'Erase a line'}</button><span class="small mut">${(p.quick&&p.quick.walls||[]).length} changed</span></div>
+  ${(p.quick&&p.quick.walls||[]).map((w,i)=>`<div class="qrow qi"><div><span class="lab">${w.a==='del'?'Erased line':'Added line'}</span> <span class="small mut">· ${w.m==null?'main map':esc(w.w||'floor plan')}</span></div><button class="btn sm" data-wd="${i}">${w.a==='del'?'Put back':'Remove'}</button></div>`).join('')}
+</section>`;
+  const commit=async msg=>{if(await saveF(p.id,{quick:q}))toast(msg)};
+  {const b=box.querySelector('#etb');if(b)b.onclick=()=>{S.te=p.id;S.qe=false;S.qu=false;shown='';renderPlan().then(()=>{const t=$('.tesp');if(t)t.scrollIntoView({block:'start'})})};const r=box.querySelector('#etr');if(r)r.onclick=()=>{delete q.text;commit('Text edits removed')};}
+  const shrink=f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||f),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u});
+  const ASK={'Roof construction':'Describe the roof construction: framing type (wood trusses, I-joists, sawn joists, glulam beams, open-web steel bar joists, purlins, etc.), member size, spacing (o.c.), span direction, pitch, deck/sheathing, and anything a crew venting or operating on this roof should know (lightweight members, solar, heavy units).',
+    'Unit numbers':'List the unit/suite/space numbering shown: which numbers are in which building, floor, wing or row, and the order they run (e.g. "Bldg C floor 2: 201–210, west to east").',
+    'Floor plan / drawing':'Summarize the layout: rooms or areas by type, stairs, exits and doors, corridors and dead ends, fire walls, and any labels or dimensions useful to an interior crew.',
+    'Riser / FDC / utilities':'Note what is shown: sprinkler riser and valves, FDC, alarm panel, standpipes, and electric, gas and water shutoffs, with their locations and any labels.',
+    'Access / Knox':'Note access details: Knox box location, gates and how they open, doors, keys and entry points.',
+    'Hazard':'Describe the fire hazard shown and where it is.',
+    'Other':'Describe anything shown that matters to firefighters.'};
+  // Brady 12-12: preview the picture + add a note on what to use it for, then send
+  const readPic=f=>{const out=$('#phr');const card=document.createElement('div');card.className='qrow phprev';card.style.gridTemplateColumns='minmax(0,1fr)';
+    const url=URL.createObjectURL(f);const opts=[...$('#phc').options].map(o=>`<option${o.value===$('#phc').value?' selected':''}>${esc(o.value)}</option>`).join('');
+    card.innerHTML=`<img alt="Picture to send" style="max-width:100%;max-height:340px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#000"><div class="acts"><select aria-label="What it shows" style="flex:0 1 13em">${opts}</select></div><textarea rows="2" style="width:100%" aria-label="What to use it for" placeholder="Note (optional)"></textarea><div class="acts"><button class="btn sm pri" data-go>Send</button><button class="btn sm" data-no>Discard</button></div>`;
+    card.querySelector('img').src=url;out.prepend(card);S.phc=(S.phc||[]).concat(card);
+    const drop=()=>{card.remove();S.phc=S.phc.filter(c=>c!==card);URL.revokeObjectURL(url)};card.querySelector('[data-no]').onclick=drop;
+    card.querySelector('[data-go]').onclick=()=>{const cat=card.querySelector('select').value,note=card.querySelector('textarea').value.trim();card.querySelectorAll('select,textarea,button').forEach(x=>x.disabled=true);sendPic(f,cat,note,card,drop)};
+    card.scrollIntoView({block:'nearest'})};
+  const sendPic=async(f,cat,note,prev,dropPrev)=>{let sm=null;try{sm=await claude.use('sample')}catch{}
+    if(!sm){toast('Reading pictures isn’t available in this view');prev.querySelectorAll('select,textarea,button').forEach(x=>x.disabled=false);return}
+    const card=prev;card.classList.remove('phprev');const keepImg=card.querySelector('img');const nb=note?'<div class="small mut"></div>':'';
+    card.innerHTML='<div class="lab"></div>'+nb+'<textarea rows="4" style="width:100%" aria-label="What the picture shows"></textarea><div class="acts"><button class="btn sm pri" data-ok>Save as field note</button><button class="btn sm" data-no>Discard</button><span class="small mut"></span></div>';
+    keepImg.style.maxHeight='160px';card.prepend(keepImg);
+    card.querySelector('.lab').textContent=cat;if(note)card.querySelector('div.small').textContent='Your note: '+note;const ta=card.querySelector('textarea'),st=card.querySelector('.acts .small');ta.value='';ta.placeholder='Reading the picture…';st.textContent='Reading…';
+    const drop=dropPrev;card.querySelector('[data-no]').onclick=drop;
+    card.querySelector('[data-ok]').onclick=async()=>{const t=ta.value.trim();drop();if(!t)return;const pp=S.plans.find(x=>x.id===p.id)||p;const q2=structuredClone(pp.quick||{});q2.notes=(q2.notes||[]).concat([{label:cat,text:t,...stamp()}]);if(await saveF(p.id,{quick:q2}))toast('Added to the plan')};
+    try{const img=await shrink(f);const r=await sm('You are helping a fire department update a pre-fire plan for '+(p.name||p.address)+'. A crew took this picture on scene. '+(ASK[cat]||ASK.Other)+(note?' The crew says what they want from this picture (follow it if it is about the plan): "'+note.slice(0,600)+'".':'')+' Write only facts you can see, as one to four short plain lines, no preamble. If something can\'t be read, say "Not readable". If the picture doesn\'t show this, say what it does show in one line.',{images:[img],modelTier:'default',onText:({text})=>{ta.value=text}});ta.value=(r.text||'').trim();st.textContent='Check and edit, then save. The picture is not kept.'}
+    catch(e){st.textContent=e&&e.code==='not_granted'?'Reading pictures was not allowed.':e&&e.code==='rate_limited'?'Too many requests. Try again in a minute.':'Type what the picture shows, then save.';if(!ta.value)ta.placeholder='Type what the picture shows'}};
+  const pics=fs=>{[...fs].forEach(readPic)};
+  (S.phc||[]).forEach(c=>$('#phr').append(c));
+  $('#phcam').onchange=e=>{pics(e.target.files);e.target.value=''};$('#phup').onchange=e=>{pics(e.target.files);e.target.value=''};
+  const setMode=(m,ic)=>{S.qu=S.qu===m&&!ic?false:m;{const a=$('#qwd'),b=$('#qwe');if(a)a.textContent='Draw a line';if(b)b.textContent='Erase a line'}if(ic)S.qi=ic;const a=$('#qub'),b=$('#qib');if(a){a.textContent=S.qu==='unit'?'Done placing':'Place on map';a.classList.add('pri')}if(b){b.textContent=S.qu==='icon'?'Done placing':'Place icon on map';b.classList.add('pri')}const fr=$('#fr');if(fr){armPlace(fr,p.id);if(S.qu)fr.scrollIntoView({block:'start',behavior:'smooth'})}if(S.qu==='icon'&&ic)toast('Tap the map where the '+ICONS[ic][0]+' goes')};
+  $('#qub').onclick=()=>setMode('unit');$('#qib').onclick=()=>setMode('icon');
+  const wMode=k=>{const on=S.qu==='wall'&&S.qw===k;S.qu=on?false:'wall';S.qw=k;const a=$('#qwd'),b=$('#qwe');if(a)a.textContent=S.qu==='wall'&&S.qw==='draw'?'Done drawing':'Draw a line';if(b)b.textContent=S.qu==='wall'&&S.qw==='erase'?'Done erasing':'Erase a line';
+    {const x=$('#qub'),y=$('#qib');if(x)x.textContent='Place on map';if(y)y.textContent='Place icon on map'}const fr=$('#fr');if(fr)armPlace(fr,p.id);if(S.qu)toast(k==='draw'?'Tap where the line starts, then where it ends':'Tap the line to erase')};
+  $('#qwd').onclick=()=>wMode('draw');$('#qwe').onclick=()=>wMode('erase');
+  box.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const w=(q.walls||[])[+b.dataset.wd];q.walls=(q.walls||[]).filter((_,i)=>i!==+b.dataset.wd);commit(w&&w.a==='del'?'Line put back':'Line removed')});
+  box.querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>setMode('icon',b.dataset.lp));
+  box.querySelectorAll('[data-ud]').forEach(b=>b.onclick=()=>{q.units=(q.units||[]).filter((_,i)=>i!==+b.dataset.ud);commit('Unit number removed')});
+  $('#nf2').onsubmit=e=>{e.preventDefault();const t=$('#nt2').value.trim();if(!t)return;q.notes.push({label:$('#nl').value,text:t,...stamp()});commit('Added to the plan')};
+  box.querySelectorAll('[data-nd]').forEach(b=>b.onclick=()=>{q.notes.splice(+b.dataset.nd,1);commit('Removed')});
+  box.querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ls;const l=keyLines[i];const t=box.querySelector(`[data-li="${i}"]`).value.trim();q.lines=q.lines.filter(x=>x.k!==l.k);if(l.missing){if(t)q.notes=q.notes.filter(n=>n.label!==l.k).concat([{label:l.k,text:t,...stamp()}]);else q.notes=q.notes.filter(n=>n.label!==l.k)}else if(t!==l.t)q.lines.push({k:l.k,t,...stamp()});commit('Line saved')});
+  const setV=(i,o)=>{q.verify=q.verify.filter(x=>x.i!==i);if(o)q.verify.push({i,...o,...stamp()})};
+  box.querySelectorAll('[data-vok]').forEach(b=>b.onclick=()=>{setV(+b.dataset.vok,{s:'ok'});commit('Marked verified')});
+  box.querySelectorAll('[data-vfx]').forEach(b=>b.onclick=()=>{const i=+b.dataset.vfx;const t=box.querySelector(`[data-vt="${i}"]`).value.trim();if(!t){toast('Type the correction first');return}setV(i,{s:'fix',t});commit('Correction saved')});
+  box.querySelectorAll('[data-vrs]').forEach(b=>b.onclick=()=>{setV(+b.dataset.vrs,null);commit('Reset')});
+}
+
+/* ---------- map ---------- */
+const K=10000,CL=Math.cos(45.7*Math.PI/180);
+const P=(lon,lat)=>[lon*CL*K,-lat*K];
+let VB=null,svg=null;
+async function renderMap(){
+  const m=$('#main');
+  m.innerHTML=`<div class="mapwrap" id="mw"><canvas id="cv"></canvas><svg id="sv" role="img" aria-label="District 6 map with pre-fire plan locations"><g id="gLoc"></g><g id="gBase"></g><g id="gLab"></g><g id="gPin"></g></svg>
+  <div class="mapctl"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zf" aria-label="Fit district" style="font-size:13px">Fit</button><button id="zs" aria-label="Satellite view" aria-pressed="false" style="font-size:12px;line-height:1.05">Sat</button></div>
+  <div id="pop"></div></div>
+  <div class="maplegend"><span data-mf="done" role="checkbox" tabindex="0" aria-pressed="false" aria-checked="false"><i class="sw ck" style="--ck:rgb(20,140,60)"></i>Complete plan</span><span data-mf="old" role="checkbox" tabindex="0" aria-pressed="false" aria-checked="false"><i class="sw ck" style="--ck:rgb(110,180,50)"></i>Old D6 pre-plan</span><span data-mf="prog" role="checkbox" tabindex="0" aria-pressed="false" aria-checked="false"><i class="sw ck" style="--ck:rgb(245,140,0)"></i>Editing or field checking</span><span data-mf="req" role="checkbox" tabindex="0" aria-pressed="false" aria-checked="false"><i class="sw ck" style="--ck:rgb(122,135,148)"></i>Requested</span><span data-mf="nocom" role="checkbox" tabindex="0" aria-pressed="false" aria-checked="false"><i class="sw ck" style="--ck:#d23a2e"></i>Commercial, no plan</span><span data-mf="noapt" role="checkbox" tabindex="0" aria-pressed="false" aria-checked="false"><i class="sw ck" style="--ck:#a8233f"></i>Apartments / condos, no plan</span><span><i class="sw" style="background:#ececec;border-color:#dedede"></i>Single-family homes</span><span><i style="display:inline-block;width:12px;height:12px;background:#222;margin-right:6px;vertical-align:-1px"></i>Station</span></div>
+  <p class="small mut" id="unl"></p>`;
+  svg=$('#sv');
+  if(!S.base){try{S.base=await (await fetch('basemap.json')).json()}catch{S.base={d6:[],roads:[],stations:[]}}}
+  if(view()!=='map')return;
+  const b=S.base;const path=pts=>'M'+pts.map(p=>P(p[0],p[1]).map(v=>v.toFixed(1)).join(' ')).join('L');
+  let g=`<path class="d6" d="${path(b.d6)}Z" vector-effect="non-scaling-stroke"/>`;
+  const cls=c=>c===9||c===4?['rh',3.2]:c===15?['ra',2.2]:['ra',1.3];
+  for(const r of [...b.roads].sort((a,b)=>(a.c===9)-(b.c===9))){const [col,w]=cls(r.c);g+=`<path class="${col}" d="${r.p.map(path).join('')}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
+  $('#gBase').innerHTML=g;
+  if(!VB)fit();
+  setVB();
+  $('#zi').onclick=()=>zoom(.6);$('#zo').onclick=()=>zoom(1/.6);$('#zf').onclick=()=>{fit();setVB()};
+  const zs=$('#zs');const satUI=()=>{zs.setAttribute('aria-pressed',String(S.sat));zs.textContent=S.sat?'Map':'Sat';zs.setAttribute('aria-label',S.sat?'Map view':'Satellite view');$('#mw').classList.toggle('sat',S.sat)};satUI();zs.onclick=()=>{S.sat=!S.sat;try{localStorage.setItem('d6sat',S.sat?'1':'')}catch{}satUI();drawParcels()};
+  // pan + pinch
+  const pts=new Map();let start=null;
+  let moved=0;svg.onpointerdown=e=>{if(e.target.closest('[data-pin]'))return;moved=0;svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);start={vb:{...VB},pts:new Map(pts)};svg.style.cursor='grabbing'};
+  svg.onpointermove=e=>{if(!pts.has(e.pointerId))return;moved+=Math.abs(e.movementX)+Math.abs(e.movementY);pts.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect();const s=start.vb.w/r.width;
+    if(pts.size===1&&start.pts.size===1){const [x0,y0]=[...start.pts.values()][0];const [x1,y1]=pts.get(e.pointerId);VB={...start.vb,x:start.vb.x-(x1-x0)*s,y:start.vb.y-(y1-y0)*s};setVB()}
+    else if(pts.size===2&&start.pts.size===2){const a=[...start.pts.values()],c=[...pts.values()];const d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),d1=Math.hypot(c[0][0]-c[1][0],c[0][1]-c[1][1]);if(d0>0){const f=d0/d1;const mx=((a[0][0]+a[1][0])/2-r.left),my=((a[0][1]+a[1][1])/2-r.top);const wx=start.vb.x+mx*s,wy=start.vb.y+my*s;const w=start.vb.w*f,h=start.vb.h*f;VB={x:wx-mx*s*f,y:wy-my*s*f,w,h};setVB()}}};
+  const up=e=>{pts.delete(e.pointerId);start={vb:{...VB},pts:new Map(pts)};svg.style.cursor='grab'};
+  svg.onpointerup=up;svg.onpointercancel=up;
+  const tip=document.createElement('div');tip.className='maptip';tip.hidden=true;$('#mw').appendChild(tip);
+  svg.addEventListener('pointermove',e=>{if(pts.size||e.pointerType==='touch'){tip.hidden=true;return}
+    let name='';const pin=e.target.closest&&e.target.closest('[data-pin]');
+    if(pin)name=pin.dataset.name;else if(PAR&&PAR.n){const r=svg.getBoundingClientRect();const X=VB.x+(e.clientX-r.left)/r.width*VB.w,Y=VB.y+(e.clientY-r.top)/r.height*VB.h;
+      for(const [id,i] of planLots()){const b=PAR.bb[i];if(X<b[0]||X>b[2]||Y<b[1]||Y>b[3])continue;if(inParcel(i,X,Y)){const pl=S.plans.find(q=>q.id===id);name=pl?(pl.name||pl.address):'';break}}}
+    svg.style.cursor=name?'pointer':'grab';
+    if(!name){tip.hidden=true;return}const m=$('#mw').getBoundingClientRect();tip.textContent=name;tip.hidden=false;tip.style.left=(e.clientX-m.left+14)+'px';tip.style.top=(e.clientY-m.top+14)+'px'});
+  svg.addEventListener('pointerleave',()=>{tip.hidden=true});
+  svg.onwheel=e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY>0?1.2:1/1.2,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
+  svg.onclick=e=>{if(e.target.closest('[data-pin]')||moved>6)return;const r=svg.getBoundingClientRect();const X=VB.x+(e.clientX-r.left)/r.width*VB.w,Y=VB.y+(e.clientY-r.top)/r.height*VB.h;const hit=hitParcel(X,Y,true);let pl=null;if(hit!=null)for(const [id,i] of planLots())if(i===hit){pl=id;break}
+    if(S.multi){if(hit==null)return;if(pl&&pl!==S.multi.plan){toast('That lot is already on another plan');return}const m=S.multi.idx;m.has(hit)?m.delete(hit):m.add(hit);drawParcels();drawPop();return}
+    S.sel=null;if(pl){S.sel=pl;S.selP=null}else S.selP=hitParcel(X,Y);drawParcels();drawPins()};
+  new ResizeObserver(()=>{if(view()==='map'){const r=svg.getBoundingClientRect();if(r.width){VB.h=VB.w*r.height/r.width;setVB()}}}).observe(svg);
+  drawPins();loadParcels();mfLegend();
+}
+function fit(){const r=svg.getBoundingClientRect();const pts=(S.base.d6.length?S.base.d6:[[-122.75,45.65],[-122.61,45.76]]).map(p=>P(p[0],p[1]));const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);let x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;const pad=.06;x-=w*pad;y-=h*pad;w*=1+2*pad;h*=1+2*pad;const ar=(r.height||500)/(r.width||800);if(h/w>ar){const nw=h/ar;x-=(nw-w)/2;w=nw}else{const nh=w*ar;y-=(nh-h)/2;h=nh}VB={x,y,w,h}}
+function zoom(f,fx=.5,fy=.5){const cx=VB.x+VB.w*fx,cy=VB.y+VB.h*fy;VB={x:cx-(cx-VB.x)*f,y:cy-(cy-VB.y)*f,w:VB.w*f,h:VB.h*f};setVB()}
+let raf=0,idle=0,RV=null;function setVB(){svg.setAttribute('viewBox',`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
+  // While moving, slide/scale the last-drawn parcel image with CSS so it stays locked to the roads; redraw it sharp once movement pauses.
+  const cv=$('#cv');if(cv&&RV){const W=cv.clientWidth,H=cv.clientHeight,k=RV.w/VB.w;cv.style.transformOrigin='0 0';cv.style.transform=`translate(${(RV.x-VB.x)/VB.w*W}px,${(RV.y-VB.y)/VB.h*H}px) scale(${k})`}
+  cancelAnimationFrame(raf);clearTimeout(idle);
+  if(!RV)raf=requestAnimationFrame(full);else idle=setTimeout(()=>{raf=requestAnimationFrame(full)},120)}
+function full(){drawParcels();drawLabels();drawPins()}
+function px(){const r=svg.getBoundingClientRect();return VB.w/(r.width||800)}
+const LOC_Z=2.5;// screen px per map unit (~11 m) before local streets show
+function drawLabels(){
+  const s=px();const g=$('#gLab');if(!g)return;const placed=[];let out='';
+  const fs=13*s;const z=1/s;// screen px per unit
+  const show=S.base.roads.filter(r=>r.c===9||r.c===4||r.c===15||(r.c===11&&z>.6));
+  for(const r of show){let best=null,bl=0;for(const p of r.p){for(let i=1;i<p.length;i++){const a=P(...p[i-1]),b=P(...p[i]);const l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>bl){bl=l;best=[a,b]}}}
+    const name=r.n.replace(/ (NB|SB|EB|WB)$/,'');if(!best||bl*z<name.length*7.5)continue;
+    const [a,b]=best;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(mx<VB.x||mx>VB.x+VB.w||my<VB.y||my>VB.y+VB.h)continue;
+    let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+    const hw=name.length*3.6*s,hh=8*s;const box=[mx-hw,my-hw,mx+hw,my+hw];if(placed.some(q=>!(box[2]<q[0]||box[0]>q[2]||box[3]<q[1]||box[1]>q[3])))continue;placed.push(box);
+    out+=`<text x="${mx}" y="${my}" transform="rotate(${ang.toFixed(1)} ${mx} ${my})" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" class="lbl" stroke-width="${3*s}" paint-order="stroke" font-weight="${r.c===9?700:500}">${esc(name)}</text>`}
+  // local street lines + names, only when zoomed in (streets.json loads on first zoom-in)
+  const gl=$('#gLoc');
+  if(z>=LOC_Z){if(!S.loc){if(!S.locP)S.locP=fetch('streets.json').then(r=>r.json()).then(j=>{S.loc=(j.streets||[]).map(r=>({n:r.n,c:r.c,p:r.p.map(pt=>{const q=pt.map(v=>P(v[0],v[1]));const xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);return {q,bb:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}})}));if(view()==='map')drawLabels()}).catch(()=>{S.locP=null})}
+    else{let lines='';const fl=11*s;const X0=VB.x,Y0=VB.y,X1=VB.x+VB.w,Y1=VB.y+VB.h;
+      for(const r of S.loc)for(const pp of r.p){const b=pp.bb;if(b[2]<X0||b[0]>X1||b[3]<Y0||b[1]>Y1)continue;const q=pp.q;
+        lines+=`<path class="rl" d="M${q.map(v=>v[0].toFixed(1)+' '+v[1].toFixed(1)).join('L')}" vector-effect="non-scaling-stroke"/>`;
+        let best=null,bl=0;for(let i=1;i<q.length;i++){const A=q[i-1],B=q[i];const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;if(mx<X0||mx>X1||my<Y0||my>Y1)continue;const l=Math.hypot(B[0]-A[0],B[1]-A[1]);if(l>bl){bl=l;best=[A,B]}}
+        if(!best||bl*z<r.n.length*6.2)continue;const [A,B]=best;const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
+        let ang=Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+        const hw=r.n.length*3.1*s+4*s,hh=7*s,ra=ang*Math.PI/180,ex=Math.abs(Math.cos(ra))*hw+Math.abs(Math.sin(ra))*hh,ey=Math.abs(Math.sin(ra))*hw+Math.abs(Math.cos(ra))*hh;const box=[mx-ex,my-ey,mx+ex,my+ey];if(box[0]<X0||box[2]>X1||box[1]<Y0||box[3]>Y1)continue;if(placed.some(q2=>!(box[2]<q2[0]||box[0]>q2[2]||box[3]<q2[1]||box[1]>q2[3])))continue;placed.push(box);
+        out+=`<text x="${mx}" y="${my}" transform="rotate(${ang.toFixed(1)} ${mx} ${my})" font-size="${fl}" text-anchor="middle" dominant-baseline="middle" class="lbl lbll" stroke-width="${3*s}" paint-order="stroke">${esc(r.n)}</text>`}
+      gl.innerHTML=lines}}
+  else if(gl)gl.innerHTML='';
+  for(const st of S.base.stations){const [x,y]=P(st[1],st[2]);out+=`<g><rect x="${x-9*s}" y="${y-9*s}" width="${18*s}" height="${18*s}" class="stb" rx="${2*s}"/><text x="${x}" y="${y+.5*s}" font-size="${(st[0].length>2?8:11)*s}" class="stt" text-anchor="middle" dominant-baseline="middle" font-weight="700">${esc(st[0])}</text></g>`}
+  g.innerHTML=out;
+}
+function drawPins(){
+  const g=$('#gPin');if(!g||!VB)return;if(!PAR){g.innerHTML='';return}const s=px();
+  const col={complete:'#0a7d32',fieldchecked:'#0e8a8a',draft:'#e0a100',review:'#7b4fc9',building:'#7a8794',requested:'#7a8794'};
+  const on=S.plans.filter(p=>typeof p.lat==='number'&&typeof p.lon==='number');const pp=planParcels();
+  g.innerHTML=on.filter(p=>!pp.has(p.id)).map(p=>{const [x,y]=P(p.lon,p.lat);const r=(S.sel===p.id?11:8)*s;return `<g data-pin="${esc(p.id)}" data-name="${esc(p.name||p.address)}" style="cursor:pointer" role="button" tabindex="0" aria-label="${esc(p.name||p.address)}"><circle cx="${x}" cy="${y}" r="${r+10*s}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col[p.status]||'#7a8794'}" stroke="#fff" stroke-width="${2.5*s}"/></g>`}).join('');
+  g.querySelectorAll('[data-pin]').forEach(el=>{const f=()=>{S.sel=el.dataset.pin;S.selP=null;drawParcels();drawPins()};el.onclick=e=>{e.stopPropagation();f()};el.onkeydown=e=>{if(e.key==='Enter')f()}});
+  const off=S.plans.length-on.length;const u=$('#unl');if(u)u.textContent=off?`${off} plan${off>1?'s are':' is'} not on the map yet. Claude adds the location when it builds the plan.`:'';
+  drawPop();
+}
+function drawPop(){drawPop0();const el=$('#pop');const pp=el&&el.querySelector('.pop');if(!pp||pp.querySelector('.popx'))return;   // Brady 12-10: close X, top right
+  const x=document.createElement('button');x.className='popx';x.type='button';x.setAttribute('aria-label','Close');x.textContent='✕';
+  x.onclick=e=>{e.stopPropagation();S.multi=null;S.sel=null;S.selP=null;drawParcels();drawPins();drawPop()};pp.prepend(x)}
+function drawPop0(){const el=$('#pop');if(!el)return;if(S.multi){drawMulti(el);return}const p=S.plans.find(x=>x.id===S.sel);if(!p&&S.selP!=null&&PAR&&PAR.info[S.selP]){const [pid,ad,city,ty]=PAR.info[S.selP];const pl=planFor(pid);const gone=!pl&&S.rm&&S.rm[String(pid)];el.innerHTML=`<div class="pop"><b>${esc(ad||'No street address')}</b><div class="small mut">${esc(city||'')}${ty?' · '+esc(ty):''} · account ${esc(pid)}</div>${gone?'<div class="small" style="margin-top:6px">Removed as a target hazard<br>'+rmWhy(S.rm[String(pid)])+'</div>':''}${!pl&&!gone&&S.ex&&S.ex[String(pid)]?'<div class="small" style="margin-top:6px;color:#c2185b">Has an old D6 pre-plan'+(S.ex[String(pid)].listEntry?' ('+esc(S.ex[String(pid)].listEntry)+')':'')+'</div>':''}<div class="acts" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px">${pl?`<a class="btn pri sm" style="display:inline-flex;align-items:center;text-decoration:none" href="#plan-${esc(pl.id)}">Open plan</a>`:gone?`<button class="btn sm" id="rmw">${S.rm[String(pid)].why?'Edit reason':'Add reason'}</button><button class="btn sm" id="rmr">Restore as target hazard</button>`:`<button class="btn pri sm" id="rq">Request a pre-fire plan</button><button class="btn sm" id="rqd">Add details first</button><button class="btn sm" id="cmb">Combine with other lots</button><button class="btn sm" id="rmv">Remove as target hazard</button>`}</div></div>`;
+  const cmb=$('#cmb');if(cmb)cmb.onclick=()=>{S.multi={idx:new Set([S.selP]),plan:null};drawParcels();drawPop()};
+  const rmv=$('#rmv');if(rmv)rmv.onclick=async()=>{rmv.disabled=true;if(!await setRemoved(pid,true,{address:ad?tcAddr(String(ad)):'',city:city||'',use:ty||''}))rmv.disabled=false};
+  const rmw=$('#rmw');if(rmw)rmw.onclick=()=>setWhy(pid,(ad?tcAddr(String(ad)):'')+(city?', '+city:''));const rmr=$('#rmr');if(rmr)rmr.onclick=async()=>{rmr.disabled=true;if(!await setRemoved(pid,false))rmr.disabled=false};const rq=$('#rq');if(rq)rq.onclick=()=>confirmReq({address:ad||'',city,parcel:pid});const rqd=$('#rqd');if(rqd)rqd.onclick=()=>openNew({address:ad,city,parcel:pid});return}el.innerHTML=p?`<div class="pop"><b>${esc(p.name||p.address)}</b><div class="small mut">${esc(p.address)}${p.occupancy?' · '+esc(p.occupancy):''}</div><div style="margin:6px 0 10px"><span class="pill s-${esc(p.status)}">${esc(ST[p.status]||p.status)}</span></div><div class="acts" style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn pri sm" style="display:inline-flex;align-items:center;text-decoration:none" href="#plan-${esc(p.id)}">Open plan</a><button class="btn sm" id="addl">Add or remove lots</button></div>${lotsOf(p.id).length>1?`<div class="small mut" style="margin-top:6px">Covers ${lotsOf(p.id).length} lots</div>`:''}</div>`:'';
+  const addl=$('#addl');if(addl&&p)addl.onclick=()=>{S.multi={idx:new Set(lotsOf(p.id)),plan:p.id};drawParcels();drawPop()}}
+function drawMulti(el){const M=S.multi;const n=M.idx.size;const pl=M.plan&&S.plans.find(x=>x.id===M.plan);
+  const rows=[...M.idx].map(i=>PAR.info[i]).filter(Boolean);
+  el.innerHTML=`<div class="pop"><b>${pl?'Lots for '+esc(pl.name||pl.address):'Combine lots into one pre-fire'}</b><div class="small mut">Tap lots on the map to add or remove them. ${n} selected.</div><div class="small" style="margin:6px 0;max-height:90px;overflow:auto">${rows.map(r=>esc(r[1]?tcAddr(String(r[1])):'No street address')+' · '+esc(r[0])).join('<br>')}</div><div class="acts" style="display:flex;flex-wrap:wrap;gap:8px">${pl?`<button class="btn pri sm" id="mok"${n?'':' disabled'}>Save lots</button>`:`<button class="btn pri sm" id="mok"${n?'':' disabled'}>Request one pre-fire plan</button>`}<button class="btn sm" id="mx">Cancel</button></div></div>`;
+  $('#mx').onclick=()=>{S.multi=null;drawParcels();drawPop()};
+  $('#mok').onclick=async()=>{const b=$('#mok');b.disabled=true;const pids=rows.map(r=>String(r[0]));
+    if(pl){const main=pids.includes(String(pl.parcel||''))?String(pl.parcel):pids[0];if(await save(pl.id,{parcel:main,parcels:pids})){toast('Lots saved');S.multi=null;S.sel=pl.id;drawParcels();drawPop()}else b.disabled=false;return}
+    const r0=rows.find(r=>r[1])||rows[0];const ad=r0[1]?tcAddr(String(r0[1])):'';const others=rows.filter(r=>r!==r0).map(r=>(r[1]?tcAddr(String(r[1])):'no address')+' (account '+r[0]+')');
+    const f={address:ad,city:r0[2]||'',parcel:String(r0[0]),parcels:pids,notes:pids.length>1?'Combined lots, one plan: also covers '+others.join('; ')+'.':''};
+    b.disabled=false;confirmReq(f,ok=>{if(ok){S.multi=null;drawParcels();drawPop()}})}}
+
+/* ---------- parcels ---------- */
+let PAR=null,parLoading=false;
+function planFor(pid){return pid?S.plans.find(p=>String(p.parcel||'')===String(pid)||(Array.isArray(p.parcels)&&p.parcels.map(String).includes(String(pid)))):null}
+async function loadParcels(){
+  if(PAR||parLoading)return;parLoading=true;const u=$('#unl');if(u)u.textContent='Loading parcels…';
+  try{const r=await fetch('parcels.txt');if(!r.ok)throw 0;const d=decodeParcels(await r.text());const r2=await fetch('parcel-info.json');d.info=r2.ok?await r2.json():{};PAR=d}catch{PAR={n:0,info:{}}}
+  drawParcels();drawPins();mfLegend();
+}
+function decodeParcels(t){
+  const lines=t.split('\n');const [X0,Y0,SC]=lines[0].split(' ').map(Number);const cls=[],rings=[],bb=[];
+  for(let li=1;li<lines.length;li++){const L=lines[li];if(!L)continue;const rs=[];let b=[1e18,1e18,-1e18,-1e18];
+    for(const enc of L.slice(1).split(' ')){const v=[];let i=0;while(i<enc.length){let r=0,sh=0,c;do{c=enc.charCodeAt(i++)-63;r|=(c&31)<<sh;sh+=5}while(c>=32);v.push(r&1?~(r>>1):r>>1)}
+      const a=new Float32Array(v.length);let x=X0,y=Y0;for(let k=0;k<v.length;k+=2){if(k===0){x+=v[0];y+=v[1]}else{x+=v[k];y+=v[k+1]}const X=x/SC*CL*K,Y=-y/SC*K;a[k]=X;a[k+1]=Y;if(X<b[0])b[0]=X;if(Y<b[1])b[1]=Y;if(X>b[2])b[2]=X;if(Y>b[3])b[3]=Y}rs.push(a)}
+    cls.push(L[0]);rings.push(rs);bb.push(b)}
+  return{n:cls.length,cls,rings,bb};
+}
+function themeFrame(d){try{const t=document.documentElement.dataset.theme;if(d&&d.documentElement){if(t)d.documentElement.dataset.theme=t;else delete d.documentElement.dataset.theme}}catch{}}
+function themeUI(){const b=$('#thm');if(!b)return;const n=dark();b.textContent=n?'Night':'Day';b.setAttribute('aria-pressed',String(n));b.setAttribute('aria-label',n?'Night mode on. Switch to day mode':'Day mode on. Switch to night mode')}
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('d6theme',t)}catch{}themeUI();document.querySelectorAll('iframe').forEach(f=>{try{themeFrame(f.contentDocument)}catch{}});try{drawParcels()}catch{}}
+function dark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function drawParcels(){
+  const cv=$('#cv');if(!cv||!VB)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
+  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);RV={...VB};cv.style.transform='';
+  const sx=cv.width/VB.w,sy=cv.height/VB.h;c.setTransform(sx,0,0,sy,-VB.x*sx,-VB.y*sy);
+  const D=dark();const d6=S.base&&S.base.d6;
+  if(d6&&d6.length){c.beginPath();d6.forEach((p,i)=>{const [x,y]=P(p[0],p[1]);i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();c.fillStyle=D?'#232323':'#ffffff';c.fill()}
+  if(S.sat)drawSat(c,sx/dpr);
+  if(!PAR||!PAR.n)return;
+  if(!PAR.p2d){PAR.p2d={};for(const k of ['r','c','m']){const q=new Path2D();for(let i=0;i<PAR.n;i++){if(PAR.cls[i]!==k)continue;for(const a of PAR.rings[i]){q.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)q.lineTo(a[j],a[j+1]);q.closePath()}}PAR.p2d[k]=q}}
+  if(S.sat){drawParcelsSat(c,sx,dpr);return}
+  const col=D?{r:['#272727','#2f2f2f'],c:['#6e2a24','#e0574a'],m:['#5c1f2e','#c2475f']}:{r:['#ececec','#dedede'],c:['#f6b3aa','#d23a2e'],m:['#eaa3b3','#a8233f']};
+  const zpx=sx/dpr;const strokeOn=zpx>1.2;const x0=VB.x,y0=VB.y,x1=VB.x+VB.w,y1=VB.y+VB.h;
+  const planP=new Set(S.plans.map(p=>String(p.parcel||'')));
+  for(const k of ['r','c','m']){const q=PAR.p2d[k];
+    c.fillStyle=col[k][0];c.fill(q,'evenodd');if(strokeOn&&(k!=='r'||zpx>3)){c.lineWidth=(k==='r'?.8:1.2)/sx*dpr;c.strokeStyle=col[k][1];c.stroke(q)}}
+  if(S.rm){if(!PAR.byPid){PAR.byPid={};for(const i in PAR.info)PAR.byPid[String(PAR.info[i][0])]=+i}
+    for(const pid in S.rm){const i=PAR.byPid[pid];if(i==null||PAR.cls[i]==='r')continue;c.beginPath();for(const a of PAR.rings[i]){c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath()}c.fillStyle=col.r[0];c.fill('evenodd');if(strokeOn){c.lineWidth=.8/sx*dpr;c.strokeStyle=col.r[1];c.stroke()}}}
+  const hl=(i,color,w)=>{c.beginPath();for(const a of PAR.rings[i]){c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath()}c.lineWidth=w/sx*dpr;c.strokeStyle=color;c.stroke()};
+  const soft=(i,rgb,al)=>{c.beginPath();for(const a of PAR.rings[i]){c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath()}if(!al){c.fillStyle=col.r[0];c.fill('evenodd')}c.fillStyle=`rgba(${rgb},${al||(D?.6:.5)})`;c.fill('evenodd')};
+  exDraw(c,'130,200,70',D?.6:.5,col.r[0]);
+  const st={};S.plans.forEach(p=>st[p.id]=p.status);
+  for(const [id,i] of planLots())soft(i,st[id]==='complete'?'20,140,60':(st[id]==='fieldchecked'||st[id]==='draft'||st[id]==='review')?'245,140,0':'122,135,148');
+  mfMask(c,D?'rgba(26,26,26,.82)':'rgba(255,255,255,.8)');
+  if(S.multi){for(const i of S.multi.idx){soft(i,'0,150,255',.3);hl(i,D?'#fff':'#111',2.5)}return}
+  if(S.sel)for(const i of lotsOf(S.sel))hl(i,D?'#fff':'#111',2.5);
+  if(S.selP!=null)hl(S.selP,D?'#fff':'#111',3);
+}
+/* ---------- satellite (USGS NAIP imagery, public domain, stored with the app) ---------- */
+const SAT={img:{},cell:[0.03,0.02],x0:-122.75,y0:45.64,ni:5,nj:6};
+function satImg(name){let im=SAT.img[name];if(!im){im=new Image();im.onload=()=>{im.ok=true;drawParcels()};im.onerror=()=>{im.bad=true};im.src='sat/'+name+'.jpg';SAT.img[name]=im}return im}
+function satDraw(c,name,lx0,ly0,lx1,ly1){const im=satImg(name);if(!im.ok)return false;const [X0,Y1]=P(lx0,ly1),[X1,Y0]=P(lx1,ly0);c.drawImage(im,X0,Y1,X1-X0,Y0-Y1);return true}
+function drawSat(c,zpx){
+  satDraw(c,'ov',-122.75,45.64,-122.60,45.76);
+  if(zpx<2)return;
+  const [cw,ch]=SAT.cell;
+  for(let i=0;i<SAT.ni;i++)for(let j=0;j<SAT.nj;j++){const lx0=SAT.x0+cw*i,ly0=SAT.y0+ch*j;const [X0,Y1]=P(lx0,ly0+ch),[X1,Y0]=P(lx0+cw,ly0);
+    if(X1<VB.x||X0>VB.x+VB.w||Y0<VB.y||Y1>VB.y+VB.h)continue;satDraw(c,`c_${i}_${j}`,lx0,ly0,lx0+cw,ly0+ch)}
+}
+/* Brady 12-14: lots with an old D6 pre-plan (existing/<pid>) and no new plan get a soft pink fill (no outline) */
+/* Brady 12-14: tap legend entries to show only those kinds of lots (others are dimmed) */
+function mfCat(i,pc){const p=pc.get(i);if(p)return p;const pid=String(PAR.info&&PAR.info[i]?PAR.info[i][0]:'');if(S.rm&&S.rm[pid])return 'rm';if(S.ex&&S.ex[pid])return 'old';const k=PAR.cls[i];return k==='c'?'nocom':k==='m'?'noapt':'sfr'}
+function mfCats(){const key=PAR.n+'|'+S.plans.map(p=>p.id+p.status+(p.parcel||'')+(p.parcels||[]).join()).join()+'|'+Object.keys(S.ex||{}).join()+'|'+Object.keys(S.rm||{}).join();if(PAR.mfcK===key)return PAR.mfc;
+  const st={};S.plans.forEach(p=>st[p.id]=p.status);const pc=new Map();
+  for(const [id,i] of planLots())pc.set(i,st[id]==='complete'?'done':(st[id]==='review'||st[id]==='draft'||st[id]==='fieldchecked')?'prog':'req');
+  const P2={},N={};for(let i=0;i<PAR.n;i++){const k=mfCat(i,pc);N[k]=(N[k]||0)+1;const q=P2[k]||(P2[k]=new Path2D());for(const a of PAR.rings[i]){q.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)q.lineTo(a[j],a[j+1]);q.closePath()}}
+  PAR.mfcK=key;PAR.mfc={p:P2,n:N};PAR.mfKey=null;return PAR.mfc}
+function mfMask(c,col){const on=S.mf;if(!on||!on.size||!PAR||!PAR.n)return;const C=mfCats();const key=[...on].sort().join()+'|'+PAR.mfcK;
+  if(PAR.mfKey!==key){const q=new Path2D();for(const k in C.p)if(!on.has(k))q.addPath(C.p[k]);PAR.mfKey=key;PAR.mfQ=q}
+  c.fillStyle=col;c.fill(PAR.mfQ,'evenodd')}
+function mfCount(k){if(!PAR||!PAR.n)return 0;return mfCats().n[k]||0}
+function mfLegend(){const lg=document.querySelector('.maplegend');if(!lg)return;S.mf=S.mf||new Set();
+  lg.querySelectorAll('[data-mf]').forEach(b=>{b.setAttribute('aria-pressed',S.mf.has(b.dataset.mf));b.setAttribute('aria-checked',S.mf.has(b.dataset.mf));b.title='Tap to show only these lots ('+mfCount(b.dataset.mf)+')'});
+  lg.classList.toggle('mfon',S.mf.size>0);let a=lg.querySelector('.mfall');if(S.mf.size&&!a){a=document.createElement('span');a.className='mfall';a.textContent='Show all';lg.prepend(a)}else if(!S.mf.size&&a)a.remove();
+  lg.onclick=e=>{const t=e.target.closest('[data-mf],.mfall');if(!t)return;if(t.classList.contains('mfall'))S.mf.clear();else{const k=t.dataset.mf;S.mf.has(k)?S.mf.delete(k):S.mf.add(k)}mfLegend();if(!S._mfT)S._mfT=requestAnimationFrame(()=>setTimeout(()=>{S._mfT=0;drawParcels()},0))};
+  lg.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.mf){e.preventDefault();e.target.click()}}}
+function exLots(){if(!S.ex||!PAR||!PAR.info)return [];if(!PAR.byPid){PAR.byPid={};for(const i in PAR.info)PAR.byPid[String(PAR.info[i][0])]=+i}
+  const mine=new Set([...planLots()].map(x=>x[1]));const out=[];for(const pid in S.ex){if(S.rm&&S.rm[pid])continue;const i=PAR.byPid[pid];if(i==null||mine.has(i))continue;out.push(i)}return out}
+function exDraw(c,rgb,al,base){for(const i of exLots()){c.beginPath();for(const a of PAR.rings[i]){c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath()}if(base){c.fillStyle=base;c.fill('evenodd')}c.fillStyle=`rgba(${rgb},${al})`;c.fill('evenodd')}}
+function drawParcelsSat(c,sx,dpr){
+  const zpx=sx/dpr;if(!PAR.p2d)return;
+  c.fillStyle='rgba(235,80,65,.22)';c.fill(PAR.p2d.c,'evenodd');c.fillStyle='rgba(200,40,85,.24)';c.fill(PAR.p2d.m,'evenodd');
+  if(zpx>1.2){c.lineJoin='round';c.lineWidth=(zpx>3?1.4:1)/sx*dpr;c.strokeStyle='rgba(255,255,255,.75)';c.stroke(PAR.p2d.r);
+    c.lineWidth=1.8/sx*dpr;c.strokeStyle='#ff6b5e';c.stroke(PAR.p2d.c);c.strokeStyle='#f0608a';c.stroke(PAR.p2d.m)}
+  const hl=(i,color,w)=>{c.beginPath();for(const a of PAR.rings[i]){c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath()}c.lineWidth=w/sx*dpr;c.strokeStyle=color;c.stroke()};
+  exDraw(c,'170,235,110',.55);
+  const st={};S.plans.forEach(p=>st[p.id]=p.status);
+  for(const [id,i] of planLots()){const rgb=st[id]==='complete'?'40,200,90':(st[id]==='fieldchecked'||st[id]==='draft'||st[id]==='review')?'255,150,30':'200,205,210';
+    c.beginPath();for(const a of PAR.rings[i]){c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath()}c.fillStyle=`rgba(${rgb},.55)`;c.fill('evenodd')}
+  mfMask(c,'rgba(0,0,0,.62)');
+  if(S.multi){for(const i of S.multi.idx){hl(i,'rgba(0,150,255,.5)',10);hl(i,'#fff',3)}return}
+  if(S.sel)for(const i of lotsOf(S.sel))hl(i,'#fff',3);
+  if(S.selP!=null)hl(S.selP,'#fff',3.5);
+}
+function planParcels(){
+  const m=new Map();if(!PAR||!PAR.n)return m;
+  const key=JSON.stringify(S.plans.map(p=>[p.id,p.parcel,p.lat,p.lon]));if(PAR.ppKey===key)return PAR.pp;
+  if(!PAR.byPid){PAR.byPid={};for(const i in PAR.info)PAR.byPid[String(PAR.info[i][0])]=+i}
+  for(const p of S.plans){let i=p.parcel?PAR.byPid[String(p.parcel)]:undefined;
+    if(i===undefined&&typeof p.lat==='number'&&typeof p.lon==='number'){const [X,Y]=P(p.lon,p.lat);i=hitParcel(X,Y,true)}
+    if(i!=null)m.set(p.id,i)}
+  PAR.ppKey=key;PAR.pp=m;return m;
+}
+/* every lot a plan covers: its main parcel plus any combined lots (plan.parcels) */
+function planLots(){
+  const out=[];if(!PAR||!PAR.n)return out;const pp=planParcels();
+  for(const p of S.plans){const seen=new Set();const i0=pp.get(p.id);if(i0!=null){seen.add(i0);out.push([p.id,i0])}
+    for(const pid of (Array.isArray(p.parcels)?p.parcels:[])){const i=PAR.byPid[String(pid)];if(i!=null&&!seen.has(i)){seen.add(i);out.push([p.id,i])}}}
+  return out;
+}
+function lotsOf(id){return planLots().filter(x=>x[0]===id).map(x=>x[1])}
+function doneParcels(){
+  const out=new Set();if(!PAR||!PAR.n)return out;
+  if(!PAR.byPid){PAR.byPid={};for(const i in PAR.info)PAR.byPid[String(PAR.info[i][0])]=+i}
+  for(const p of S.plans){if(p.status!=='complete')continue;let i=p.parcel?PAR.byPid[String(p.parcel)]:undefined;
+    if(i===undefined&&typeof p.lat==='number'&&typeof p.lon==='number'){const [X,Y]=P(p.lon,p.lat);i=hitParcel(X,Y,true)}
+    if(i!=null)out.add(i)}
+  return out;
+}
+function inParcel(i,X,Y){let inside=false;for(const a of PAR.rings[i]){for(let j=0,k=a.length-2;j<a.length;k=j,j+=2){const xi=a[j],yi=a[j+1],xk=a[k],yk=a[k+1];if((yi>Y)!==(yk>Y)&&X<(xk-xi)*(Y-yi)/(yk-yi)+xi)inside=!inside}}return inside}
+function hitParcel(X,Y,any){
+  if(!PAR||!PAR.n)return null;
+  for(let i=PAR.n-1;i>=0;i--){if(!any&&(PAR.cls[i]==='r'||!PAR.info[i]))continue;const b=PAR.bb[i];if(X<b[0]||X>b[2]||Y<b[1]||Y>b[3])continue;
+    let inside=false;for(const a of PAR.rings[i]){for(let j=0,k=a.length-2;j<a.length;k=j,j+=2){const xi=a[j],yi=a[j+1],xk=a[k],yk=a[k+1];if((yi>Y)!==(yk>Y)&&X<(xk-xi)*(Y-yi)/(yk-yi)+xi)inside=!inside}}
+    if(inside)return i}
+  return null;
+}
+
+render();
+}
+
+window.addEventListener('message',e=>{const f=document.getElementById('fr');if(!f||e.source!==f.contentWindow||!e.data||typeof e.data.prefire3d!=='boolean')return;const on=e.data.prefire3d;if(on&&!f.classList.contains('full'))window.__keepY=scrollY;f.classList.toggle('full',on);document.documentElement.style.overflow=on?'hidden':'';if(!on&&window.__keepY!=null){const y=window.__keepY;window.__keepY=null;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));setTimeout(()=>scrollTo(0,y),120)}});
+
+</script>
+</body>
+</html>

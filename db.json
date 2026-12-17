@@ -1,0 +1,3060 @@
+{
+ "plans": {
+  "7715-ne-5th-ave": {
+   "address": "7715 NE 5th Ave",
+   "city": "Vancouver",
+   "completedAt": "2026-12-11T17:34:13.844Z",
+   "draftAt": "2026-12-10T16:17:12.221Z",
+   "fieldCheckedAt": "2026-12-11T17:34:13.844Z",
+   "fieldCheckedByName": "Brady Beddo",
+   "file": "plans/7715-ne-5th-ave.html",
+   "lat": 45.67822,
+   "lon": -122.66675,
+   "name": "Chipotle, GNC, Jimmy John's, SunsUp Tanning",
+   "occupancy": "Restaurants, retail, tanning salon",
+   "parcel": "148296000",
+   "quick": {
+    "lines": [
+     {
+      "date": "2026-12-10",
+      "k": "Knox box",
+      "t": "Above FACP on east wall.  Requires ladder.",
+      "who": "Brady"
+     }
+    ],
+    "notes": [],
+    "text": {
+     "a": [],
+     "e": [
+      {
+       "date": "2026-12-10",
+       "h": "<b>Knox box:</b> Above FACP on east wall. Requires ladder.",
+       "k": "Knox box: Not shown.",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-10",
+       "del": true,
+       "k": "Gas meters on the north wall (behind GNC and Jimmy John's).",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-10",
+       "del": true,
+       "k": "Transformer and trash enclosure just east of the building.",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-10",
+       "del": true,
+       "k": "Roof framing: see diagram.",
+       "who": "Brady"
+      }
+     ]
+    },
+    "units": [
+     {
+      "date": "2026-12-10",
+      "i": "knox",
+      "t": "",
+      "who": "Brady",
+      "x": 125.4,
+      "y": 20.6
+     }
+    ],
+    "verify": []
+   },
+   "requestNotes": "",
+   "requestedAt": "2026-12-10T07:55:47.404Z",
+   "requestedBy": "Brady",
+   "status": "complete",
+   "updatedAt": "2026-12-11T17:34:13.844Z",
+   "updatedBy": "Brady"
+  },
+  "account-148296000": {
+   "address": "7607 NE 5th Ave",
+   "city": "Vancouver",
+   "draftAt": "2026-12-10T14:53:52.240Z",
+   "file": "plans/7607-ne-5th-ave.html",
+   "lat": 45.67748,
+   "lon": -122.66589,
+   "name": "LA Fitness Hazel Dell",
+   "occupancy": "Fitness club (assembly), indoor pool, kids' childcare; sprinklered",
+   "parcel": "148226000",
+   "parcels": [
+    "148226000"
+   ],
+   "requestNotes": "Requested on parking lot 148296000; plan covers the club lot 148226000 and both parking lots.",
+   "requestedAt": "2026-12-10T06:36:21.952Z",
+   "requestedBy": "Brady",
+   "status": "draft",
+   "updatedAt": "2026-12-10T14:53:52.241Z",
+   "updatedBy": "Brady"
+  },
+  "800-nw-99th-st": {
+   "address": "800 NW 99th St",
+   "city": "VANCOUVER",
+   "draftAt": "2026-12-11T18:06:42.018Z",
+   "file": "plans/800-nw-99th-st.html",
+   "lat": 45.69413,
+   "lon": -122.67895,
+   "name": "Columbia River High School",
+   "occupancy": "High school (E), Type V, sprinklered",
+   "parcel": "189207000",
+   "parcels": [
+    "189207000",
+    "986027187",
+    "986027186",
+    "189301000"
+   ],
+   "requestNotes": "Combined lots, one plan: also covers no address (account 986027187); no address (account 986027186); no address (account 189301000).",
+   "requestedAt": "2026-12-10T21:39:26.928Z",
+   "requestedBy": "Brady",
+   "status": "draft",
+   "updatedAt": "2026-12-11T18:06:42.019Z",
+   "updatedBy": "Brady"
+  },
+  "201-nw-78th-st": {
+   "address": "201 NW 78TH ST",
+   "city": "VANCOUVER",
+   "draftAt": "2026-12-14T16:47:00.442Z",
+   "file": "plans/201-nw-78th-st.html",
+   "lat": 45.677953,
+   "lon": -122.671624,
+   "name": "Clearwater Springs (Hazel Dell Assisted Living)",
+   "occupancy": "Assisted living (81 units)",
+   "parcel": "147952000",
+   "requestNotes": "",
+   "requestedAt": "2026-12-13T14:06:23.002Z",
+   "requestedBy": "Brady",
+   "status": "draft",
+   "updatedAt": "2026-12-14T16:47:00.442Z",
+   "updatedBy": "Brady"
+  },
+  "1520-ne-94th-st": {
+   "address": "1520 NE 94th St",
+   "city": "Vancouver",
+   "draftAt": "2026-12-10T20:21:47.992Z",
+   "file": "plans/1520-ne-94th-st.html",
+   "lat": 45.68997,
+   "lon": -122.65528,
+   "name": "Tenny Creek Assisted Living",
+   "occupancy": "Assisted living (I-1), 3 stories, 40 studio units",
+   "parcel": "145110000",
+   "requestNotes": "Homes For The Elderly (from the county parcel list)",
+   "requestedAt": "2026-12-10T18:53:01.650Z",
+   "requestedBy": "Brady",
+   "status": "draft",
+   "updatedAt": "2026-12-10T20:21:47.992Z",
+   "updatedBy": "Brady"
+  },
+  "13700-ne-salmon-creek-ave": {
+   "address": "13700 NE Salmon Creek Ave",
+   "city": "Vancouver",
+   "draftAt": "2026-12-10T20:49:55.682Z",
+   "file": "plans/13700-ne-salmon-creek-ave.html",
+   "lat": 45.720595,
+   "lon": -122.638438,
+   "name": "Bonaventure Senior Living",
+   "occupancy": "Senior living: independent, assisted, memory care",
+   "parcel": "186314000",
+   "quick": {},
+   "requestNotes": "",
+   "requestedAt": "2026-12-10T16:57:57.757Z",
+   "requestedBy": "Brady",
+   "status": "draft",
+   "updatedAt": "2026-12-10T20:49:55.683Z",
+   "updatedBy": "Brady"
+  },
+  "16208-ne-10th-ave": {
+   "address": "16208 NE 10th Ave",
+   "city": "Ridgefield",
+   "draftAt": "2026-12-09T16:25:24.934Z",
+   "file": "plans/16208-ne-10th-ave.html",
+   "lat": 45.7385,
+   "lon": -122.6623,
+   "name": "More Space Storage Whipple Creek",
+   "occupancy": "S-1 self-storage, B leasing office",
+   "parcel": "182142010",
+   "requestedAt": "2026-12-08T07:00:00Z",
+   "status": "draft",
+   "updatedAt": "2026-12-09T16:25:24.934Z",
+   "updatedBy": "Brady"
+  },
+  "2703-ne-99th-st": {
+   "address": "2703 NE 99th St",
+   "city": "Vancouver",
+   "draftAt": "2026-12-09T16:24:58.112Z",
+   "file": "plans/2703-ne-99th-st.html",
+   "lat": 45.69215,
+   "lon": -122.64307,
+   "name": "Alena (Aria) Apartments",
+   "occupancy": "R-2 apartments, 7 buildings",
+   "parcel": "986047492",
+   "requestedAt": "2026-12-08T18:57:00Z",
+   "status": "draft",
+   "updatedAt": "2026-12-09T16:24:58.112Z",
+   "updatedBy": "Brady"
+  },
+  "7700-ne-highway-99": {
+   "address": "7700 NE HIGHWAY 99",
+   "city": "VANCOUVER",
+   "draftAt": "2026-12-15T20:41:14.774Z",
+   "file": "plans/7700-ne-highway-99.html",
+   "lat": 45.67701,
+   "lon": -122.66339,
+   "name": "Fred Meyer Hazel Dell",
+   "occupancy": "Department store and grocery with partial basement and compressor mezzanine",
+   "parcel": "147995000",
+   "requestNotes": "",
+   "requestedAt": "2026-12-13T14:03:08.537Z",
+   "requestedBy": "Brady",
+   "status": "draft",
+   "updatedAt": "2026-12-15T20:41:14.775Z",
+   "updatedBy": "Brady"
+  },
+  "7700-ne-hazel-dell-ave": {
+   "address": "7700–7718 NE Hazel Dell Ave",
+   "city": "VANCOUVER",
+   "draftAt": "2026-12-15T20:36:06.645Z",
+   "file": "plans/7700-ne-hazel-dell-ave.html",
+   "lat": 45.67784,
+   "lon": -122.66948,
+   "name": "Hazel Dell Shops, south building (7700–7718)",
+   "occupancy": "Retail + offices, 1-story strip",
+   "parcel": "147953000",
+   "requestNotes": "Combined lots, one plan; split per building by Brady 12-13. Building 7720–7738 is plan 7720-ne-hazel-dell-ave.",
+   "requestedAt": "2026-12-13T14:09:43.028Z",
+   "requestedBy": "Brady",
+   "status": "draft",
+   "updatedAt": "2026-12-15T20:36:06.645Z",
+   "updatedBy": "Brady"
+  },
+  "205-ne-78th-st": {
+   "address": "205 NE 78TH ST",
+   "city": "VANCOUVER",
+   "draftAt": "2026-12-11T05:21:41.606Z",
+   "file": "plans/205-ne-78th-st.html",
+   "lat": 45.67826,
+   "lon": -122.6693,
+   "name": "Shell station and service center",
+   "occupancy": "Fuel station, auto repair",
+   "parcel": "148068000",
+   "parcels": [
+    "148068000",
+    "148281000"
+   ],
+   "requestNotes": "",
+   "requestedAt": "2026-12-11T03:46:04.984Z",
+   "requestedBy": "Brady",
+   "status": "draft",
+   "updatedAt": "2026-12-11T05:21:41.609Z",
+   "updatedBy": "Brady"
+  },
+  "409-ne-anderson-rd": {
+   "address": "409 NE Anderson Rd",
+   "city": "Vancouver",
+   "draftAt": "2026-12-17T05:59:47.542Z",
+   "file": "plans/409-ne-anderson-rd.html",
+   "lat": 45.672343,
+   "lon": -122.667059,
+   "name": "Hazel Dell Boys & Girls Club",
+   "occupancy": "Youth club (A-3), 1 story, sprinklered",
+   "parcel": "147937000",
+   "requestNotes": "School - Elem & Secondary (from the county parcel list) Auto first draft (daily schedule).",
+   "requestedAt": "2026-12-17T02:06:00Z",
+   "status": "draft",
+   "updatedAt": "2026-12-17T05:59:47.542Z",
+   "updatedBy": "Brady"
+  },
+  "1309-ne-134th-st": {
+   "address": "1309 NE 134TH ST",
+   "city": "VANCOUVER",
+   "draftAt": "2026-12-12T21:04:09.798Z",
+   "file": "plans/1309-ne-134th-st.html",
+   "lat": 45.717757,
+   "lon": -122.657835,
+   "name": "Lang Plaza Bldg 1 (Wayside Market, fuel)",
+   "occupancy": "Convenience store, fuel, restaurant, offices",
+   "parcel": "186548000",
+   "requestNotes": "",
+   "requestedAt": "2026-12-11T18:26:51.846Z",
+   "requestedBy": "Brady",
+   "status": "draft",
+   "updatedAt": "2026-12-12T21:04:09.799Z",
+   "updatedBy": "Brady"
+  }
+ },
+ "field": {
+  "800-nw-99th-st": {
+   "dissem": {},
+   "quick": null,
+   "updatedAt": "2026-12-17T01:49:28.103Z",
+   "updatedBy": "Brady"
+  },
+  "201-nw-78th-st": {
+   "dissem": null,
+   "quick": {
+    "text": {
+     "a": [],
+     "e": [
+      {
+       "date": "2026-12-14",
+       "h": "Residents may not self-evacuate.",
+       "k": "Residents may not self-evacuate. Units on both floors; 4 wing stairs, 2 core stairs and one elevator (core, west side).",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-14",
+       "h": "Not field-verified.",
+       "k": "Not field-verified. Items marked verify need confirming on walkthrough.",
+       "who": "Brady"
+      }
+     ]
+    }
+   },
+   "updatedAt": "2026-12-14T16:37:09.812Z",
+   "updatedBy": "Brady"
+  },
+  "1520-ne-94th-st": {
+   "dissem": null,
+   "quick": {
+    "text": {
+     "a": [],
+     "e": [
+      {
+       "date": "2026-12-11",
+       "h": "<b>Standpipes:</b> None. Fire attack on upper floors requires complex hose stretch up a closed stairwell. Anticipate delayed fire attack line and consider assigning 2 companies to the stretch.",
+       "k": "Standpipes: None.",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-11",
+       "h": "<b>FDC:</b> remote FDC on the parking island west of the water room, next to the on-site hydrant.",
+       "k": "FDC: remote FDC on the parking island west of the water room, next to the on-site hydrant. verify",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-11",
+       "h": "Not field-verified.",
+       "k": "Not field-verified. Items marked verify need confirming on walkthrough.",
+       "who": "Brady"
+      }
+     ]
+    }
+   },
+   "updatedAt": "2026-12-12T06:31:06.603Z",
+   "updatedBy": "Brady"
+  },
+  "7700-ne-highway-99": {
+   "dissem": null,
+   "quick": {
+    "text": {
+     "a": [],
+     "e": [
+      {
+       "date": "2026-12-15",
+       "h": "<b>Basement</b> under the front of the store between the two entries (about 60' × 38'): employee lunchroom, locker rooms, restrooms, manager offices. Two stairs: one from the sales floor by customer service, one from the front service strip (behind the north restrooms).",
+       "k": "Basement under the front of the store between the two entries (about 60' × 38'): employee lunchroom, locker rooms, restrooms, manager offices. Two stairs: one f",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-15",
+       "del": true,
+       "k": "Rear (west) wall sits on the property line against the I-5 ramp: no apparatus access to the rear.",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-15",
+       "del": true,
+       "k": "East (front) wall: two main entry vestibules (south = grocery, north = general merchandise), exit doors beside each and at the credit union; garden center exit ",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-15",
+       "del": true,
+       "k": "West (rear) wall: 2 truck docks at the SW corner, 1 dock at the NW stock room; exit doors at the break room and the garden center.",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-15",
+       "del": true,
+       "k": "South wall: man door at the compressor room.",
+       "who": "Brady"
+      }
+     ]
+    }
+   },
+   "updatedAt": "2026-12-15T20:45:35.082Z",
+   "updatedBy": "Brady"
+  },
+  "7700-ne-hazel-dell-ave": {
+   "dissem": null,
+   "quick": {
+    "text": {
+     "a": [
+      {
+       "a": "No basement or below-grade level on any drawing.",
+       "date": "2026-12-15",
+       "h": "<span class=\"red\" style=\"color:#c8102e\"><b>NO HYDRANTS. Closest hydrants require stretching across arterial roads. </b></span>",
+       "id": "mxp5lzal3xo",
+       "u": 0,
+       "who": "Brady"
+      }
+     ],
+     "e": [
+      {
+       "date": "2026-12-15",
+       "del": true,
+       "k": "North wall: glass storefront door per suite under the covered walk.",
+       "who": "Brady"
+      }
+     ]
+    }
+   },
+   "updatedAt": "2026-12-15T20:35:50.659Z",
+   "updatedBy": "Brady"
+  },
+  "205-ne-78th-st": {
+   "dissem": {},
+   "quick": null,
+   "updatedAt": "2026-12-11T20:44:28.512Z",
+   "updatedBy": "Brady"
+  }
+ },
+ "changes": {},
+ "existing": {
+  "101164000": {
+   "address": "5220 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "5220 NE Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONVALESCENT HOSPITAL"
+  },
+  "101200001": {
+   "address": "5729 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "5717 - 5729 NE Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "101200020": {
+   "address": "5721 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "5717 - 5729 NE Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "101200032": {
+   "address": "5725 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "5717 - 5729 NE Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "101200048": {
+   "address": "5723 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "5717 - 5729 NE Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "116510000": {
+   "address": "400 NE 179th St",
+   "city": "Ridgefield",
+   "listEntry": "Southridge Community of Christ",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CHURCH"
+  },
+  "117769104": {
+   "address": "3300 NE 164th St",
+   "city": "Vancouver",
+   "listEntry": "3300 NE 164 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "117892220": {
+   "address": "15917 NE Union Rd",
+   "city": "Vancouver",
+   "listEntry": "15917 NE Union Road # 1-116",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "117892880": {
+   "address": "2217 NE 179th St",
+   "city": "Vancouver",
+   "listEntry": "2217 NE 179 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "117894689": {
+   "address": "14511 NE 10th Ave",
+   "city": "Vancouver",
+   "listEntry": "Fletcher complex",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "117894698": {
+   "address": "1109 NE 146th St",
+   "city": "Vancouver",
+   "listEntry": "Equipment Roundup",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "117894710": {
+   "address": "14511 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "Pacific Industrial Commons",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "117894712": {
+   "address": "14615 NE 13th Ct",
+   "city": "Vancouver",
+   "listEntry": "Whipple Creek Executive Offices",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "117894714": {
+   "address": "14707 NE 13th Ct",
+   "city": "Vancouver",
+   "listEntry": "Rehfeldt Complex",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "117894716": {
+   "address": "14712 NE 13th Ct",
+   "city": "Vancouver",
+   "listEntry": "Cheyenne Mfg",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "117894718": {
+   "address": "14708 NE 13th Ct",
+   "city": "Vancouver",
+   "listEntry": "Sawyer Systems",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "117894720": {
+   "address": "1206 NE 146th St Unit 101",
+   "city": "Vancouver",
+   "listEntry": "St. Marys Services",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "FLEX SPACE - (FORMERLY LOFT)"
+  },
+  "117894740": {
+   "address": "1006 NE 146th St",
+   "city": "Vancouver",
+   "listEntry": "Whipple Creek Business Park (East, West)",
+   "markedAt": "2026-12-15T05:05:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "Industrial"
+  },
+  "117895030": {
+   "address": "14505 NE 20th Ave",
+   "city": "Vancouver",
+   "listEntry": "14505 NE 20 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "117895040": {
+   "address": "14313 NE 20th Ave",
+   "city": "Vancouver",
+   "listEntry": "Salmon Creek Center",
+   "markedAt": "2026-12-15T05:50:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "COMMUNITY SHOPPING CENTER"
+  },
+  "117895070": {
+   "address": "14201 NE 20th Ave",
+   "city": "Vancouver",
+   "listEntry": "Northern Star Professional Complex",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "OFFICE BLDG"
+  },
+  "117895900": {
+   "address": "14603 NE 20th Ave Unit A101",
+   "city": "Vancouver",
+   "listEntry": "Running Springs",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "117896330": {
+   "address": "1412 NE 134th St Unit 160",
+   "city": "Vancouver",
+   "listEntry": "Krenzler Building A and B",
+   "markedAt": "2026-12-15T05:50:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "117897170": {
+   "address": "14019 NE 20th Ave",
+   "city": "Vancouver",
+   "listEntry": "Vintage Oaks-14019",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "117899802": {
+   "address": "13802 NW 10th Ct",
+   "city": "Vancouver",
+   "listEntry": "Edgetree Condos-13802-13852",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "117899838": {
+   "address": "13852 NW 10th Ct",
+   "city": "Vancouver",
+   "listEntry": "Edgetree Condos-13802-13852",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "117900000": {
+   "address": "10013 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Paul Christiansen & Tri-State",
+   "markedAt": "2026-12-15T05:05:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "117914000": {
+   "address": "9909 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Burgerville",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "FAST FOOD RESTAURANT"
+  },
+  "117921000": {
+   "address": "1614 NE 99th St Unit 100",
+   "city": "Vancouver",
+   "listEntry": "S B Partnership",
+   "markedAt": "2026-12-15T05:12:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "DISTRIBUTION WAREHOUSE"
+  },
+  "117942000": {
+   "address": "1702 NE 99th St",
+   "city": "Vancouver",
+   "listEntry": "Concrete Shop",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "MANUFACTURING"
+  },
+  "117958000": {
+   "address": "1712 NE 99th St",
+   "city": "Vancouver",
+   "listEntry": "Precision Rebar (Brady: 1712 NW 99th; county lot is NE)",
+   "markedAt": "2026-12-15T05:12:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "117970000": {
+   "address": "1800 NE 104th Loop",
+   "city": "Vancouver",
+   "listEntry": "1800 - 1845 NE 104 St Loop",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "117987000": {
+   "address": "10113 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Wes Rainy Insurance",
+   "markedAt": "2026-12-15T05:12:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "118006000": {
+   "address": "10604 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Family Behavioral Health-10604",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "OFFICE BLDG"
+  },
+  "118007002": {
+   "address": "1804 NE 104th St",
+   "city": "Vancouver",
+   "listEntry": "1800 - 1845 NE 104 St Loop",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "118007010": {
+   "address": "10501 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Holly Park Shopping Center",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "NEIGHBORHOOD SHOPPING CENTER"
+  },
+  "118020000": {
+   "address": "10804 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "10804 NE Hwy 99",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "OFFICE BLDG"
+  },
+  "118023000": {
+   "address": "10709 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Lyles Village Pantry",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "RETAIL STORE"
+  },
+  "118026000": {
+   "address": "10804 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Callahams-10804",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "OFFICE BLDG"
+  },
+  "118035000": {
+   "address": "10803 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Bell's Velvet Hammer",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "SERVICE GARAGE"
+  },
+  "118055000": {
+   "address": "1314 NE 106th St",
+   "city": "Vancouver",
+   "listEntry": "BlackJack Fireworks",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "DISCOUNT STORE"
+  },
+  "118083000": {
+   "address": "1001 NE 105th St",
+   "city": "Vancouver",
+   "listEntry": "1001 - 1118 NE 105 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "118084000": {
+   "address": "10400 NE Stutz Rd",
+   "city": "Vancouver",
+   "listEntry": "10400 NE Stutz Road",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "118099000": {
+   "address": "1501 NE 106th St",
+   "city": "Vancouver",
+   "listEntry": "Day and Night furniture complex",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "118107606": {
+   "address": "13911 NW 3rd Ct",
+   "city": "Vancouver",
+   "listEntry": "ICD High Performance",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "118107608": {
+   "address": "13915 NW 3rd Ct",
+   "city": "Vancouver",
+   "listEntry": "On Board Systems",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "118107610": {
+   "address": "14006 NW 3rd Ct",
+   "city": "Vancouver",
+   "listEntry": "Court Manufacturing",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "FLEX SPACE"
+  },
+  "118107612": {
+   "address": "13914 NW 3rd Ct",
+   "city": "Vancouver",
+   "listEntry": "Kids Club",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "HEALTH CLUB"
+  },
+  "118107676": {
+   "address": "14018 NW 3rd Ct",
+   "city": "Vancouver",
+   "listEntry": "Valentine Surfacing",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "SERVICE GARAGE"
+  },
+  "118138226": {
+   "address": "12616 NW 36th Ave",
+   "city": "Vancouver",
+   "listEntry": "Felida Pet Hospital",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "VETERINARY HOSPITAL"
+  },
+  "118200000": {
+   "address": "2215 NE 104th St",
+   "city": "Vancouver",
+   "listEntry": "Sarah J Anderson",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "SCHOOL - ELEM & SECONDARY"
+  },
+  "118255011": {
+   "address": "11214 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Clark County Transmission",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "SERVICE GARAGE"
+  },
+  "118255020": {
+   "address": "1720 NE 112th St",
+   "city": "Vancouver",
+   "listEntry": "Westwood Estates-1720",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "APTS"
+  },
+  "118255130": {
+   "address": "1605 NE 112th St",
+   "city": "Vancouver",
+   "listEntry": "Chevs of the 40s",
+   "markedAt": "2026-12-15T05:12:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "MANUFACTURING"
+  },
+  "118255160": {
+   "address": "11100 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Universal Apartments",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "OFFICE BLDG"
+  },
+  "118255300": {
+   "address": "1601 NE 113th St",
+   "city": "Vancouver",
+   "listEntry": "Woodbrook Condominiums-1601",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "118255330": {
+   "address": "1715 NE 116th St",
+   "city": "Vancouver",
+   "listEntry": "1715 - 1809 NE 116 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "118256055": {
+   "address": "10003 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "Cascade Dental",
+   "markedAt": "2026-12-15T05:05:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "CONVENTIONAL"
+  },
+  "118256120": {
+   "address": "10018 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "Matt's Alignment",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "SERVICE GARAGE"
+  },
+  "118261190": {
+   "address": "9901 NE 7th Ave Unit C113",
+   "city": "Vancouver",
+   "listEntry": "Stockford Village",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "OFFICE BLDG"
+  },
+  "118261192": {
+   "address": "9901 NE 7th Ave",
+   "city": "Vancouver",
+   "listEntry": "Stockford Village",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "OFFICE BLDG"
+  },
+  "144748000": {
+   "address": "2500 NE 78th St",
+   "city": "Vancouver",
+   "listEntry": "The Gathering Place",
+   "markedAt": "2026-12-15T05:55:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "FRATERNAL BUILDING - LODGE"
+  },
+  "144750000": {
+   "address": "2820 NE 78th St",
+   "city": "Vancouver",
+   "listEntry": "Builders First Source-2820 (Downstairs Yard, Upstairs)",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "DISTRIBUTION WAREHOUSE"
+  },
+  "144946000": {
+   "address": "1501 NE 99th St",
+   "city": "Vancouver",
+   "listEntry": "Bob's Paint Land; Fat Dave's",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "RETAIL STORE"
+  },
+  "144962000": {
+   "address": "1705 NE 99th St",
+   "city": "Vancouver",
+   "listEntry": "99 Max Storage",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "Commercial"
+  },
+  "144964000": {
+   "address": "9501 NE 19th Ave",
+   "city": "Vancouver",
+   "listEntry": "9412-9501 NE 19 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "144970000": {
+   "address": "8910 NE 15th Ave",
+   "city": "Vancouver",
+   "listEntry": "8910 NE 15 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "144973000": {
+   "address": "9100 NE 15th Ave",
+   "city": "Vancouver",
+   "listEntry": "9100 NE 15 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "144977000": {
+   "address": "1304 NE 88th St",
+   "city": "Vancouver",
+   "listEntry": "1304 NE 88 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "144982000": {
+   "address": "8408 NE 25th Ave",
+   "city": "Vancouver",
+   "listEntry": "Ruth Bader Ginsburg Elementary School",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "SCHOOL - ELEM & SECONDARY"
+  },
+  "145002000": {
+   "address": "9800 NE 19th Ave",
+   "city": "Vancouver",
+   "listEntry": "9800 - 9806 NE 19 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "145012000": {
+   "address": "9409 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Farmers Insurance",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "145016000": {
+   "address": "1304 NE 88th St",
+   "city": "Vancouver",
+   "listEntry": "Block 88 Townhomes-1304",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "Multifamily"
+  },
+  "145028000": {
+   "address": "9305 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Gaynors Hazel Dell",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "SERVICE GARAGE"
+  },
+  "145064000": {
+   "address": "9211 NE 15th Ave",
+   "city": "Vancouver",
+   "listEntry": "Discovery Park Apartments-9211; Portola Bridge Creek Apartments-9211",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "APTS"
+  },
+  "145071000": {
+   "address": "9317 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "9317 NE Highway 99 Complex",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "NEIGHBORHOOD SHOPPING CENTER"
+  },
+  "145086000": {
+   "address": "8917 NE 15th Ave",
+   "city": "Vancouver",
+   "listEntry": "8917 NE 15 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Multifamily"
+  },
+  "145087000": {
+   "address": "1805 NE 94th St",
+   "city": "Vancouver",
+   "listEntry": "1805 NE 94 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Commercial"
+  },
+  "145111000": {
+   "address": "9002 NE 15th Ave",
+   "city": "Vancouver",
+   "listEntry": "9002 N.E. 15 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "145116000": {
+   "address": "9013 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Interstate Business Center",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "Commercial"
+  },
+  "145117000": {
+   "address": "9013 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Interstate Business Center",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "OFFICE BLDG"
+  },
+  "145118000": {
+   "address": "1605 NE 99th St",
+   "city": "Vancouver",
+   "listEntry": "99 Max Storage",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "MINI/SELF-STORAGE WHSE"
+  },
+  "145126000": {
+   "address": "8917 NE 15th Ave",
+   "city": "Vancouver",
+   "listEntry": "The Acres Apartments-8917",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "APTS"
+  },
+  "145137000": {
+   "address": "1801 NE 99th St",
+   "city": "Vancouver",
+   "listEntry": "1801 - 1803 NE 99 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Multifamily"
+  },
+  "145232000": {
+   "address": "316 NE 78th St",
+   "city": "Vancouver",
+   "listEntry": "Petsmart",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "MEDICAL OFFICE BLDG"
+  },
+  "145235000": {
+   "address": "8014 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "firstindyaccounting",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "RETAIL STORE"
+  },
+  "145240000": {
+   "address": "1108 NE 78th St",
+   "city": "Vancouver",
+   "listEntry": "Totempole Shopping Center",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "NEIGHBORHOOD SHOPPING CENTER"
+  },
+  "145251005": {
+   "address": "8615 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "Collins Family Dentistry",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "MEDICAL OFFICE BLDG"
+  },
+  "145268000": {
+   "address": "8250 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "U-Haul",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "RETAIL STORE"
+  },
+  "145288000": {
+   "address": "8302 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Shields Floral Boutique-Kleenway",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "RETAIL STORE"
+  },
+  "145340000": {
+   "address": "708 NE 78th St",
+   "city": "Vancouver",
+   "listEntry": "708 NE 78 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Commercial"
+  },
+  "145344000": {
+   "address": "708 NE 78th St",
+   "city": "Vancouver",
+   "listEntry": "Kasper House-708",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "MOTEL"
+  },
+  "145354000": {
+   "address": "7918 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "Athletes Corner Print Shop",
+   "markedAt": "2026-12-15T05:05:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "SERVICE GARAGE"
+  },
+  "145355000": {
+   "address": "8415 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "8415 NE Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Multifamily"
+  },
+  "145364000": {
+   "address": "1900 NE 78th St Unit 101",
+   "city": "Vancouver",
+   "listEntry": "Grovers",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "RETAIL STORE"
+  },
+  "145512000": {
+   "address": "8019 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "Columbia West Engineering",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "145522000": {
+   "address": "7813 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "Altech Building (Brady: 7813 NE Ave; guess 13th Ave)",
+   "markedAt": "2026-12-15T05:05:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "145525000": {
+   "address": "7900 NE 18th Ave",
+   "city": "Vancouver",
+   "listEntry": "7900 NE 18 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "145525002": {
+   "address": "8101 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "Chalet Villa-8101",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "APTS"
+  },
+  "145529000": {
+   "address": "1600 NE 78th St",
+   "city": "Vancouver",
+   "listEntry": "Goodwill",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "DISCOUNT STORE"
+  },
+  "145563000": {
+   "address": "8000 NE 18th Ave",
+   "city": "Vancouver",
+   "listEntry": "7912 - 8000 NE 18 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Multifamily"
+  },
+  "145565000": {
+   "address": "1710 NE 78th St",
+   "city": "Vancouver",
+   "listEntry": "Evergreen Animal Hospital",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "VETERINARY HOSPITAL"
+  },
+  "145587000": {
+   "address": "7912 NE 18th Ave",
+   "city": "Vancouver",
+   "listEntry": "7912 - 8000 NE 18 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Multifamily"
+  },
+  "145763000": {
+   "address": "9803 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "9803 N. E. Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "HOMES FOR THE ELDERLY"
+  },
+  "145765000": {
+   "address": "9501 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "9501 NE Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "145770000": {
+   "address": "9009 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "Kohls",
+   "markedAt": "2026-12-14T18:30:00Z",
+   "source": "D6 RG plan folder (Brady screenshot 12-14)",
+   "use": "DISCOUNT STORE"
+  },
+  "145779000": {
+   "address": "9511 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "9511 NE Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "145781000": {
+   "address": "507 NE 99th St",
+   "city": "Vancouver",
+   "listEntry": "507 NE 99 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Commercial"
+  },
+  "145790000": {
+   "address": "8902 NE 5th Ave",
+   "city": "Vancouver",
+   "listEntry": "HD Towne Center Row 2",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "COMMUNITY SHOPPING CENTER"
+  },
+  "145811000": {
+   "address": "9010 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Cinema 99 Floor 1, Floor 2",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "CINEMA-THEATER"
+  },
+  "145812000": {
+   "address": "9000 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Walmart RG",
+   "markedAt": "2026-12-14T18:30:00Z",
+   "source": "D6 RG plan folder (Brady screenshot 12-14)",
+   "use": "DISCOUNT STORE"
+  },
+  "145819000": {
+   "address": "9503 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "9503 N.E. Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "145992010": {
+   "address": "8500 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "8500 NE HD Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "146010001": {
+   "address": "109 NW 83rd St",
+   "city": "Vancouver",
+   "listEntry": "105-109 NW 83rd ST",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Multifamily"
+  },
+  "146210000": {
+   "address": "9300 NW 21st Ave",
+   "city": "Vancouver",
+   "listEntry": "Lakeshore Elementary RG",
+   "markedAt": "2026-12-14T18:30:00Z",
+   "source": "D6 RG plan folder (Brady screenshot 12-14)",
+   "use": "ELEM-SECONDARY CLASSROOM"
+  },
+  "146214000": {
+   "address": "907 NW 99th St",
+   "city": "Vancouver",
+   "listEntry": "Columbia Christian Church",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CHURCH"
+  },
+  "146223000": {
+   "address": "8802 NW 9th Ave",
+   "city": "Vancouver",
+   "listEntry": "HD Evangelical Church",
+   "markedAt": "2026-12-15T05:55:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "CHURCH"
+  },
+  "146250000": {
+   "address": "905 NW 94th St",
+   "city": "Vancouver",
+   "listEntry": "Messiah Lutheran Church",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CHURCH"
+  },
+  "146264000": {
+   "address": "2401 NW 94th St",
+   "city": "Vancouver",
+   "listEntry": "Lake Shore Athletic Club",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "GYMNASIUM"
+  },
+  "146308000": {
+   "address": "2223 NW 99th St",
+   "city": "Vancouver",
+   "listEntry": "Church of Jesus Christ 99th Street",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CHURCH"
+  },
+  "146668000": {
+   "address": "8500 NW 9th Ave",
+   "city": "Vancouver",
+   "listEntry": "Jason Lee RG",
+   "markedAt": "2026-12-14T18:30:00Z",
+   "source": "D6 RG plan folder (Brady screenshot 12-14)",
+   "use": "ELEM-SECONDARY CLASSROOM"
+  },
+  "146697000": {
+   "address": "8100 NW 9th Ave",
+   "city": "Vancouver",
+   "listEntry": "City Harvest Church",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CHURCH"
+  },
+  "146728002": {
+   "address": "2102 NW Kelly Dr",
+   "city": "Vancouver",
+   "listEntry": "Lakeview Apartments-8311",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "147595000": {
+   "address": "808 NE Minnehaha St",
+   "city": "Vancouver",
+   "listEntry": "Hazel Dell Animal Clinic",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "MEDICAL OFFICE BLDG"
+  },
+  "147598000": {
+   "address": "6300 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Hazel Dell Lanes-6300",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "RESTAURANT"
+  },
+  "147601000": {
+   "address": "6701 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Franz Bakery (and Warehouse)",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "147602000": {
+   "address": "6610 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Lakeside Mobile Court-6610 (guess: 6610 NE Hwy 99)",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "RETAIL STORE"
+  },
+  "147606000": {
+   "address": "6501 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Don Pedro",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "RESTAURANT"
+  },
+  "147620000": {
+   "address": "6700 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "6700 NE Hwy 99",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "MOTEL"
+  },
+  "147630000": {
+   "address": "901 NE 68th St",
+   "city": "Vancouver",
+   "listEntry": "Jiffy Lube Complex",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "MINI-LUBE GARAGE"
+  },
+  "147635000": {
+   "address": "6524 NE 10th Ave",
+   "city": "Vancouver",
+   "listEntry": "Markon Signs",
+   "markedAt": "2026-12-15T05:05:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "RETAIL STORE"
+  },
+  "147663000": {
+   "address": "809 NE Minnehaha St",
+   "city": "Vancouver",
+   "listEntry": "A Boy Electric; A-Boy Globe Lighting",
+   "markedAt": "2026-12-15T05:05:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "SHOWROOM"
+  },
+  "147689000": {
+   "address": "6109 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Miller's Heating, AC & Refridge",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "RETAIL STORE"
+  },
+  "147706000": {
+   "address": "6405 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "6405 NE Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "147727000": {
+   "address": "905 NE 68th St",
+   "city": "Vancouver",
+   "listEntry": "Schell Dance Complex",
+   "markedAt": "2026-12-15T05:12:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "RETAIL STORE"
+  },
+  "147732000": {
+   "address": "6200 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Pacific Center 63",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "SERVICE GARAGE"
+  },
+  "147735000": {
+   "address": "900 NE Minnehaha St",
+   "city": "Vancouver",
+   "listEntry": "900 - 906 NE Minnehaha",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "147736000": {
+   "address": "717 NE 61st St",
+   "city": "Vancouver",
+   "listEntry": "Dean Surveying Complex",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "OFFICE BLDG"
+  },
+  "147940000": {
+   "address": "7603 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "7603 NE 13 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Commercial"
+  },
+  "147943000": {
+   "address": "1709 NE 78th St",
+   "city": "Vancouver",
+   "listEntry": "1709 NE 78 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CLUBHOUSE"
+  },
+  "147949000": {
+   "address": "1503 NE 78th St",
+   "city": "Vancouver",
+   "listEntry": "78th Street Plaza Complex",
+   "markedAt": "2026-12-15T05:05:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "NEIGHBORHOOD SHOPPING CENTER"
+  },
+  "147952000": {
+   "address": "201 NW 78th St",
+   "city": "Vancouver",
+   "listEntry": "201 N.W. 78 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "ELDERLY ASSISTED LIVING"
+  },
+  "147955002": {
+   "address": "1404 NE 72nd St",
+   "city": "Vancouver",
+   "listEntry": "Pebble Creek-1404-1512 & 7216-7306",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "147958000": {
+   "address": "1106 NE 72nd St",
+   "city": "Vancouver",
+   "listEntry": "Knolls Trailer Court-1106",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CONVENTIONAL"
+  },
+  "147965000": {
+   "address": "6829 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "U.S. Bank (HD)",
+   "markedAt": "2026-12-15T05:12:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "BANK"
+  },
+  "147966000": {
+   "address": "7416 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "7416 - 7422 NE HD Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "147976000": {
+   "address": "7106 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "7106 NE Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Multifamily"
+  },
+  "147989000": {
+   "address": "7509 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "Hazel Dell Grange",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CLUBHOUSE"
+  },
+  "147993000": {
+   "address": "7725 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Gentle Dental",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "OFFICE BLDG"
+  },
+  "148014000": {
+   "address": "7407 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Bank of America",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "BANK"
+  },
+  "148025000": {
+   "address": "1220 NE 68th St",
+   "city": "Vancouver",
+   "listEntry": "1st Cong Church (Lower, Upper, Site)",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "CHURCH"
+  },
+  "148028000": {
+   "address": "7625 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Burger King",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "FAST FOOD RESTAURANT"
+  },
+  "148033000": {
+   "address": "7301 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Ziegler Plaza",
+   "markedAt": "2026-12-15T05:12:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "RETAIL STORE"
+  },
+  "148036000": {
+   "address": "7301 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "7113 - 7327 NE 13 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "148045000": {
+   "address": "7523 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "A to Z Mini-Storage",
+   "markedAt": "2026-12-15T05:05:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "MINI/SELF-STORAGE WHSE"
+  },
+  "148059000": {
+   "address": "7701 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Family Urgent Care Complex",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "MEDICAL OFFICE BLDG"
+  },
+  "148060000": {
+   "address": "7631 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Caliber Collision-7631",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "SERVICE GARAGE"
+  },
+  "148063000": {
+   "address": "6900 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Shucks",
+   "markedAt": "2026-12-15T05:12:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "AUTOMOTIVE CENTER"
+  },
+  "148076000": {
+   "address": "511 NE Anderson Rd",
+   "city": "Vancouver",
+   "listEntry": "Hazel Dell Elementary Floor 1, 2-511",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "SCHOOL - ELEM & SECONDARY"
+  },
+  "148078000": {
+   "address": "1004 NE 72nd St",
+   "city": "Vancouver",
+   "listEntry": "1004 NE 72 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CLUBHOUSE"
+  },
+  "148107000": {
+   "address": "7005 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "99 Saloon & Grill-7005",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "RESTAURANT"
+  },
+  "148109000": {
+   "address": "7205 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "My Dads Automotive-7205",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "AUTOMOTIVE CENTER"
+  },
+  "148167000": {
+   "address": "7215 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Cost Less Auto Parts",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "RETAIL STORE"
+  },
+  "148226000": {
+   "address": "7607 NE 5th Ave",
+   "city": "Vancouver",
+   "listEntry": "L.A. Fitness",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "HEALTH CLUB"
+  },
+  "148248000": {
+   "address": "7106 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "Hazel Dell Ridge Apartments-7106",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "APTS"
+  },
+  "148251000": {
+   "address": "7017 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Collins Plaza",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "OFFICE BLDG"
+  },
+  "148300000": {
+   "address": "7001 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "7001 NE Hwy 99",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "MOTEL"
+  },
+  "148310000": {
+   "address": "1401 NE 78th St",
+   "city": "Vancouver",
+   "listEntry": "The Herbery-1401",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "RETAIL STORE"
+  },
+  "148311000": {
+   "address": "7409 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "Columbia River Mental Health",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "RETAIL STORE"
+  },
+  "148315000": {
+   "address": "7209 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "CarQuest",
+   "markedAt": "2026-12-15T05:05:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "RETAIL STORE"
+  },
+  "148342000": {
+   "address": "7317 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "Oak Tree-7371",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "APTS"
+  },
+  "148501000": {
+   "address": "1010 NE Minnehaha St",
+   "city": "Vancouver",
+   "listEntry": "Body Magic",
+   "markedAt": "2026-12-15T05:05:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "BARBER-BEAUTY SHOP"
+  },
+  "181911000": {
+   "address": "16501 NE 15th Ave",
+   "city": "Ridgefield",
+   "listEntry": "Pioneer Vista Apartments-16501",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "Multifamily"
+  },
+  "182021000": {
+   "address": "2019 NE 179th St",
+   "city": "Vancouver",
+   "listEntry": "2019 NE 179 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Multifamily"
+  },
+  "182027000": {
+   "address": "2019 NE 179th St",
+   "city": "Ridgefield",
+   "listEntry": "Whipple Creek Village-2019",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "Multifamily"
+  },
+  "182148000": {
+   "address": "17200 NE Delfel Rd",
+   "city": "Ridgefield",
+   "listEntry": "AmphitheaterRG",
+   "markedAt": "2026-12-14T18:30:00Z",
+   "source": "D6 RG plan folder (Brady screenshot 12-14)",
+   "use": "AUDITORIUM"
+  },
+  "182196000": {
+   "address": "17402 NE Delfel Rd",
+   "city": "Ridgefield",
+   "listEntry": "Clark County Fairgrounds-17402; Fair Exhibition Hall",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "AUDITORIUM"
+  },
+  "184953000": {
+   "address": "1900 NW Bliss Rd",
+   "city": "Vancouver",
+   "listEntry": "Alki RG",
+   "markedAt": "2026-12-14T18:30:00Z",
+   "source": "D6 RG plan folder (Brady screenshot 12-14)",
+   "use": "ELEM-SECONDARY CLASSROOM"
+  },
+  "185025000": {
+   "address": "1300 NW 139th St",
+   "city": "Vancouver",
+   "listEntry": "Skyview High School RG",
+   "markedAt": "2026-12-14T18:30:00Z",
+   "source": "D6 RG plan folder (Brady screenshot 12-14)",
+   "use": "SCHOOL - ELEM & SECONDARY"
+  },
+  "185243000": {
+   "address": "14400 NW 26th Ave",
+   "city": "Vancouver",
+   "listEntry": "Church of latter day saints 26th Ave (guess: 14400 NW 26th Ave)",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "CHURCH"
+  },
+  "185475000": {
+   "address": "14204 NE 10th Ave",
+   "city": "Vancouver",
+   "listEntry": "14204 NE 10 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Commercial"
+  },
+  "185563005": {
+   "address": "108 NW 139th St",
+   "city": "Vancouver",
+   "listEntry": "Americas Self Storage",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "MINI/SELF-STORAGE WHSE"
+  },
+  "185669000": {
+   "address": "1304 NE 154th St",
+   "city": "Vancouver",
+   "listEntry": "Dura Guard",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "DISTRIBUTION WAREHOUSE"
+  },
+  "185672000": {
+   "address": "13914 NE 16th Ave",
+   "city": "Vancouver",
+   "listEntry": "Mt View Veterinary",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "VETERINARY HOSPITAL"
+  },
+  "185673000": {
+   "address": "14508 NE 20th Ave",
+   "city": "Vancouver",
+   "listEntry": "University Plaza",
+   "markedAt": "2026-12-15T05:50:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "185701000": {
+   "address": "14406 NE 20th Ave",
+   "city": "Vancouver",
+   "listEntry": "KaiserSC (guess: Kaiser Salmon Creek, 14406 NE 20th Ave)",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "MEDICAL OFFICE BLDG"
+  },
+  "185703015": {
+   "address": "14300 NE 20th Ave",
+   "city": "Vancouver",
+   "listEntry": "Crossroads Center-14300",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "CONVENIENCE STORE"
+  },
+  "185703018": {
+   "address": "14300 NE 20th Ave",
+   "city": "Vancouver",
+   "listEntry": "Crossroads Center-14300",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "RETAIL STORE"
+  },
+  "185739000": {
+   "address": "14411 NE 20th Ave Unit 101",
+   "city": "Vancouver",
+   "listEntry": "SC Oral Surgery Center",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "MEDICAL OFFICE BLDG"
+  },
+  "185769000": {
+   "address": "14300 NE 20th Ave",
+   "city": "Vancouver",
+   "listEntry": "Crossroads Center-14300",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "MARKET (GROCERY)"
+  },
+  "185775000": {
+   "address": "14413 NE 10th Ave Unit A101",
+   "city": "Vancouver",
+   "listEntry": "S.T. Business Park",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "MANUFACTURING"
+  },
+  "185814000": {
+   "address": "2406 NE 139th St",
+   "city": "Vancouver",
+   "listEntry": "Highland Hills-2406",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "APTS"
+  },
+  "185841000": {
+   "address": "2406 NE 139th St",
+   "city": "Vancouver",
+   "listEntry": "Highland Hills-2406",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "APTS"
+  },
+  "185903017": {
+   "address": "14300 NE 20th Ave",
+   "city": "Vancouver",
+   "listEntry": "Crossroads Center-14300",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "RETAIL STORE"
+  },
+  "185948000": {
+   "address": "14204 NE Salmon Creek Ave",
+   "city": "Vancouver",
+   "listEntry": "WSU Vancouver campus (all WSU files)",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "SCHOOL - ELEM & SECONDARY"
+  },
+  "185979000": {
+   "address": "13914 NE Salmon Creek Ave",
+   "city": "Vancouver",
+   "listEntry": "Haven Hills-13914",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "APTS"
+  },
+  "186260000": {
+   "address": "13407 NE Salmon Creek Ave",
+   "city": "Vancouver",
+   "listEntry": "Walshs Auto Body",
+   "markedAt": "2026-12-15T05:50:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "SERVICE GARAGE"
+  },
+  "186263000": {
+   "address": "12401 NE Salmon Creek Ave",
+   "city": "Vancouver",
+   "listEntry": "Liberty Bible Church",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "SCHOOL - ELEM & SECONDARY"
+  },
+  "186282002": {
+   "address": "13216 NE Salmon Creek Ave",
+   "city": "Vancouver",
+   "listEntry": "13216 NE Salmon Creek",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "186431002": {
+   "address": "12800 NE Salmon Creek Ave Unit A101",
+   "city": "Vancouver",
+   "listEntry": "Crosswater Townhomes-12800",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "186431010": {
+   "address": "12800 NE Salmon Creek Ave Unit B105",
+   "city": "Vancouver",
+   "listEntry": "Crosswater Townhomes-12800",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "186431018": {
+   "address": "12800 NE Salmon Creek Ave Unit C109",
+   "city": "Vancouver",
+   "listEntry": "Crosswater Townhomes-12800",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "186512015": {
+   "address": "2501 NE 134th St",
+   "city": "Vancouver",
+   "listEntry": "Gateway Medical",
+   "markedAt": "2026-12-15T05:40:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "186529000": {
+   "address": "12104 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Thunder Reef Divers",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "GYMNASIUM"
+  },
+  "186532000": {
+   "address": "1913 NE Leichner Rd",
+   "city": "Vancouver",
+   "listEntry": "1913 Leichner Road",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Commercial"
+  },
+  "186537000": {
+   "address": "13206 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "13206 Hwy 99",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "MOTEL"
+  },
+  "186540000": {
+   "address": "13023 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Safeway (SC) Complex",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "MARKET (GROCERY)"
+  },
+  "186541000": {
+   "address": "2312 NE 129th St",
+   "city": "Vancouver",
+   "listEntry": "PeaceHealth SW Pain Clinic",
+   "markedAt": "2026-12-15T05:50:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "Commercial"
+  },
+  "186558000": {
+   "address": "12814 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Pacific Rentals",
+   "markedAt": "2026-12-15T05:50:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "SERVICE GARAGE"
+  },
+  "186562005": {
+   "address": "2103 NE 129th St",
+   "city": "Vancouver",
+   "listEntry": "Kirkwood 2101-05",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "OFFICE BLDG"
+  },
+  "186562010": {
+   "address": "2101 NE 129th St",
+   "city": "Vancouver",
+   "listEntry": "Kirkwood 2101-05",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "OFFICE BLDG"
+  },
+  "186562015": {
+   "address": "2105 NE 129th St",
+   "city": "Vancouver",
+   "listEntry": "Kirkwood 2101-05",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "OFFICE BLDG"
+  },
+  "186571000": {
+   "address": "2805 NE 129th St",
+   "city": "Vancouver",
+   "listEntry": "Rainier Springs Hospital (guess: 2805 NE 129th St)",
+   "markedAt": "2026-12-14T19:15:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "CONVALESCENT HOSPITAL"
+  },
+  "186572000": {
+   "address": "1401 NE 134th St",
+   "city": "Vancouver",
+   "listEntry": "Public Storage (SC)",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "MINI/SELF-STORAGE WHSE"
+  },
+  "186579005": {
+   "address": "13315 NE 12th Ave",
+   "city": "Vancouver",
+   "listEntry": "Kindercare (SC)",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "DAY CARE CENTER"
+  },
+  "186584000": {
+   "address": "1503 NE 136th St",
+   "city": "Vancouver",
+   "listEntry": "Vancouver Oil Company",
+   "markedAt": "2026-12-15T05:50:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "186588000": {
+   "address": "13505 NE 10th Ave",
+   "city": "Vancouver",
+   "listEntry": "IQ Credit Union (SC)",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "OFFICE BLDG"
+  },
+  "186610000": {
+   "address": "12200 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "12200 NE Hwy 99",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "MOTEL"
+  },
+  "186613000": {
+   "address": "2417 NE 139th St",
+   "city": "Vancouver",
+   "listEntry": "The Vancouver Clinic Salmon Creek",
+   "markedAt": "2026-12-14T18:35:00Z",
+   "source": "D6 complex plan folder (Brady screenshot 12-14)",
+   "use": "MEDICAL OFFICE BLDG"
+  },
+  "186620000": {
+   "address": "1601 NE 129th St",
+   "city": "Vancouver",
+   "listEntry": "Salmon Creek Elementary RG",
+   "markedAt": "2026-12-14T18:30:00Z",
+   "source": "D6 RG plan folder (Brady screenshot 12-14)",
+   "use": "SCHOOL - ELEM & SECONDARY"
+  },
+  "186638000": {
+   "address": "13207 NE 20th Ave",
+   "city": "Vancouver",
+   "listEntry": "13207 NE 20 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "MOTEL"
+  },
+  "186639000": {
+   "address": "2415 NE 134th St",
+   "city": "Vancouver",
+   "listEntry": "Salmon Creek Medical Building",
+   "markedAt": "2026-12-15T05:50:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "MEDICAL OFFICE BLDG"
+  },
+  "186650000": {
+   "address": "12217 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "SC United Methodist Church (Brady: 12217 NE Hwy 99); also American Legion #176 guess",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "FRATERNAL BUILDING - LODGE"
+  },
+  "186677000": {
+   "address": "910 NE Tenney Rd",
+   "city": "Vancouver",
+   "listEntry": "Salmon Creek Square",
+   "markedAt": "2026-12-15T05:50:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "RETAIL STORE"
+  },
+  "186731026": {
+   "address": "12800 NE Salmon Creek Ave Unit D113",
+   "city": "Vancouver",
+   "listEntry": "Crosswater Townhomes-12800",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "186731034": {
+   "address": "12800 NE Salmon Creek Ave Unit E117",
+   "city": "Vancouver",
+   "listEntry": "Crosswater Townhomes-12800",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "186744000": {
+   "address": "13002 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "McDonalds (SC)",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "FAST FOOD RESTAURANT"
+  },
+  "186745000": {
+   "address": "13218 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Crossroads Unocal",
+   "markedAt": "2026-12-15T05:40:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "CONVENIENCE STORE"
+  },
+  "186754000": {
+   "address": "13204 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Taco Bell (SC)",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "FAST FOOD RESTAURANT"
+  },
+  "186770000": {
+   "address": "13100 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Columbia Credit Union (SC)",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "BANK"
+  },
+  "186783000": {
+   "address": "2713 NE 134th St",
+   "city": "Vancouver",
+   "listEntry": "University Village AL 1",
+   "markedAt": "2026-12-14T18:35:00Z",
+   "source": "D6 complex plan folder (Brady screenshot 12-14)",
+   "use": "HOMES FOR THE ELDERLY"
+  },
+  "186787000": {
+   "address": "2211 NE 139th St",
+   "city": "Vancouver",
+   "listEntry": "Legacy site",
+   "markedAt": "2026-12-14T18:35:00Z",
+   "source": "D6 complex plan folder (Brady screenshot 12-14)",
+   "use": "GENERAL HOSPITAL"
+  },
+  "186806000": {
+   "address": "2241 NE 139th St",
+   "city": "Vancouver",
+   "listEntry": "Legacy site",
+   "markedAt": "2026-12-14T18:35:00Z",
+   "source": "D6 complex plan folder (Brady screenshot 12-14)",
+   "use": "PARKING STRUCTURE"
+  },
+  "186821000": {
+   "address": "13009 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Jack in the Box (SC)",
+   "markedAt": "2026-12-15T05:40:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "DISCOUNT STORE"
+  },
+  "186828005": {
+   "address": "13101 NE 27th Ave",
+   "city": "Vancouver",
+   "listEntry": "Holiday Inn Express-13101",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "MOTEL"
+  },
+  "186848000": {
+   "address": "1500 NE 134th St",
+   "city": "Vancouver",
+   "listEntry": "La Quinta Inns & Suites-1500 (2nd-4th floor)",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "MOTEL"
+  },
+  "186850000": {
+   "address": "1319 NE 134th St",
+   "city": "Vancouver",
+   "listEntry": "Urgent Care Bldg (SC)",
+   "markedAt": "2026-12-15T05:50:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "186864002": {
+   "address": "13801 NW 10th Ct",
+   "city": "Vancouver",
+   "listEntry": "Skyview Condominiums-13801",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "186866000": {
+   "address": "417 NW 136th St",
+   "city": "Vancouver",
+   "listEntry": "Adalis (Admin, Production)",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "Industrial"
+  },
+  "186891000": {
+   "address": "1003 NW 139th St",
+   "city": "Vancouver",
+   "listEntry": "1001 , 1003 NW 139 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Commercial"
+  },
+  "186942000": {
+   "address": "800 NE Tenney Rd",
+   "city": "Vancouver",
+   "listEntry": "Three Creeks Library",
+   "markedAt": "2026-12-14T19:15:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "LIBRARY"
+  },
+  "186948000": {
+   "address": "2101 NE 139th St",
+   "city": "Vancouver",
+   "listEntry": "Legacy site",
+   "markedAt": "2026-12-14T18:35:00Z",
+   "source": "D6 complex plan folder (Brady screenshot 12-14)",
+   "use": "MEDICAL OFFICE BLDG"
+  },
+  "187095000": {
+   "address": "700 NE 117th St",
+   "city": "Vancouver",
+   "listEntry": "700 NE 117th Street",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "Commercial"
+  },
+  "187142000": {
+   "address": "700 NE 117th St",
+   "city": "Vancouver",
+   "listEntry": "700 NE 117th Street",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "Commercial"
+  },
+  "187329000": {
+   "address": "2700 NW 119th St",
+   "city": "Vancouver",
+   "listEntry": "Felida RG; Thomas Jefferson MS Lower RG; Thomas Jefferson MS Upper RG",
+   "markedAt": "2026-12-14T18:30:00Z",
+   "source": "D6 RG plan folder (Brady screenshot 12-14)",
+   "use": "SCHOOL - ELEM & SECONDARY"
+  },
+  "187350000": {
+   "address": "1804 NW 119th St",
+   "city": "Vancouver",
+   "listEntry": "Country Store",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "RETAIL STORE"
+  },
+  "187552000": {
+   "address": "2415 NW 143rd St",
+   "city": "Vancouver",
+   "listEntry": "Pine Crest Golf Course (1st, 2nd floor, Site)",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "CLUBHOUSE"
+  },
+  "187770000": {
+   "address": "12604 NW 36th Ave",
+   "city": "Vancouver",
+   "listEntry": "Quick Shop Minit Mart",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CONVENIENCE STORE"
+  },
+  "187771000": {
+   "address": "12514 NW 36th Ave",
+   "city": "Vancouver",
+   "listEntry": "Felida Odd Fellows Hall",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "RESTAURANT"
+  },
+  "187772000": {
+   "address": "12504 NW 36th Ave",
+   "city": "Vancouver",
+   "listEntry": "Rinnovo Spa",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "RETAIL STORE"
+  },
+  "187866000": {
+   "address": "3500 NW 129th St",
+   "city": "Vancouver",
+   "listEntry": "Family of Christ Lutheran Church",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CHURCH"
+  },
+  "188301000": {
+   "address": "4911 NW 122nd St",
+   "city": "Vancouver",
+   "listEntry": "4911 N.W. 122 St.",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Commercial"
+  },
+  "188660000": {
+   "address": "11718 NW 31st Ave",
+   "city": "Vancouver",
+   "listEntry": "Friendship Church",
+   "markedAt": "2026-12-15T05:55:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "CHURCH"
+  },
+  "188990000": {
+   "address": "10407 NW 21st Ave",
+   "city": "Vancouver",
+   "listEntry": "Lakeshore Community Church",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CHURCH"
+  },
+  "189038000": {
+   "address": "2206 NW 99th St",
+   "city": "Vancouver",
+   "listEntry": "All Saints Episcopal",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CHURCH"
+  },
+  "189133000": {
+   "address": "3027 NW 119th St",
+   "city": "Vancouver",
+   "listEntry": "Felida Baptist Church",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CHURCH"
+  },
+  "189169000": {
+   "address": "3027 NW 119th St",
+   "city": "Vancouver",
+   "listEntry": "Felida Baptist Church",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CHURCH"
+  },
+  "189207000": {
+   "address": "800 NW 99th St",
+   "city": "Vancouver",
+   "listEntry": "Columbia River High School",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "GYMNASIUM"
+  },
+  "189253000": {
+   "address": "9901 NE 7th Ave",
+   "city": "Vancouver",
+   "listEntry": "Stockford Village",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "OFFICE BLDG"
+  },
+  "189309000": {
+   "address": "700 NE 112th St",
+   "city": "Vancouver",
+   "listEntry": "Sacajawea RG",
+   "markedAt": "2026-12-14T18:30:00Z",
+   "source": "D6 RG plan folder (Brady screenshot 12-14)",
+   "use": "SCHOOL - ELEM & SECONDARY"
+  },
+  "189370000": {
+   "address": "10223 NE Notchlog Dr",
+   "city": "Vancouver",
+   "listEntry": "10101 - 10265 NE Notchlog Dr",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "189393000": {
+   "address": "10117 NE 9th Ave",
+   "city": "Vancouver",
+   "listEntry": "10117 NE 9 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "189399000": {
+   "address": "10405 NE 9th Ave",
+   "city": "Vancouver",
+   "listEntry": "10405 NE 9 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "189483000": {
+   "address": "11812 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Gorge Cylinder Heads",
+   "markedAt": "2026-12-15T05:40:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "SERVICE GARAGE"
+  },
+  "189485000": {
+   "address": "11704 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Pacific Boatland",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "OFFICE BLDG"
+  },
+  "189487000": {
+   "address": "10300 NE Stutz Rd",
+   "city": "Vancouver",
+   "listEntry": "10300 NE Stutz Road",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "189491002": {
+   "address": "11201 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "11201 NE Hwy 99",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "189494000": {
+   "address": "10909 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Pat Moore Auto Sales",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "OFFICE BLDG"
+  },
+  "189504000": {
+   "address": "10912 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Paul Cahill Auto Sales",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "Commercial"
+  },
+  "189506000": {
+   "address": "11005 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "St. Johns Lutheran Church",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CHURCH"
+  },
+  "189517000": {
+   "address": "1905 NE 117th St",
+   "city": "Vancouver",
+   "listEntry": "Salmon Creek Mini-Storage",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "MINI/SELF-STORAGE WHSE"
+  },
+  "189526000": {
+   "address": "11901 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "11901 NE Hwy 99",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "MOTEL"
+  },
+  "189529000": {
+   "address": "10918 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "10918 NE Hwy 99",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Commercial"
+  },
+  "189538000": {
+   "address": "11801 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Klineline Center 11801-19",
+   "markedAt": "2026-12-14T19:15:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "FLEX SPACE"
+  },
+  "189574000": {
+   "address": "10918 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Hidden Village-10918",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "SPECIAL PROPERTY"
+  },
+  "189594000": {
+   "address": "11614 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Cascade Flooring Warehouse-11614",
+   "markedAt": "2026-12-14T19:15:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "189614000": {
+   "address": "2411 NE 119th St",
+   "city": "Vancouver",
+   "listEntry": "Qwest Central Office",
+   "markedAt": "2026-12-15T05:50:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "189619000": {
+   "address": "11704 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Pacific Boatland",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "Commercial"
+  },
+  "189627000": {
+   "address": "2009 NE 117th St",
+   "city": "Vancouver",
+   "listEntry": "Haven Spa Pool and Hearth-2009",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "189628000": {
+   "address": "1806 NE 116th St",
+   "city": "Vancouver",
+   "listEntry": "1715 - 1809 NE 116 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "189629000": {
+   "address": "9900 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Highway 99 Center-9900-9920",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "RETAIL STORE"
+  },
+  "189631000": {
+   "address": "10223 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "10217 - 10223 NE 13 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Multifamily"
+  },
+  "189631005": {
+   "address": "10219 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "10217 - 10223 NE 13 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Multifamily"
+  },
+  "189631010": {
+   "address": "10221 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "10217 - 10223 NE 13 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "Multifamily"
+  },
+  "189631015": {
+   "address": "10217 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "10217 - 10223 NE 13 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "189648000": {
+   "address": "11819 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Klineline Center 11801-19",
+   "markedAt": "2026-12-14T19:15:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "NEIGHBORHOOD SHOPPING CENTER"
+  },
+  "189756000": {
+   "address": "3000 NE 99th St",
+   "city": "Vancouver",
+   "listEntry": "Gaiser Middle School RG",
+   "markedAt": "2026-12-14T18:30:00Z",
+   "source": "D6 RG plan folder (Brady screenshot 12-14)",
+   "use": "SCHOOL - ELEM & SECONDARY"
+  },
+  "96620364": {
+   "address": "1022 NE 63rd St",
+   "city": "Vancouver",
+   "listEntry": "1000 - 1022 NE 63 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "96621100": {
+   "address": "9510 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Dick Hannah Kia (and Shop)",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "Commercial"
+  },
+  "96621103": {
+   "address": "1200 NE 95th St",
+   "city": "Vancouver",
+   "listEntry": "Dick Hannah Kia (and Shop)",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "SHOWROOM"
+  },
+  "96623148": {
+   "address": "8904 NE 15th Ave",
+   "city": "Vancouver",
+   "listEntry": "8904 NE 15 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "97835091": {
+   "address": "7607 NE 26th Ave",
+   "city": "Vancouver",
+   "listEntry": "40et8 (Bingo, Chateau)",
+   "markedAt": "2026-12-15T05:50:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "97838001": {
+   "address": "8208 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "8208 NE 13 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "97839212": {
+   "address": "8014 NE 19th Ct",
+   "city": "Vancouver",
+   "listEntry": "A-1 Precision",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "STORAGE WAREHOUSE"
+  },
+  "97839216": {
+   "address": "7916 NE 19th Ct",
+   "city": "Vancouver",
+   "listEntry": "ASCO Machine",
+   "markedAt": "2026-12-15T05:05:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "MANUFACTURING"
+  },
+  "97839218": {
+   "address": "7812 NE 19th Ct",
+   "city": "Vancouver",
+   "listEntry": "D & L Glass",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "DISTRIBUTION WAREHOUSE"
+  },
+  "97850000": {
+   "address": "8411 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "8411 Hwy 99 Business Plaza",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "OFFICE BLDG"
+  },
+  "97855000": {
+   "address": "8505 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "8505 Highway 99 Complex",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "BARBER-BEAUTY SHOP"
+  },
+  "97905000": {
+   "address": "8618 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "American Import Auto Body",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "SERVICE GARAGE"
+  },
+  "97940000": {
+   "address": "8510 NE Highway 99",
+   "city": "Vancouver",
+   "listEntry": "Piper RV Park-8510",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CONVENTIONAL"
+  },
+  "97973001": {
+   "address": "903 NE 88th Cir",
+   "city": "Vancouver",
+   "listEntry": "Infinity Circle",
+   "markedAt": "2026-12-15T04:45:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "OFFICE BLDG"
+  },
+  "97974000": {
+   "address": "909 NE 88th Cir",
+   "city": "Vancouver",
+   "listEntry": "Edelweiss Chalet-909",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "APTS"
+  },
+  "97976011": {
+   "address": "1016 NE 86th St",
+   "city": "Vancouver",
+   "listEntry": "1016 NE 86 St.",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "97976030": {
+   "address": "812 NE 86th St",
+   "city": "Vancouver",
+   "listEntry": "Pine Villa Apartments",
+   "markedAt": "2026-12-15T03:10:00Z",
+   "source": "Brady's address sheet (12-14 pm)",
+   "use": "APTS"
+  },
+  "97976100": {
+   "address": "306 NE 85th St Unit A",
+   "city": "Vancouver",
+   "listEntry": "Continental Apartments-306-409",
+   "markedAt": "2026-12-14T19:25:00Z",
+   "source": "D6 complex book folder (Brady screenshots 12-14 pm)",
+   "use": "CONDO-EXTERIOR"
+  },
+  "98040005": {
+   "address": "8910 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "8910 NE Hazel Dell Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "98055000": {
+   "address": "8800 NE Hazel Dell Ave",
+   "city": "Vancouver",
+   "listEntry": "Clark Co. Fire District 6 Station One (guess: 8800 NE Hazel Dell Ave)",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "Commercial"
+  },
+  "98080000": {
+   "address": "9201 NW 9th Ave",
+   "city": "Vancouver",
+   "listEntry": "Eisenhower RG",
+   "markedAt": "2026-12-14T18:30:00Z",
+   "source": "D6 RG plan folder (Brady screenshot 12-14)",
+   "use": "GYMNASIUM"
+  },
+  "98495024": {
+   "address": "7514 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "7514 NE 13 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "GROUP CARE HOME"
+  },
+  "98495026": {
+   "address": "7312 NE 16th Ave",
+   "city": "Vancouver",
+   "listEntry": "7206 - 7320 NE 16 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "98495300": {
+   "address": "7212 NE 16th Ave",
+   "city": "Vancouver",
+   "listEntry": "7206 - 7320 NE 16 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "98495314": {
+   "address": "7401 NE 13th Ave",
+   "city": "Vancouver",
+   "listEntry": "7401 - 7437 NE 13 Ave",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "986027024": {
+   "address": "2302 NE 117th St",
+   "city": "Vancouver",
+   "listEntry": "Chucks Produce",
+   "markedAt": "2026-12-15T05:12:00Z",
+   "source": "Brady's address sheet (12-14 eve)",
+   "use": "MARKET (GROCERY)"
+  },
+  "986047492": {
+   "address": "2703 NE 99th St",
+   "city": "Vancouver",
+   "listEntry": "Aria Apartments",
+   "markedAt": "2026-12-14T18:40:00Z",
+   "source": "D6 FAR folder (Brady screenshot 12-14)",
+   "use": "APTS"
+  },
+  "98676010": {
+   "address": "1000 NE 66th St",
+   "city": "Vancouver",
+   "listEntry": "Islamic Society of SWWA-1000",
+   "markedAt": "2026-12-14T18:50:00Z",
+   "source": "D6 old PDF folder (Brady screenshot 12-14)",
+   "use": "CHURCH"
+  },
+  "99150000": {
+   "address": "2600 NE Minnehaha St",
+   "city": "Vancouver",
+   "listEntry": "2600 NE Minnehaha",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "APTS"
+  },
+  "99320000": {
+   "address": "6208 NE 17th Ave",
+   "city": "Vancouver",
+   "listEntry": "The Rosewood Apartments + The Ridge",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "APTS"
+  },
+  "99571372": {
+   "address": "2103 NE 68th St",
+   "city": "Vancouver",
+   "listEntry": "Vancouver Apostolic Lutheran Church",
+   "markedAt": "2026-12-14T21:45:00Z",
+   "source": "Brady's address sheet (high confidence, 12-14)",
+   "use": "CHURCH"
+  },
+  "99574001": {
+   "address": "305 NE 63rd St",
+   "city": "Vancouver",
+   "listEntry": "305 - 309 NE 63 St",
+   "markedAt": "2026-12-12T18:30:00Z",
+   "source": "D6 numerical address list",
+   "use": "CONDO-EXTERIOR"
+  },
+  "99574022": {
+   "address": "910 NE Minnehaha St",
+   "city": "Vancouver",
+   "listEntry": "910 Minnehaha complex",
+   "markedAt": "2026-12-14T19:10:00Z",
+   "source": "D6 old PDF folder (Brady screenshots 12-14 pm)",
+   "use": "OFFICE BLDG"
+  }
+ },
+ "removed": {
+  "148134000": {
+   "address": "7600 NE Hazel Dell Ave",
+   "city": "VANCOUVER",
+   "removedAt": "2026-12-13T14:07:48.371Z",
+   "removedBy": "Brady",
+   "use": "Commercial"
+  },
+  "148281000": {
+   "address": "",
+   "city": "",
+   "removedAt": "2026-12-09T04:04:43.941Z",
+   "removedBy": "Brady",
+   "use": "Commercial"
+  },
+  "148283000": {
+   "address": "",
+   "city": "",
+   "removedAt": "2026-12-10T06:30:48.357Z",
+   "removedBy": "Brady",
+   "use": "Commercial"
+  },
+  "186191000": {
+   "address": "",
+   "city": "",
+   "removedAt": "2026-12-10T17:09:14.489Z",
+   "removedBy": "Brady",
+   "use": "Commercial"
+  },
+  "186388000": {
+   "address": "",
+   "city": "",
+   "removedAt": "2026-12-10T17:09:29.960Z",
+   "removedBy": "Brady",
+   "use": "Commercial"
+  },
+  "186388005": {
+   "address": "",
+   "city": "",
+   "removedAt": "2026-12-10T17:09:31.524Z",
+   "removedBy": "Brady",
+   "use": "Commercial"
+  },
+  "186388010": {
+   "address": "",
+   "city": "",
+   "removedAt": "2026-12-10T17:09:18.130Z",
+   "removedBy": "Brady",
+   "use": "Commercial"
+  },
+  "186426000": {
+   "address": "",
+   "city": "",
+   "removedAt": "2026-12-10T17:09:11.836Z",
+   "removedBy": "Brady",
+   "use": "Commercial"
+  },
+  "186838000": {
+   "address": "",
+   "city": "",
+   "removedAt": "2026-12-10T21:37:50.429Z",
+   "removedBy": "Brady",
+   "use": "Commercial"
+  },
+  "189210000": {
+   "address": "916 NW 99th St",
+   "city": "VANCOUVER",
+   "removedAt": "2026-12-10T21:39:01.396Z",
+   "removedBy": "Brady",
+   "use": "APTS"
+  }
+ }
+}
