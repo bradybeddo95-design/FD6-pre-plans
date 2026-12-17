@@ -115,7 +115,7 @@ details>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
 <script src="gh-store.js?v=3"></script>
 <header class="top">
   <div class="row">
-    <div><h1>District 6 Pre-Fire Plans</h1></div>
+    <div><h1>District 6 Pre-Fire Plans <span style="font-size:.5em;font-weight:600;opacity:.85;white-space:nowrap">Proof of concept</span></h1></div>
     <div class="hbtns"><button class="thm" id="thm" type="button"></button></div>
   </div>
   <nav id="nav" aria-label="Sections">
@@ -225,9 +225,9 @@ function renderLibrary(){
   const body=list.map(row).join('');
   const msg=!S.loaded?'Loading plans…':!q&&S.filter!=='all'?'No plans at this step yet.':'No plans match.';
   m.innerHTML=`<div class="bar"><input type="search" id="q" placeholder="Search name, address, occupancy" value="${esc(S.q)}" aria-label="Search plans">
-  <div class="dbox" role="group" aria-labelledby="dttl"><div id="dttl" class="dttl">Disseminated to</div><span class="dchk">${DIS.map(([k,l])=>`<label><input type="checkbox" data-dk="${k}" ${(S.dchk||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</span></div>
   
-  <div class="lseg" role="group" aria-label="Show">${[['review','Editing first draft',p=>p.status==='review'],['draft','Field checking',p=>p.status==='draft'||p.status==='fieldchecked'],['complete','Complete',p=>p.status==='complete'],['all','All',p=>true]].map(([f,l,fn])=>`<button data-f="${f}" aria-pressed="${S.filter===f}"><span class="lt">${l}</span><span class="lc">${S.plans.filter(fn).length}</span></button>`).join('')}</div></div>
+  
+  <div class="lseg" role="group" aria-label="Show" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['draft','Field checking',p=>p.status==='draft'||p.status==='fieldchecked'],['complete','Complete',p=>p.status==='complete'],['all','All',p=>true]].map(([f,l,fn])=>`<button data-f="${f}" aria-pressed="${S.filter===f}"><span class="lt">${l}</span><span class="lc">${S.plans.filter(fn).length}</span></button>`).join('')}</div></div>
   <div class="list">${body||`<div class="empty">${msg}</div>`}</div>`;
   m.querySelectorAll('[data-dk]').forEach(c=>c.onchange=()=>{S.dchk=[...m.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk);renderLibrary()});
   const qi=$('#q');qi.oninput=()=>{S.q=qi.value;renderLibrary()};
@@ -243,7 +243,7 @@ function steps(p){let k=FLOW.indexOf(p.status);if(k<0||S.admin!==true)return '';
   const b=(n,i,lab,dn)=>{const done=k>i,next=k===i||(i===1&&k===1);return `<button class="btn sm ${done?'done':next?'ok':''}" id="st${n}" ${next?'':'disabled'}>${done?'✓ ':''}${esc(done?dn:lab)}</button>`};
   return `<div class="steps" role="group" aria-label="Plan status">${b(1,0,'Editing first draft','Editing first draft')}<span class="arr">›</span>${b(2,1,'Field checking','Field checking')}${k>=1?' <button class="stb" id="stb" type="button">Step back</button>':''}</div>`}
 const DIS=[['printed','Plan books'],['ispy','iSpy'],['cresa','CRESA'],['pub','Pub files'],['jordan',"Jordan's app"]];
-function dissem(p){if(!['draft','fieldchecked','complete'].includes(p.status))return '';const d=p.dissem||{};
+function dissem(p){return '';if(!['draft','fieldchecked','complete'].includes(p.status))return '';const d=p.dissem||{};
   return `<fieldset class="dis"><legend>Disseminated</legend>${DIS.map(([k,l])=>`<label><input type="checkbox" data-dis="${k}" ${d[k]?'checked':''} ${d[k]&&S.admin!==true?'disabled title="Only the plan manager can uncheck this"':''}> ${l}${d[k]?` <span class="small mut">${fmtD(d[k].at)}${d[k].who?' · '+esc(d[k].who):''}</span>`:''}</label>`).join('')}</fieldset>`}
 function renderQueue(){
   const byAddr=(a,b)=>houseNo(a.address)-houseNo(b.address)||String(a.address).localeCompare(b.address);
