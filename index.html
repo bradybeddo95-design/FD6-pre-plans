@@ -248,8 +248,8 @@ const FLOW=['review','draft','fieldchecked','complete'];
 function steps(p){let k=FLOW.indexOf(p.status);if(k<0||S.admin!==true)return '';if(k===2)k=1;
   const b=(n,i,lab,dn)=>{const done=k>i,next=k===i||(i===1&&k===1);return `<button class="btn sm ${done?'done':next?'ok':''}" id="st${n}" ${next?'':'disabled'}>${done?'✓ ':''}${esc(done?dn:lab)}</button>`};
   return `<div class="steps" role="group" aria-label="Plan status">${b(1,0,'Editing first draft','Editing first draft')}<span class="arr">›</span>${b(2,1,'Field checking','Field checking')}${k>=1?' <button class="stb" id="stb" type="button">Step back</button>':''}</div>`}
-const DIS=[['printed','Plan books'],['ispy','iSpy'],['cresa','CRESA'],['pub','Pub files'],['jordan',"Jordan's app"]];
-function dissem(p){return '';if(!['draft','fieldchecked','complete'].includes(p.status))return '';const d=p.dissem||{};
+const DIS=[['printed','Plan books'],['ispy','iSpy'],['cresa','CRESA'],['pub','Pub files']];
+function dissem(p){if(p.status!=='complete')return '';const d=p.dissem||{};
   return `<fieldset class="dis"><legend>Disseminated</legend>${DIS.map(([k,l])=>`<label><input type="checkbox" data-dis="${k}" ${d[k]?'checked':''} ${d[k]&&S.admin!==true?'disabled title="Only the plan manager can uncheck this"':''}> ${l}${d[k]?` <span class="small mut">${fmtD(d[k].at)}${d[k].who?' · '+esc(d[k].who):''}</span>`:''}</label>`).join('')}</fieldset>`}
 function renderQueue(){
   const byAddr=(a,b)=>houseNo(a.address)-houseNo(b.address)||String(a.address).localeCompare(b.address);
