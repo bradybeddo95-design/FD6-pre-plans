@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="D6 Pre-Fire">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#46729e" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#2c4a68" media="(prefers-color-scheme: dark)">
 <title>District 6 Pre-Fire Plans · The Promethean Gift</title>
@@ -108,6 +109,10 @@ details>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
 @media(max-width:600px){.qrow{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.item,.btn{transition:background .15s}}
 .repck{display:inline-block;margin-top:3px;font-size:12px;font-weight:600;color:#fff;background:#148c3c;border-radius:10px;padding:1px 8px;white-space:nowrap}
+header.top .hsub{font-size:13px;font-weight:600;opacity:.85;letter-spacing:.02em;margin-top:1px}
+
+/* Brady 12-18: Quick edit buttons use the softer plan-banner red */
+#qe .btn.pri{background:light-dark(#f9e6e6,#3a1d21);border-color:light-dark(#e2a9b0,#7a3a43);color:light-dark(#a3202f,#ff8f99)}#qe .btn.pri:hover{background:light-dark(#f3d3d6,#4a252b)}
 .top{padding-top:calc(18px + env(safe-area-inset-top,0px))}.lseg .lt{min-width:0;overflow-wrap:anywhere}@media(max-width:640px){.lseg button{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:8px 12px;min-height:64px}.lseg .lc{min-width:0}}
 </style>
 <script>try{const t=localStorage.getItem('d6theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
@@ -116,7 +121,7 @@ details>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
 <script src="gh-store.js?v=3"></script>
 <header class="top">
   <div class="row">
-    <div><h1>District 6 Pre-Fire Plans</h1><div style="font-size:17px;font-weight:600;font-style:italic;opacity:.9;margin-top:-2px;line-height:1.3">The Promethean Gift</div><div style="font-size:13px;font-weight:500;opacity:.75;line-height:1.3">Proof of concept</div></div>
+    <div><h1>District 6 Pre-Fire Plans</h1><div class="hsub">The Promethean Gift</div><div style="font-size:13px;font-weight:500;opacity:.75;line-height:1.3">Proof of concept</div></div>
     <div class="hbtns"><button class="thm" id="thm" type="button"></button></div>
   </div>
   <nav id="nav" aria-label="Sections">
@@ -216,7 +221,7 @@ function row(p){return `<a class="item" href="#plan-${esc(p.id)}"><div><b>${esc(
 function renderLibrary(){
   const m=$('#main');
   const keepFocus=document.activeElement&&document.activeElement.id==='q';
-  if(!S.filter&&S.loaded)S.filter=S.plans.some(p=>p.status==='complete')?'complete':'all';
+  if(!S.filter&&S.loaded)S.filter='all';   // Brady 12-18: library opens on All
   const TAB={review:['review'],draft:['draft','fieldchecked'],complete:['complete']};
   let list=S.plans.filter(p=>S.filter==='all'||(TAB[S.filter]||[S.filter]).includes(p.status));
   const dc=S.dchk||[];if(dc.length)list=list.filter(p=>dc.every(k=>(p.dissem||{})[k]));
@@ -422,6 +427,7 @@ function findLegend(sv){   // the map legend: the <g> holding the "Hydrant" key 
 function legendIcons(d,sv,kinds){   // Brady 12-10: placed icons are icon-only on the map; their names go in the legend
   sv.querySelectorAll('.qleg').forEach(e=>e.remove());const L=findLegend(sv);
   if(L&&L.dataset.qh){const r=L.firstElementChild;r.setAttribute('height',L.dataset.qh);if(L.dataset.qt!=null)L.setAttribute('transform',L.dataset.qt);delete L.dataset.qh}
+  if(L){const have=new Set([...L.querySelectorAll('text')].map(t=>t.textContent.trim().toLowerCase()));const alias={hyd:['hydrant'],riser:['sprinkler riser','riser'],fdc:['fdc'],knox:['knox box','knox'],stand:['standpipe','standpipe outlet']};kinds=kinds.filter(k=>!(alias[k]||[(ICONS[k]||ICONS.other)[0].toLowerCase()]).some(n=>have.has(n)))}   // 12-18: no second legend line for a symbol the plan's legend already has
   if(!kinds.length)return;
   let host=L,x0,y,step,fsz;
   if(L){const r=L.firstElementChild;const tx=[...L.querySelectorAll(':scope>text')].filter(e=>e.getAttribute('y')!=null);
@@ -437,15 +443,118 @@ function legendIcons(d,sv,kinds){   // Brady 12-10: placed icons are icon-only o
     host=d.createElementNS(SVGNS,'g');host.setAttribute('class','qleg');sv.append(host);const bx=vb[0]+fsz,by=vb[1]+vb[3]-fsz-step*kinds.length-fsz*.6;
     const r=d.createElementNS(SVGNS,'rect');const ra={x:bx,y:by,width:fsz*11,height:step*kinds.length+fsz*.6,fill:'var(--bg,#fff)',stroke:'var(--line,#ccc)'};for(const k in ra)r.setAttribute(k,ra[k]);host.append(r);x0=bx+fsz*2.4;y=by+step*.75}
   kinds.forEach((kd,n)=>{const ic=ICONS[kd]||ICONS.other,yy=y+n*step,s=step*.7,w=s*Math.max(1,ic[2].length*.6),cx=x0-step*.9;
-    if(kd==='gate')gateGlyph(d,host,cx,yy-s*.25,s*.7,'qleg');else{
+    if(kd==='gate')gateGlyph(d,host,cx,yy-s*.25,s*.7,'qleg');else if(stdGlyph(d,host,kd,cx,yy-s*.25,s*.9,false,'qleg')){}else{
     const r=d.createElementNS(SVGNS,'rect');const ra={class:'qleg',x:cx-w/2,y:yy-s*.75,width:w,height:s,rx:s*.22,fill:ic[1]};for(const k in ra)r.setAttribute(k,ra[k]);host.append(r);
     const c=d.createElementNS(SVGNS,'text');const ca={class:'qleg',x:cx,y:yy-s*.25,'text-anchor':'middle','dominant-baseline':'middle','font-size':(s*.6).toFixed(2),'font-weight':'800',fill:'#fff'};for(const k in ca)c.setAttribute(k,ca[k]);c.textContent=ic[2];host.append(c);}
     const l=d.createElementNS(SVGNS,'text');const la={class:'qleg',x:x0,y:yy,'font-size':fsz,fill:'var(--ink,#111)'};for(const k in la)l.setAttribute(k,la[k]);l.textContent=ic[0];host.append(l)})}
 function fsOf(sv){const vb=(sv.getAttribute('viewBox')||'0 0 400 400').split(/[\s,]+/).map(Number);let fs=Math.max(vb[2]||400,vb[3]||400)/60;try{const c=sv.getScreenCTM();if(c&&c.a>0)fs=15/c.a}catch{}return fs}
+// Brady 12-18: hand-placed icons use the same symbols the plan builds draw (src/symbols.py + sitekit.py); [markup at unit size, scale per fs]
+const STD_ICON={fdc:['<rect x="-10" y="-6.5" width="20" height="13" rx="3" fill="#c8102e" stroke="#fff" stroke-width="1.4"/><circle cx="-4.6" r="3.7" fill="#e3b341" stroke="#6b4e0c" stroke-width=".9"/><circle cx="-4.6" r="1.4" fill="#6b4e0c"/><circle cx="4.6" r="3.7" fill="#e3b341" stroke="#6b4e0c" stroke-width=".9"/><circle cx="4.6" r="1.4" fill="#6b4e0c"/>',.1,'<text x="12" y="3.6" font-size="10" font-weight="800" fill="#c8102e" stroke="#fff" stroke-width="2.6" paint-order="stroke">FDC</text>'],
+  knox:['<rect x="-1" y="-1" width="2" height="2" rx=".3" fill="#f2b400" stroke="#1e1e1e" stroke-width=".15"/><text y=".42" font-size="1.15" font-weight="800" text-anchor="middle" fill="#1e1e1e">K</text>',.65],
+  hyd:['<circle r="7" fill="#c8102e" stroke="#fff" stroke-width="1.6"/><text y="3.5" text-anchor="middle" font-size="8.5" fill="#fff" font-weight="700">H</text>',.11],
+  stand:['<circle r="1" fill="#c8102e" stroke="#fff" stroke-width=".2"/><text y=".36" font-size="1" font-weight="800" fill="#fff" text-anchor="middle">SP</text>',.75],
+  riser:['<rect x="-5" y="-6" width="10" height="12" fill="#e0a100" stroke="#1e1e1e" stroke-width="1"/><text y="3" font-size="7" font-weight="800" fill="#1e1e1e" text-anchor="middle">R</text>',.1]};
+function stdGlyph(d,host,kind,x,y,fs,label,cls){const g=STD_ICON[kind];if(!g)return false;const sc=fs*g[1];
+  const doc=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg"><g transform="translate('+x+' '+y+') scale('+sc.toFixed(4)+')">'+g[0]+(label&&g[2]?g[2]:'')+'</g></svg>','image/svg+xml');
+  const n=d.importNode(doc.documentElement.firstElementChild,true);if(cls)n.setAttribute('class',cls);host.append(n);return true}
 function iconInto(d,gi,kind,x,y,fs){const ic=ICONS[kind]||ICONS.other,s=fs*.82,w=s*Math.max(1,ic[2].length*.6);
   if(kind==='gate'){gateGlyph(d,gi,x,y,s*1.4);return}
+  if(stdGlyph(d,gi,kind,x,y,fs,true))return;
   const r=d.createElementNS(SVGNS,'rect');const ra={x:x-w/2,y:y-s/2,width:w,height:s,rx:s*.22,fill:ic[1],stroke:'#fff','stroke-width':(fs*.07).toFixed(2)};for(const k in ra)r.setAttribute(k,ra[k]);gi.append(r);
   const tt=d.createElementNS(SVGNS,'text');const ta={x,y:y+fs*.03,'text-anchor':'middle','dominant-baseline':'middle','font-size':(fs*.5).toFixed(2),'font-weight':'800',fill:'#fff'};for(const k in ta)tt.setAttribute(k,ta[k]);tt.textContent=ic[2];gi.append(tt)}
+/* ---------- move map items (Brady 12-18): drag a plan's own icon/label to fix its spot; q.moves=[{m?,w?,k,dx,dy,who,date}] ---------- */
+function mvKey(el){const t=el.tagName.toLowerCase(),A=n=>el.getAttribute(n),r=v=>Math.round(parseFloat(v)*10)/10;let p='';
+  const tr=(A('transform')||'').match(/translate\(\s*([-\d.]+)[ ,]+([-\d.]+)/);
+  if(tr)p=r(tr[1])+','+r(tr[2]);else if(A('cx')!=null)p=r(A('cx'))+','+r(A('cy'));else if(A('x')!=null)p=r(A('x'))+','+r(A('y')||0);
+  else if(A('points'))p=A('points').trim().split(/[\s,]+/).slice(0,2).map(r).join(',');else if(A('d')){const m=A('d').match(/-?[\d.]+/g);if(m)p=r(m[0])+','+r(m[1])}
+  else if(t==='g'){const c=[...el.children].find(x=>!/^(title|desc)$/i.test(x.tagName));if(c)return 'g>'+mvKey(c)}
+  return t+'|'+p+(t==='text'?'|'+(el.textContent||'').trim().slice(0,20):'')}
+function mvItems(sv){const out=new Map(),cnt={};sv.querySelectorAll('*').forEach(el=>{if(el.classList.contains('qmv'))return;
+  if(el.closest('g.qu,g.qw,g.qwp,g.qprev,.b3d,defs,clipPath,mask,pattern,title,desc')||(el.tagName.toLowerCase()!=='text'&&el.closest('text')))return;
+  let k=mvKey(el);cnt[k]=(cnt[k]||0)+1;if(cnt[k]>1)k+='#'+cnt[k];out.set(el,k)});return out}
+function drawMoves(d,moves){(moves||[]).forEach(mv=>{const sv=mv.m==null?mapSvg(d):placeable(d)[mv.m];if(!sv)return;
+  for(const [el,k] of mvItems(sv)){if(k!==mv.k)continue;let w=el.parentNode;
+    if(!(w&&w.classList&&w.classList.contains('qmv'))){w=d.createElementNS(SVGNS,'g');w.setAttribute('class','qmv');el.before(w);w.append(el)}
+    w.setAttribute('transform',mvT(mv));if(mv.del)w.setAttribute('display','none');else w.removeAttribute('display');break}})}
+// Brady 12-18 "Edit map": a plan item can be moved, turned and resized; r/z turn and scale it about (cx,cy) in its own coordinates
+function mvRest(mv){return (mv.r||(mv.z&&mv.z!==1))&&mv.cx!=null?` translate(${mv.cx} ${mv.cy}) rotate(${mv.r||0}) scale(${mv.z||1}) translate(${-mv.cx} ${-mv.cy})`:''}
+function mvT(mv){return `translate(${mv.dx||0} ${mv.dy||0})`+mvRest(mv)}
+// the same moves on the 3D floor / ground textures (D.svg); each texture is matched to the plan drawing that holds all of its items
+function moves3d(doc,moves){if(!(moves||[]).length)return;
+  const sc=[...doc.querySelectorAll('script')].find(s=>s.textContent.includes('const D='));if(!sc)return;const s=sc.textContent,i=s.indexOf('const D=')+8,j=s.indexOf(';\n',i);if(j<0)return;
+  let D;try{D=JSON.parse(s.slice(i,j))}catch{return}if(!D.svg)return;
+  const ps=placeable(doc),main=mapSvg(doc),pk=ps.map(v=>new Set(mvItems(v).values()));let ch=false;
+  Object.keys(D.svg).forEach(k=>{let x;try{x=new DOMParser().parseFromString(D.svg[k],'image/svg+xml').documentElement}catch{return}if(!x||x.tagName.toLowerCase()!=='svg')return;
+    const it=mvItems(x),ks=[...it.values()];if(!ks.length)return;let best=-1,bc=0;pk.forEach((set,n)=>{let c=0;ks.forEach(q=>{if(set.has(q))c++});if(c>bc){bc=c;best=n}});if(best<0||bc<ks.length*.9)return;
+    const sv=ps[best],mine=moves.filter(mv=>(mv.m==null?main:ps[mv.m])===sv);if(!mine.length)return;
+    mine.forEach(mv=>{for(const [el,kk] of it){if(kk!==mv.k)continue;const g=x.ownerDocument.createElementNS(SVGNS,'g');g.setAttribute('transform',mvT(mv));if(mv.del)g.setAttribute('display','none');el.before(g);g.append(el);ch=true;break}});
+    D.svg[k]=new XMLSerializer().serializeToString(x)});
+  if(ch)sc.textContent=s.slice(0,i)+JSON.stringify(D)+s.slice(j)}
+// Brady 12-18 "Edit map": tap a plan item (FDC, riser, label...) to turn or resize it
+function itemPop(d,sv,G,ev,id,ps){d.querySelectorAll('.qpop,g.qprev').forEach(x=>x.remove());
+  const p=S.plans.find(x=>x.id===id);if(!p)return;const isMain=sv===mapSvg(d),mi=ps.indexOf(sv),same=x=>isMain?x.m==null:x.m===mi;
+  const old=((p.quick||{}).moves||[]).filter(same);const o0=old.find(x=>x.k===G[0].k)||{};
+  let bb;try{bb=G[0].el.getBBox()}catch{bb={x:0,y:0,width:0,height:0}}
+  const cx=o0.cx!=null?o0.cx:Math.round((bb.x+bb.width/2)*10)/10,cy=o0.cy!=null?o0.cy:Math.round((bb.y+bb.height/2)*10)/10;let r=o0.r||0,z=o0.z||1;
+  const prev=()=>G.forEach(g=>g.w.setAttribute('transform',mvT({dx:g.dx,dy:g.dy,r,z,cx,cy})));
+  const box=d.createElement('div');box.className='qpop';
+  box.innerHTML='<span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span><button class="ok">Save</button><button data-del>Delete</button>'+(G.some(g=>old.some(x=>x.k===g.k))?'<button data-pb>Put back</button>':'')+'<button data-x>Cancel</button>';
+  const W=d.documentElement.clientWidth;box.style.left=Math.max(4,Math.min(ev.pageX-20,W-330))+'px';box.style.top=(ev.pageY+14)+'px';d.body.append(box);
+  const cls=()=>{box.remove();G.forEach(g=>{if(g.tf)g.w.setAttribute('transform',g.tf);else g.w.removeAttribute('transform')})};
+  [['rl',()=>r=(r-15)%360],['rr',()=>r=(r+15)%360],['zm',()=>z=Math.max(.5,Math.round((z-.25)*100)/100)],['zp',()=>z=Math.min(3,Math.round((z+.25)*100)/100)]].forEach(([k,f])=>{box.querySelector('[data-'+k+']').onclick=e=>{e.preventDefault();f();prev()}});
+  box.querySelector('[data-x]').onclick=cls;
+  const save=async(back,del)=>{box.remove();const q=structuredClone(p.quick||{});q.moves=q.moves||[];
+    G.forEach(g=>{const i=q.moves.findIndex(x=>x.k===g.k&&same(x));if(back||(!del&&!g.dx&&!g.dy&&!r&&z===1)){if(i>=0)q.moves.splice(i,1);return}
+      const n={...(isMain?{}:{m:mi,w:(sv.getAttribute('aria-label')||'').slice(0,60)}),k:g.k,dx:g.dx,dy:g.dy,...(r||z!==1?{r,z,cx,cy}:{}),...(del?{del:true}:{}),...stamp()};if(i>=0)q.moves[i]=n;else q.moves.push(n)});
+    if(back)G.forEach(g=>{g.w.removeAttribute('transform');g.w.removeAttribute('display')});if(del)G.forEach(g=>g.w.setAttribute('display','none'));
+    if(await saveF(id,{quick:q}))toast(back?'Put back':del?'Deleted':'Saved')};
+  box.querySelector('.ok').onclick=()=>save(false);box.querySelector('[data-del]').onclick=()=>save(false,true);const pb=box.querySelector('[data-pb]');if(pb)pb.onclick=()=>save(true)}
+// drag a hand-placed icon or unit number to a new spot (a tap still opens its popup)
+function dragUnit(d,sv,gu,e,id){const idx=+gu.getAttribute('data-qu');e.preventDefault();e.stopPropagation();
+  const P=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;return q.matrixTransform(sv.getScreenCTM().inverse())};
+  const a=P(e),sx=e.clientX,sy=e.clientY,t0=gu.getAttribute('transform')||'';let ddx=0,ddy=0,moved=false;try{sv.setPointerCapture(e.pointerId)}catch{}
+  const mv=m=>{m.preventDefault();if(!moved&&Math.hypot(m.clientX-sx,m.clientY-sy)<5)return;moved=true;const b=P(m);ddx=b.x-a.x;ddy=b.y-a.y;gu.setAttribute('transform',`translate(${ddx} ${ddy}) `+t0)};
+  const up=async()=>{sv.removeEventListener('pointermove',mv);sv.removeEventListener('pointerup',up);sv.removeEventListener('pointercancel',up);if(!moved)return;d._pvT=Date.now();
+    const p=S.plans.find(x=>x.id===id);if(!p)return;const q=structuredClone(p.quick||{});const u=q.units||[];if(!u[idx])return;
+    u[idx].x=Math.round((u[idx].x+ddx)*10)/10;u[idx].y=Math.round((u[idx].y+ddy)*10)/10;Object.assign(u[idx],stamp());if(await saveF(id,{quick:q}))toast('Moved')};
+  sv.addEventListener('pointermove',mv);sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up)}
+function armMove(fr,id){
+  let d;try{d=fr.contentDocument}catch{return}if(!d)return;const ps=placeable(d);
+  if(d._mvh){ps.forEach(v=>{v.removeEventListener('pointerdown',d._mvh,true);v.style.touchAction=''});d._mvh=null}
+  if(d.body)d.body.classList.remove('qmoving');
+  if(S.qu!=='move'&&S.qu!=='icon')return;
+  ps.forEach(v=>{v.classList.add('qplace');v.style.touchAction='none'});
+  if(!d.getElementById('qmvcss')){const st=d.createElement('style');st.id='qmvcss';st.textContent='body.qmoving svg,body.qmoving svg *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.qmoving svg text{cursor:move}';d.head.appendChild(st);
+    d.addEventListener('selectstart',e=>{if(d.body.classList.contains('qmoving')&&e.target.closest&&e.target.closest('svg'))e.preventDefault()},true);
+    d.addEventListener('dragstart',e=>{if(d.body.classList.contains('qmoving'))e.preventDefault()},true)}
+  d.body.classList.add('qmoving');
+  const P=(sv,e)=>{const q=sv.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(sv.getScreenCTM().inverse())};
+  d._mvh=e=>{const sv=e.currentTarget;if(e.target.closest&&(e.target.closest('.b3d')||e.target.closest('g.qprev')))return;
+    {const gu=e.target.closest&&e.target.closest('g.qu [data-qu]');if(gu){if(S.qu==='icon')dragUnit(d,sv,gu,e,id);return}}
+    const vb=sv.viewBox.baseVal,lim=Math.max(vb.width,vb.height)*.08;let c=e.target,best=null;
+    while(c&&c!==sv){const tg=(c.tagName||'').toLowerCase();if(tg==='tspan'||tg==='textpath'||(c.classList&&c.classList.contains('qmv'))){c=c.parentNode;continue}if(c.closest&&c.closest('g.qu,g.qw'))return;
+      let bb;try{bb=c.getBBox()}catch{bb=null}if(!bb||Math.max(bb.width,bb.height)>(tg==='text'?lim*4:lim))break;best=c;c=c.parentNode}
+    if(!best)return;
+    const items=mvItems(sv),key=items.get(best);if(!key)return;e.preventDefault();e.stopPropagation();
+    // Brady 12-18: an icon's text label (e.g. "FDC") moves with it; a label dragged by itself moves alone
+    const grp=[best];if(best.tagName.toLowerCase()!=='text'){const bb=best.getBBox(),bm=best.getCTM(),cx=bb.x+bb.width/2,cy=bb.y+bb.height/2,r=Math.max(bb.width,bb.height)*1.6+4;
+      const host=best.parentNode&&best.parentNode.classList&&best.parentNode.classList.contains('qmv')?best.parentNode:best;
+      const sib=[host.previousElementSibling,host.nextElementSibling,host.nextElementSibling&&host.nextElementSibling.nextElementSibling];
+      sib.forEach(x=>{let t=x&&x.classList&&x.classList.contains('qmv')?x.firstElementChild:x;if(!t||t.tagName.toLowerCase()!=='text'||!items.get(t))return;let tb;try{tb=t.getBBox()}catch{return}
+        if(Math.max(tb.width,tb.height)>lim)return;if(Math.hypot(tb.x+tb.width/2-cx,tb.y+tb.height/2-cy)<=r+Math.max(tb.width,tb.height)/2&&!grp.includes(t))grp.push(t)})}
+    const G=grp.map(el=>{let w=el.parentNode;if(!(w.classList&&w.classList.contains('qmv'))){w=d.createElementNS(SVGNS,'g');w.setAttribute('class','qmv');el.before(w);w.append(el)}
+      const tf=w.getAttribute('transform')||'',t0=tf.match(/-?[\d.]+/g)||[0,0],rest=tf.replace(/^\s*translate\([^)]*\)/,'');return {el,w,tf,rest,k:items.get(el),ox:+t0[0],oy:+t0[1],dx:+t0[0],dy:+t0[1]}});
+    const a=P(sv,e);let ddx=0,ddy=0,sx=e.clientX,sy=e.clientY,lx=e.clientX,ly=e.clientY,px=e.pageX,py=e.pageY;try{d.getSelection().removeAllRanges()}catch{}
+    try{sv.setPointerCapture(e.pointerId)}catch{}
+    const mv=m=>{m.preventDefault();lx=m.clientX;ly=m.clientY;px=m.pageX;py=m.pageY;if(S.qu==='icon'&&Math.hypot(lx-sx,ly-sy)<5)return;const b=P(sv,m);ddx=b.x-a.x;ddy=b.y-a.y;G.forEach(g=>{g.dx=Math.round((g.ox+ddx)*10)/10;g.dy=Math.round((g.oy+ddy)*10)/10;g.w.setAttribute('transform',`translate(${g.dx} ${g.dy})`+g.rest)})};
+    const up=async()=>{sv.removeEventListener('pointermove',mv);sv.removeEventListener('pointerup',up);sv.removeEventListener('pointercancel',up);d._pvT=Date.now();
+      if(Math.hypot(ddx,ddy)<.05){if(S.qu==='icon'&&Math.hypot(lx-sx,ly-sy)<5)itemPop(d,sv,G,{pageX:px,pageY:py},id,ps);return}const p=S.plans.find(x=>x.id===id);if(!p)return;const q=structuredClone(p.quick||{});q.moves=q.moves||[];
+      const isMain=sv===mapSvg(d),mi=ps.indexOf(sv);
+      G.forEach(g=>{const o=q.moves.find(x=>x.k===g.k&&(isMain?x.m==null:x.m===mi));
+        if(o){o.dx=g.dx;o.dy=g.dy;Object.assign(o,stamp())}else q.moves.push({...(isMain?{}:{m:mi,w:(sv.getAttribute('aria-label')||'').slice(0,60)}),k:g.k,dx:g.dx,dy:g.dy,...stamp()})});
+      if(await saveF(id,{quick:q}))toast('Moved')};
+    sv.addEventListener('pointermove',mv);sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up)};
+  ps.forEach(v=>v.addEventListener('pointerdown',d._mvh,true))}
 function drawUnits(d,units){
   placeable(d).forEach(v=>v.querySelectorAll('g.qu').forEach(g=>g.remove()));
   {const by=new Map();(units||[]).forEach(u=>{if(!u.i)return;const sv=unitSvg(d,u);if(!sv)return;if(!by.has(sv))by.set(sv,[]);const a=by.get(sv);if(!a.includes(u.i))a.push(u.i)});
@@ -592,21 +701,27 @@ function applyText(doc,t){if(!t)return;const by={};doc.querySelectorAll('[data-e
 function minPanel(doc){if(!doc||doc.getElementById('v3min')||!doc.getElementById('v3p'))return;const st=doc.createElement('style');st.textContent='#v3min{position:absolute;top:6px;right:6px;width:34px;height:34px;border:1px solid #888;border-radius:6px;background:#fff;color:#111;font:800 20px/1 Barlow,system-ui,sans-serif;cursor:pointer;padding:0}#v3pt{padding-right:40px}#v3p.min{padding:8px 12px}#v3p.min #v3pt{margin-bottom:0;font-size:16px;cursor:pointer}#v3p.min #v3min{top:50%;transform:translateY(-50%);width:28px;height:28px;font-size:17px}#v3p.min #v3pt small,#v3p.min .v3info,#v3p.min .v3row{display:none!important}';doc.head.append(st);const sc=doc.createElement('script');sc.textContent="(()=>{const p=document.getElementById('v3p');if(!p||document.getElementById('v3min'))return;const b=document.createElement('button');b.id='v3min';b.type='button';const set=m=>{p.classList.toggle('min',m);b.textContent=m?'+':'\\u2013';b.setAttribute('aria-label',m?'Show floor buttons':'Minimize');b.title=m?'Show':'Minimize'};b.onclick=e=>{e.stopPropagation();set(!p.classList.contains('min'))};document.getElementById('v3pt').addEventListener('click',()=>{if(p.classList.contains('min'))set(false)});p.prepend(b);set(false)})();";doc.body.append(sc)}
 const VRX=/\s*\((?:to )?verify[^)]*\)|\s*[·:,]?\s*\bverify\b(?: address)?/gi;
 function noVerify(doc){
-  // Brady 12-12 18:46: verify notes are BACK, small and unobtrusive (were hidden 12-11). Map tags: no yellow box, small amber text.
-  doc.querySelectorAll('svg text,svg tspan').forEach(e=>{if(e.textContent.trim().toLowerCase()==='verify'){const r=e.previousElementSibling;if(e.tagName.toLowerCase()==='text'&&r&&r.tagName.toLowerCase()==='rect'&&/yel|ffe14d/i.test(r.getAttribute('fill')||''))r.remove();e.setAttribute('fill','#a06a00');e.setAttribute('font-weight','600');e.setAttribute('font-style','italic');const fs=parseFloat(e.getAttribute('font-size')||'0');if(fs)e.setAttribute('font-size',String(Math.round(fs*0.75*10)/10))}});
+  // Brady 12-17 19:37 PT (replaces 12-12): NO verify marks anywhere. Map tags removed; text tags (.v) hidden by CSS (kept in the DOM so Edit text keys stay the same); 3D notes cleaned.
+  doc.querySelectorAll('svg text,svg tspan').forEach(e=>{if(!e.isConnected)return;if(e.textContent.trim().toLowerCase()==='verify'){const r=e.previousElementSibling;if(e.tagName.toLowerCase()==='text'&&r&&r.tagName.toLowerCase()==='rect'&&/yel|ffe14d/i.test(r.getAttribute('fill')||''))r.remove();e.remove();return}
+    if(!e.children.length&&/verify/i.test(e.textContent)){const t=e.textContent.replace(VRX,'');if(t!==e.textContent)e.textContent=t}});
+  {const sc=[...doc.querySelectorAll('script')].find(x=>x.textContent.includes('const D='));if(sc){const t=sc.textContent,R=/\s*\((?:to )?verify[^)"]*\)|\s*[·:,]?\s*\bverify\b(?: address)?/gi;
+    const i=t.indexOf('const D=')+8,j=t.indexOf(';\n',i);if(j>0){const js=t.slice(i,j).replace(/<text[^<>]*>verify<\\?\/text>/gi,'').replace(R,'');try{JSON.parse(js);sc.textContent=t.slice(0,i)+js+t.slice(j)}catch{}}}}
   doc.querySelectorAll('header.top .test').forEach(e=>{e.textContent=e.textContent.replace(/\s*Items marked verify[^.]*\./i,'')});
   const w=doc.createTreeWalker(doc.body,4);const ns=[];while(w.nextNode())ns.push(w.currentNode);
   ns.forEach(n=>{if(n.parentElement&&/^(script|style)$/i.test(n.parentElement.tagName))return;if(n.parentElement&&n.parentElement.closest('.v,svg'))return;const s=n.nodeValue;if(/verify|not shown/i.test(s)){const r=s.replace(/\s*Items marked verify[^.]*\./gi,'').replace(VRX,m=>/verify/i.test(m)?' \u2060VERIFYMARK\u2060':m).replace(/\bnot shown\b/gi,m=>m==='NOT SHOWN'?'UNKNOWN':m[0]==='N'?'Unknown':'unknown');if(r!==s)n.nodeValue=r}});
   {const w2=doc.createTreeWalker(doc.body,4);const ms=[];while(w2.nextNode())if(w2.currentNode.nodeValue.includes('\u2060VERIFYMARK\u2060'))ms.push(w2.currentNode);
     ms.forEach(tn=>{const parts=tn.nodeValue.split('\u2060VERIFYMARK\u2060');const fr=doc.createDocumentFragment();parts.forEach((x,i)=>{if(i){const s=doc.createElement('span');s.className='v';s.textContent='verify';fr.append(s)}if(x)fr.append(x)});tn.replaceWith(fr)})}
-  const st=doc.createElement('style');st.textContent='.v{display:inline!important;background:none!important;border:0!important;padding:0 0 0 3px!important;margin:0!important;font-size:.7em!important;font-weight:600!important;font-style:italic!important;color:#a06a00!important;vertical-align:super!important;line-height:1!important;text-transform:lowercase!important;letter-spacing:0!important;box-shadow:none!important;-webkit-user-modify:read-only}.v3v{font-size:.75em!important;color:#a06a00!important;font-style:italic}';doc.head.append(st);
-  const sc=doc.createElement('script');sc.textContent="(()=>{const R="+VRX.toString()+";const f=root=>{const w=document.createTreeWalker(root,4);let n;while(n=w.nextNode()){const s=n.nodeValue;if(/verify|not shown/i.test(s)&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)){const r=s.replace(/\\bnot shown\\b/gi,m=>m==='NOT SHOWN'?'UNKNOWN':m[0]==='N'?'Unknown':'unknown');if(r!==s)n.nodeValue=r}}};new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')f(m.target.parentNode||document.body);else m.addedNodes.forEach(a=>f(a.nodeType===3?a.parentNode:a))})).observe(document.documentElement,{subtree:true,childList:true,characterData:true})})();";doc.head.append(sc);
+  const st=doc.createElement('style');st.textContent='.v,.v3v{display:none!important}';doc.head.append(st);
+  const sc=doc.createElement('script');sc.textContent="(()=>{const R="+VRX.toString()+";const f=root=>{const w=document.createTreeWalker(root,4);let n;while(n=w.nextNode()){const s=n.nodeValue;if(/verify|not shown/i.test(s)&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)){const r=s.replace(R,'').replace(/\\bnot shown\\b/gi,m=>m==='NOT SHOWN'?'UNKNOWN':m[0]==='N'?'Unknown':'unknown');if(r!==s)n.nodeValue=r}}};new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')f(m.target.parentNode||document.body);else m.addedNodes.forEach(a=>f(a.nodeType===3?a.parentNode:a))})).observe(document.documentElement,{subtree:true,childList:true,characterData:true})})();";doc.head.append(sc);
 }
 // Brady 12-11: icons placed on the main map also float in the 3D view (as glabels in the plan's 3D data)
 function icons3d(doc,units){const all=(units||[]).filter(u=>u.i);if(!all.length)return;
   const sc=[...doc.querySelectorAll('script')].find(s=>s.textContent.includes('const D='));if(!sc)return;const s=sc.textContent,i=s.indexOf('const D=')+8,j=s.indexOf(';\n',i);if(j<0)return;
   let D;try{D=JSON.parse(s.slice(i,j))}catch{return}
   const L=all.filter(u=>u.m==null);
+  if(L.length&&D.svg&&D.svg.map){const ms=mapSvg(doc),vb=((ms&&ms.getAttribute('viewBox'))||'0 0 400 400').split(/[\s,]+/).map(Number);let m='';
+    L.forEach(u=>{const g=doc.createElementNS(SVGNS,'g');iconInto(doc,g,u.i,u.x,u.y,Math.max(vb[2]||400,vb[3]||400)/60*(u.z||1));if(u.r)g.setAttribute('transform','rotate('+u.r+' '+u.x+' '+u.y+')');m+=g.outerHTML});
+    const t=D.svg.map,e=t.lastIndexOf('</svg>');if(e>0)D.svg.map=t.slice(0,e)+m+t.slice(e)}
   if(L.length)D.glabels=(D.glabels||[]).concat(L.map(u=>{const ic=ICONS[u.i]||ICONS.other;return[(u.t?ic[0]+': '+u.t:ic[0]).toUpperCase().slice(0,40),u.x,u.y,9,Math.round(10*(u.z||1)*10)/10,ic[1]]}));
   // Brady 12-15: icons placed on a floor layout also show on that floor in 3D (drawn into the matching 3D floor texture)
   const F=all.filter(u=>u.m!=null);
@@ -627,6 +742,12 @@ function accessTrim(doc){   // Brady 12-15: Access and entry = Knox, gate access
   const keep=/knox|gate|lock ?box|key ?(box|switch)|forc|security|burglar|bars\b|roll-?down grille|hardened|code/i;
   sec.querySelectorAll('li').forEach(li=>{if(!keep.test(li.textContent))li.remove()});
   if(!sec.querySelector('li')){let ul=sec.querySelector('ul');if(!ul){ul=doc.createElement('ul');sec.append(ul)}const li=doc.createElement('li');li.innerHTML='<b>Knox box:</b> Unknown.';ul.append(li)}}
+function cityStrip(doc){   // Brady 12-17 (all plans): no "Vancouver, WA" at the start of the red banner description
+  const hp=[...doc.querySelectorAll('header.top p')].find(p=>!p.classList.contains('test')&&!/NOT AN OFFICIAL|TEST PLAN/.test(p.textContent));if(!hp)return;
+  const w=doc.createTreeWalker(hp,4);let t=w.nextNode();while(t&&!t.nodeValue.trim())t=w.nextNode();if(!t)return;
+  let s=t.nodeValue,m=s.match(/^(\s*)Vancouver,\s*WA\b\s*(\(Clark County\))?\s*(?:\(([^()]*)\))?\s*\.?\s*/);if(!m)return;
+  let rest=s.slice(m[0].length);if(m[3])rest=m[3]+'. '+rest;
+  t.nodeValue=m[1]+rest.charAt(0).toUpperCase()+rest.slice(1)}
 function sizeStrip(doc){   // Brady 12-17 (all plans): top strip "Height" -> "Size" = stories, length x width, sq ft; size info off the header line
   const box=[...doc.querySelectorAll('.quick > div')].find(d=>/^(Height|Size)$/.test((d.querySelector('.k')||{}).textContent||''));
   const hp=[...doc.querySelectorAll('header.top p')].find(p=>!p.classList.contains('test')&&!/NOT AN OFFICIAL|TEST PLAN/.test(p.textContent));
@@ -688,11 +809,16 @@ function secOrder(doc){const sec=n=>{const h=[...doc.querySelectorAll('section>h
   const fa=sec('Fire attack'),cr=sec('Construction and roof'),al=sec('Alarm investigation');if(!fa||!cr||!al)return;const box=al.parentElement;if(!box||!box.classList.contains('cols'))return;
   fa.style.gridColumn='1/-1';cr.style.gridColumn='1/-1';box.prepend(fa);fa.after(cr)}
 const NOT_OFFICIAL='NOT AN OFFICIAL FIRE DISTRICT 6 PLAN. For reference only.';   // set to '' if the district adopts the plans
-function applyQuick(html,q,done){
-  const {doc}=parsePlan(html);q=q||{};
+function trimDoc(doc){
+  // Brady 12-18: no Area/Layout table under Search, on any plan
+  doc.querySelectorAll('table').forEach(t=>{const h=[...t.querySelectorAll('tr:first-child th, thead th')].map(x=>x.textContent.trim().toLowerCase());if(h[0]==='area'&&h[1]==='layout'){const w=t.parentElement&&t.parentElement.children.length===1&&/^(div|figure)$/i.test(t.parentElement.tagName)?t.parentElement:t;w.remove()}});   // display-time trims; saveEdit runs the same ones so Edit text keys match (Brady 12-17 "text edits not saving")
   try{accessTrim(doc)}catch{}
   try{noBasement(doc)}catch{}
   try{sizeStrip(doc)}catch{}
+  try{cityStrip(doc)}catch{}}
+function applyQuick(html,q,done){
+  const {doc}=parsePlan(html);q=q||{};
+  trimDoc(doc);
   if(done)doc.querySelectorAll('header.top .test').forEach(e=>e.remove());   // Brady 12-10: no TEST PLAN line once complete
   // Brady 12-12: "not official" line on every plan, even complete ones. Set NOT_OFFICIAL=false if District 6 adopts the plans.
   if(NOT_OFFICIAL){const h=doc.querySelector('header.top')||doc.body;if(h&&!h.querySelector('.unoff')){const s=doc.createElement('span');s.className='unoff';s.textContent=NOT_OFFICIAL;s.style.cssText='display:table;margin-top:6px;background:#fff;color:#c8102e;font-weight:700;padding:2px 10px;border-radius:3px;font-size:14px;border:1px solid #c8102e';h.append(s)}}
@@ -705,13 +831,13 @@ function applyQuick(html,q,done){
   const vs=[...doc.querySelectorAll('.v')];vs.forEach((v,i)=>{const x=(q.verify||[]).find(y=>y.i===i);if(x&&x.s==='fix'&&x.t)v.replaceWith(String(x.t))});
   noVerify(doc);
   try{minPanel(doc)}catch{}
-  drawUnits(doc,q.units);drawWalls(doc,q.walls);
+  drawMoves(doc,q.moves);drawUnits(doc,q.units);drawWalls(doc,q.walls);
   (q.notes||[]).forEach(n=>{const want=noteSec(n);const hs=[...doc.querySelectorAll('h2')];const h=hs.find(x=>x.textContent.trim()===want)||hs.find(x=>x.textContent.trim()==='Hazards')||hs[0];
     const sec=h?(h.closest('section')||h.parentElement):(doc.querySelector('main')||doc.body);let ul=[...sec.querySelectorAll(':scope>ul,:scope>div>ul')].filter(u=>!u.closest('svg,figure')).pop();
     if(!ul){ul=doc.createElement('ul');(h&&h.nextSibling?h.parentNode.insertBefore(ul,h.nextSibling):sec.append(ul))}
     const li=doc.createElement('li');li.className='fe fnote';const b=doc.createElement('b');b.textContent=n.label+': ';li.append(b,n.text+' ');const g=fby(doc,n);if(g)li.append(g);ul.append(li)});
   {const le=lastEdit(q),h=doc.querySelector('header.top');if(le&&h){const s=doc.createElement('p');s.className='fedit';s.style.cssText='font-size:13px;opacity:.75;margin:4px 0 0';s.textContent='Field edits: last by '+le.who+' · '+fdate(le.date);h.append(s)}}
-  secOrder(doc);icons3d(doc,q.units);
+  secOrder(doc);try{moves3d(doc,q.moves)}catch(e){console.warn(e)}icons3d(doc,q.units);
   return '<!DOCTYPE html>'+doc.documentElement.outerHTML;
 }
 async function getHtml(p){
@@ -772,7 +898,7 @@ function armEdit(fr,p,html){const d=fr.contentDocument;if(!d)return;
 }
 function addX(d,el){const x=d.createElement('button');x.type='button';x.className='ectl ex';x.contentEditable='false';x.textContent='✕';x.title='Remove this line';x.setAttribute('aria-label','Remove this line');x.onclick=e=>{e.preventDefault();el.remove()};el.append(x)}
 async function saveEdit(fr,p,html){const d=fr.contentDocument;if(!d)return;
-  const base=parsePlan(html).doc;tagEd(base);const bh={};base.querySelectorAll('[data-ek]').forEach(e=>bh[e.dataset.ek]=cleanH(e.innerHTML));
+  const base=parsePlan(html).doc;trimDoc(base);tagEd(base);const bh={};base.querySelectorAll('[data-ek]').forEach(e=>bh[e.dataset.ek]=cleanH(e.innerHTML));
   const q=structuredClone(p.quick||{});const old=q.text||{e:[],a:[]};const oldA={};(old.a||[]).forEach(x=>oldA['n:'+x.id]=x);
   const e=[],a=[];const present=new Set();
   d.querySelectorAll('[data-ek]').forEach(el=>{const k=el.dataset.ek;present.add(k);const h=cleanH(el.innerHTML,d);
@@ -855,10 +981,63 @@ function openChange(p){
   const close=()=>d.innerHTML='';$('#cxx').onclick=close;d.querySelector('.dlg').onclick=e=>{if(e.target.classList.contains('dlg'))close()};$('#cx').focus();
   $('#cf').onsubmit=async e=>{e.preventDefault();const t=$('#cx').value.trim();const sc=d.querySelector('input[name=sc]:checked').value;if(t&&await addChange(p.id,t,sc))close()};
 }
+// Brady 12-18: while placing, moving or drawing, a map or floor layout can be opened full screen with pinch/wheel zoom and drag to pan.
+// The svg stays in its DOM place (placeable() order and mapSvg() depend on it); it is drawn position:fixed with px size, no CSS transforms, so getScreenCTM stays exact.
+function qzArm(fr,id){
+  let d;try{d=fr.contentDocument}catch{return}if(!d||!d.body)return;
+  d.querySelectorAll('.qzbtn').forEach(b=>b.remove());
+  if(!S.qe||!S.qu){if(d._qzClose)d._qzClose(true);S.qz=null;return}
+  if(!d.getElementById('qzcss')){const st=d.createElement('style');st.id='qzcss';st.textContent='.qzbtn{display:block;margin:4px 0 4px auto;font:700 15px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:2px solid #0a7d32;background:#fff;color:#0a7d32;cursor:pointer}.qzbg{position:fixed;inset:0;z-index:2490;background:#fff;touch-action:none;overscroll-behavior:none}.qzbg,.qzbg *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}svg.qzon{position:fixed!important;z-index:2495!important;max-width:none!important;max-height:none!important;margin:0!important;outline:none!important;touch-action:none!important;background:#fff}.qzb{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2510;display:flex;gap:6px}.qzb button{min-width:48px;height:48px;border:1px solid #999;border-radius:24px;background:#fff;color:#111;font:700 20px system-ui,sans-serif;padding:0 14px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}.qzb button.qzd{background:#0a7d32;color:#fff;border-color:#0a7d32;font-size:16px}.qpop{z-index:2600!important}';d.head.append(st)}
+  const ps=placeable(d),main=mapSvg(d);
+  ps.forEach(sv=>{const b=d.createElement('button');b.type='button';b.className='qzbtn';b.textContent=sv===main?'⤢ Enlarge map':'⤢ Enlarge';
+    b.onclick=e=>{e.preventDefault();e.stopPropagation();qzOpen(fr,id,sv)};sv.before(b)});
+  if(S.qz&&S.qz.id===id&&!d.querySelector('svg.qzon')){const sv=ps[S.qz.i];if(sv)qzOpen(fr,id,sv,S.qz)}
+}
+function qzOpen(fr,id,sv,keep){
+  let d;try{d=fr.contentDocument}catch{return}if(!d)return;if(d._qzClose)d._qzClose(true);
+  const w=d.defaultView,ps=placeable(d);frFull(fr,true);
+  const prevStyle=sv.getAttribute('style'),htmlOv=d.documentElement.style.overflow;d.documentElement.style.overflow='hidden';
+  const bg=d.createElement('div');bg.className='qzbg';
+  const bar=d.createElement('div');bar.className='qzb';bar.innerHTML='<button type="button" data-z="-" aria-label="Zoom out">−</button><button type="button" data-z="+" aria-label="Zoom in">+</button><button type="button" data-z="f" aria-label="Fit">⤢</button><button type="button" class="qzd" data-z="x">Close</button>';
+  d.body.append(bg,bar);sv.classList.add('qzon');
+  const vb=sv.viewBox.baseVal,ar=(vb&&vb.width?vb.height/vb.width:1)||1;
+  const W=()=>w.innerWidth,H=()=>w.innerHeight;
+  const base=()=>{const bw=Math.min(W()-16,(H()-80)/ar);return [bw,bw*ar]};
+  let s=1,x=0,y=0;
+  const ap=()=>{const [bw,bh]=base();sv.style.setProperty('width',(bw*s)+'px','important');sv.style.setProperty('height',(bh*s)+'px','important');sv.style.setProperty('left',x+'px','important');sv.style.setProperty('top',y+'px','important');
+    S.qz={id,i:ps.indexOf(sv),s,x,y}};
+  const fit=()=>{const [bw,bh]=base();s=1;x=(W()-bw)/2;y=Math.max(66,(H()-bh)/2);ap()};
+  const zm=(f,cx=W()/2,cy=H()/2)=>{const ns=Math.max(.5,Math.min(16,s*f));f=ns/s;x=cx-(cx-x)*f;y=cy-(cy-y)*f;s=ns;ap()};
+  if(keep){s=keep.s;x=keep.x;y=keep.y;ap()}else fit();
+  bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();const z=b.dataset.z;if(z==='+')zm(1.6);else if(z==='-')zm(1/1.6);else if(z==='f')fit();else close()};
+  // pan with one finger on empty map, pinch with two; a drag never counts as a tap
+  const pts=new Map();let st=null,moved=0;
+  const isUi=t=>t.closest&&(t.closest('.qpop,.qzb,.qprev,g.qprev'));
+  const down=e=>{if(isUi(e.target))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1){st={x0:e.clientX,y0:e.clientY,x,y};moved=0}
+    else if(pts.size===2){const [a,b]=[...pts.values()];st={pinch:1,dist:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,s,x,y};moved=1}};
+  const move=e=>{if(!pts.has(e.pointerId)||!st)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(st.pinch&&pts.size>=2){e.preventDefault();const [a,b]=[...pts.values()];const ns=Math.max(.5,Math.min(16,st.s*Math.hypot(a.x-b.x,a.y-b.y)/st.dist)),k=ns/st.s,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
+      s=ns;x=cx-(st.cx-st.x)*k;y=cy-(st.cy-st.y)*k;ap()}
+    else if(!st.pinch){const dx=e.clientX-st.x0,dy=e.clientY-st.y0;if(!moved&&Math.hypot(dx,dy)<8)return;moved=1;e.preventDefault();x=st.x+dx;y=st.y+dy;ap()}};
+  const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(moved)d._qzT=Date.now();
+    if(pts.size===1){const [a]=[...pts.values()];st={x0:a.x,y0:a.y,x,y};}else if(!pts.size)st=null};
+  const clk=e=>{if(d._qzT&&Date.now()-d._qzT<450&&!isUi(e.target)){e.preventDefault();e.stopPropagation();d._qzT=0}};
+  const wheel=e=>{e.preventDefault();zm(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0025)),e.clientX,e.clientY)};
+  const gst=e=>e.preventDefault();
+  const rs=()=>ap();
+  d.addEventListener('pointerdown',down);d.addEventListener('pointermove',move,{passive:false});d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
+  d.addEventListener('click',clk,true);d.addEventListener('wheel',wheel,{passive:false});d.addEventListener('gesturestart',gst);d.addEventListener('gesturechange',gst);w.addEventListener('resize',rs);
+  function close(keepState){d.removeEventListener('pointerdown',down);d.removeEventListener('pointermove',move);d.removeEventListener('pointerup',up);d.removeEventListener('pointercancel',up);
+    d.removeEventListener('click',clk,true);d.removeEventListener('wheel',wheel);d.removeEventListener('gesturestart',gst);d.removeEventListener('gesturechange',gst);w.removeEventListener('resize',rs);
+    bg.remove();bar.remove();sv.classList.remove('qzon');if(prevStyle==null)sv.removeAttribute('style');else sv.setAttribute('style',prevStyle);
+    d.documentElement.style.overflow=htmlOv;d._qzClose=null;if(!keepState){S.qz=null;frFull(fr,false)}}
+  d._qzClose=k=>{close(k);if(k&&!S.qu)frFull(fr,false)};
+}
 function armPlace(fr,id){
   let d;try{d=fr.contentDocument}catch{return}if(!d)return;const ps=placeable(d);if(!ps.length)return;
   if(d._qh){ps.forEach(v=>v.removeEventListener('click',d._qh,true));d._qh=null}d.querySelectorAll('.qpop').forEach(x=>x.remove());ps.forEach(v=>v.classList.remove('qplace'));
-  if(!S.qu||S.qu==='wall'){armWall(fr,id);return}armWall(fr,id);
+  qzArm(fr,id);armMove(fr,id);if(!S.qu||S.qu==='wall'||S.qu==='move'){armWall(fr,id);if(S.qu==='move')ps.forEach(v=>v.classList.add('qplace'));return}armWall(fr,id);
   ps.forEach(v=>v.classList.add('qplace'));
   d._qh=e=>{
     const sv=e.currentTarget;
@@ -921,9 +1100,10 @@ function renderQE(p,html){
   <h3 style="font-size:22px;margin-top:18px">Add unit number</h3><div style="height:8px"></div>
   <div class="acts"><button class="btn sm pri" id="qub">${S.qu==='unit'?'Done placing':'Place on map'}</button><span class="small mut">${(p.quick&&p.quick.units||[]).filter(u=>!u.i).length} placed</span></div>
   ${(p.quick&&p.quick.units||[]).map((u,i)=>u.i?'':`<div class="qrow qi"><div><span class="lab">Unit ${esc(u.t)}</span> <span class="small mut">· ${u.m==null?'main map':esc(u.w||'floor plan')}</span></div><button class="btn sm" data-ud="${i}">Remove</button></div>`).join('')}
-  <h3 style="font-size:22px;margin-top:18px">Place an icon</h3><div style="height:8px"></div>
-  <div class="acts"><button class="btn sm pri" id="qib">${S.qu==='icon'?'Done placing':'Place icon on map'}</button><span class="small mut">${(p.quick&&p.quick.units||[]).filter(u=>u.i).length} placed</span></div>
+  <h3 style="font-size:22px;margin-top:18px">Icon management</h3><div style="height:8px"></div>
+  <div class="acts"><button class="btn sm pri" id="qib">${S.qu==='icon'||S.qu==='move'?'Done':'Icon management'}</button><span class="small mut">${(p.quick&&p.quick.units||[]).filter(u=>u.i).length} added · ${(p.quick&&p.quick.moves||[]).length} changed</span></div>
   ${(p.quick&&p.quick.units||[]).map((u,i)=>!u.i?'':`<div class="qrow qi"><div><span class="lab">${esc((ICONS[u.i]||ICONS.other)[0])}</span>${u.t?' '+esc(u.t):''} <span class="small mut">· ${u.m==null?'main map':esc(u.w||'floor plan')}</span></div><button class="btn sm" data-ud="${i}">Remove</button></div>`).join('')}
+  ${(p.quick&&p.quick.moves||[]).map((m,i)=>`<div class="qrow qi"><div><span class="lab">${m.del?'Deleted':m.r||(m.z&&m.z!==1)?'Changed':'Moved'} ${esc(/text\|/.test(m.k)?'label "'+m.k.split('|')[2]+'"':'icon')}</span> <span class="small mut">· ${m.m==null?'main map':esc(m.w||'floor plan')}</span></div><button class="btn sm" data-md="${i}">Put back</button></div>`).join('')}
   <h3 style="font-size:22px;margin-top:18px">Unit lines</h3><div style="height:8px"></div>
   <div class="acts"><button class="btn sm pri" id="qwd">${S.qu==='wall'&&S.qw==='draw'?'Done drawing':'Draw a line'}</button><button class="btn sm pri" id="qwe">${S.qu==='wall'&&S.qw==='erase'?'Done erasing':'Erase a line'}</button><span class="small mut">${(p.quick&&p.quick.walls||[]).length} changed</span></div>
   ${(p.quick&&p.quick.walls||[]).map((w,i)=>`<div class="qrow qi"><div><span class="lab">${w.a==='del'?'Erased line':'Added line'}</span> <span class="small mut">· ${w.m==null?'main map':esc(w.w||'floor plan')}</span></div><button class="btn sm" data-wd="${i}">${w.a==='del'?'Put back':'Remove'}</button></div>`).join('')}
@@ -959,10 +1139,12 @@ function renderQE(p,html){
   const pics=fs=>{[...fs].forEach(readPic)};
   (S.phc||[]).forEach(c=>$('#phr').append(c));
   $('#phcam').onchange=e=>{pics(e.target.files);e.target.value=''};$('#phup').onchange=e=>{pics(e.target.files);e.target.value=''};
-  const setMode=(m,ic)=>{S.qu=S.qu===m&&!ic?false:m;{const a=$('#qwd'),b=$('#qwe');if(a)a.textContent='Draw a line';if(b)b.textContent='Erase a line'}if(ic)S.qi=ic;const a=$('#qub'),b=$('#qib');if(a){a.textContent=S.qu==='unit'?'Done placing':'Place on map';a.classList.add('pri')}if(b){b.textContent=S.qu==='icon'?'Done placing':'Place icon on map';b.classList.add('pri')}const fr=$('#fr');if(fr){armPlace(fr,p.id);if(S.qu)fr.scrollIntoView({block:'start',behavior:'smooth'})}if(S.qu==='icon'&&ic)toast('Tap the map where the '+ICONS[ic][0]+' goes')};
-  $('#qub').onclick=()=>setMode('unit');$('#qib').onclick=()=>setMode('icon');
+  const setMode=(m,ic)=>{S.qu=S.qu===m&&!ic?false:m;{const a=$('#qwd'),b=$('#qwe');if(a)a.textContent='Draw a line';if(b)b.textContent='Erase a line'}if(ic)S.qi=ic;const a=$('#qub'),b=$('#qib');if(a){a.textContent=S.qu==='unit'?'Done placing':'Place on map';a.classList.add('pri')}if(b){b.textContent=S.qu==='icon'?'Done':'Icon management';b.classList.add('pri')}const fr=$('#fr');if(fr){armPlace(fr,p.id);if(S.qu)fr.scrollIntoView({block:'start',behavior:'smooth'})}if(S.qu==='icon')toast(ic?'Tap the map where the '+ICONS[ic][0]+' goes':'Drag to move, tap to turn or resize, tap an empty spot to add')};
+  $('#qub').onclick=()=>setMode('unit');$('#qib').onclick=()=>setMode(S.qu==='move'?'move':'icon');
+  {const mb=$('#qmb');if(mb)mb.onclick=()=>{S.qu=S.qu==='move'?false:'move';mb.textContent=S.qu==='move'?'Done moving':'Move items on the map';{const x=$('#qub'),y=$('#qib'),w1=$('#qwd'),w2=$('#qwe');if(x)x.textContent='Place on map';if(y)y.textContent='Icon management';if(w1)w1.textContent='Draw a line';if(w2)w2.textContent='Erase a line'}const fr=$('#fr');if(fr){armPlace(fr,p.id);if(S.qu)fr.scrollIntoView({block:'start',behavior:'smooth'})}if(S.qu)toast('Drag an icon or label to its right spot')};}
+  box.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{q.moves=(q.moves||[]).filter((_,i)=>i!==+b.dataset.md);commit('Put back')});
   const wMode=k=>{const on=S.qu==='wall'&&S.qw===k;S.qu=on?false:'wall';S.qw=k;const a=$('#qwd'),b=$('#qwe');if(a)a.textContent=S.qu==='wall'&&S.qw==='draw'?'Done drawing':'Draw a line';if(b)b.textContent=S.qu==='wall'&&S.qw==='erase'?'Done erasing':'Erase a line';
-    {const x=$('#qub'),y=$('#qib');if(x)x.textContent='Place on map';if(y)y.textContent='Place icon on map'}const fr=$('#fr');if(fr)armPlace(fr,p.id);if(S.qu)toast(k==='draw'?'Tap where the line starts, then where it ends':'Tap the line to erase')};
+    {const x=$('#qub'),y=$('#qib');if(x)x.textContent='Place on map';if(y)y.textContent='Icon management'}const fr=$('#fr');if(fr)armPlace(fr,p.id);if(S.qu)toast(k==='draw'?'Tap where the line starts, then where it ends':'Tap the line to erase')};
   $('#qwd').onclick=()=>wMode('draw');$('#qwe').onclick=()=>wMode('erase');
   box.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const w=(q.walls||[])[+b.dataset.wd];q.walls=(q.walls||[]).filter((_,i)=>i!==+b.dataset.wd);commit(w&&w.a==='del'?'Line put back':'Line removed')});
   box.querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>setMode('icon',b.dataset.lp));
@@ -1216,7 +1398,8 @@ function hitParcel(X,Y,any){
 render();
 }
 
-window.addEventListener('message',e=>{const f=document.getElementById('fr');if(!f||e.source!==f.contentWindow||!e.data||typeof e.data.prefire3d!=='boolean')return;const on=e.data.prefire3d;if(on&&!f.classList.contains('full'))window.__keepY=scrollY;f.classList.toggle('full',on);document.documentElement.style.overflow=on?'hidden':'';if(!on&&window.__keepY!=null){const y=window.__keepY;window.__keepY=null;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));setTimeout(()=>scrollTo(0,y),120)}});
+function frFull(f,on){if(on&&!f.classList.contains('full'))window.__keepY=scrollY;f.classList.toggle('full',on);document.documentElement.style.overflow=on?'hidden':'';if(!on&&window.__keepY!=null){const y=window.__keepY;window.__keepY=null;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));setTimeout(()=>scrollTo(0,y),120)}}
+window.addEventListener('message',e=>{const f=document.getElementById('fr');if(!f||e.source!==f.contentWindow||!e.data||typeof e.data.prefire3d!=='boolean')return;frFull(f,e.data.prefire3d)});
 
 </script>
 </body>
