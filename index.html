@@ -84,7 +84,7 @@ textarea{min-height:90px;resize:vertical}
 .phead h2{font-size:clamp(28px,4vw,40px);margin:0}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .back{display:inline-block;margin-bottom:10px;color:var(--mut);text-decoration:none;font-weight:600}
-.frame{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:70vh;display:block}
+.jbar{position:sticky;top:0;z-index:30;display:flex;gap:6px;overflow-x:auto;padding:6px 2px;margin:0 0 6px;background:var(--bg,light-dark(#f4f2ee,#141414));-webkit-overflow-scrolling:touch;scrollbar-width:none}.jbar::-webkit-scrollbar{display:none}.jbar .jb{flex:0 0 auto;font:700 15px/1 inherit;font-family:inherit;padding:10px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card,#fff);color:inherit;cursor:pointer}.jbar .jb:active{background:light-dark(#f9e6e6,#3a1d21)}.frame{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:70vh;display:block}
 .frame.full{position:fixed;inset:0;width:100vw;height:100vh!important;height:100dvh!important;min-height:0;z-index:1000;border:0;border-radius:0}
 .qe{margin-bottom:16px}
 .qrow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -115,7 +115,7 @@ header.top .hsub{font-size:13px;font-weight:600;opacity:.85;letter-spacing:.02em
 #qe .qtabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:-4px -4px 14px;padding:6px 4px;background:var(--card,light-dark(#fff,#1d2127))}#qe .qtab{font:600 15px/1.2 inherit;font-family:inherit;padding:10px 6px;border-radius:10px;border:1px solid light-dark(#e2a9b0,#7a3a43);background:light-dark(#fff,#24282f);color:light-dark(#a3202f,#ff8f99);cursor:pointer}#qe .qtab[aria-selected=true]{background:light-dark(#f9e6e6,#3a1d21);font-weight:800;box-shadow:inset 0 -3px 0 light-dark(#a3202f,#ff8f99)}#qe .qsec>*:first-child+*{margin-top:0}
 #qe .btn.pri{background:light-dark(#f9e6e6,#3a1d21);border-color:light-dark(#e2a9b0,#7a3a43);color:light-dark(#a3202f,#ff8f99)}#qe .btn.pri:hover{background:light-dark(#f3d3d6,#4a252b)}
 .top{padding-top:calc(18px + env(safe-area-inset-top,0px))}.lseg .lt{min-width:0;overflow-wrap:anywhere}@media(max-width:640px){.lseg button{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:8px 12px;min-height:64px}.lseg .lc{min-width:0}}
-</style>
+.maplegend [data-mf=nocom],.maplegend [data-mf=noapt],.maplegend [data-mf=old],.maplegend [data-mf=req]{display:none!important}</style>
 <script>try{const t=localStorage.getItem('d6theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
@@ -227,7 +227,7 @@ function renderLibrary(){
   let list=S.plans.filter(p=>S.filter==='all'||(TAB[S.filter]||[S.filter]).includes(p.status));
   const dc=S.dchk||[];if(dc.length)list=list.filter(p=>dc.every(k=>(p.dissem||{})[k]));
   const q=S.q.trim().toLowerCase();
-  if(q)list=list.filter(p=>[p.name,p.address,p.city,p.occupancy,p.parcel,...DIS.filter(([k])=>(p.dissem||{})[k]).map(([,l])=>l)].join(' ').toLowerCase().includes(q));
+  if(q)list=list.filter(p=>srchHit([p.name,p.address,p.city,p.occupancy,p.parcel,...(p.parcels||[]),p.requestNotes,...DIS.filter(([k])=>(p.dissem||{})[k]).map(([,l])=>l)].join(' '),q));
   list.sort((a,b)=>houseNo(a.address)-houseNo(b.address)||String(a.address).localeCompare(b.address));
   const body=list.map(row).join('');
   const msg=!S.loaded?'Loading plans…':!q&&S.filter!=='all'?'No plans at this step yet.':'No plans match.';
@@ -249,6 +249,12 @@ const FLOW=['review','draft','fieldchecked','complete'];
 function steps(p){let k=FLOW.indexOf(p.status);if(k<0||S.admin!==true)return '';if(k===2)k=1;
   const b=(n,i,lab,dn)=>{const done=k>i,next=k===i||(i===1&&k===1);return `<button class="btn sm ${done?'done':next?'ok':''}" id="st${n}" ${next?'':'disabled'}>${done?'✓ ':''}${esc(done?dn:lab)}</button>`};
   return `<div class="steps" role="group" aria-label="Plan status">${b(1,0,'Editing first draft','Editing first draft')}<span class="arr">›</span>${b(2,1,'Field checking','Field checking')}${k>=1?' <button class="stb" id="stb" type="button">Step back</button>':''}</div>`}
+// Library search (Brady 12-18): every word must match; street words and directions normalized; small typos allowed
+const SRCH_AB={street:'st',avenue:'ave',av:'ave',road:'rd',highway:'hwy',hiway:'hwy',court:'ct',circle:'cir',drive:'dr',place:'pl',boulevard:'blvd',lane:'ln',way:'way',northeast:'ne',northwest:'nw',southeast:'se',southwest:'sw',north:'n',south:'s',east:'e',west:'w',apartments:'apts',apartment:'apts',apt:'apts',center:'ctr',centre:'ctr',saint:'st',mount:'mt',creek:'crk',elementary:'elem',school:'sch',assisted:'asst',living:'lvg'};
+function srchWords(t){return String(t||'').toLowerCase().replace(/&/g,' and ').replace(/high\s+school/g,'hs').replace(/middle\s+school/g,'ms').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(\d+)(st|nd|rd|th)\b/g,'$1').replace(/\b(n|s)\s+(e|w)\b/g,'$1$2').split(' ').filter(Boolean).map(w=>SRCH_AB[w]||w)}
+function srchEd(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p2=null,p1=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const cu=[i];let lo=i;for(let j=1;j<=b.length;j++){let v=Math.min(p1[j]+1,cu[j-1]+1,p1[j-1]+(a[i-1]===b[j-1]?0:1));if(p2&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);cu[j]=v;lo=Math.min(lo,v)}if(lo>max)return max+1;p2=p1;p1=cu}return p1[b.length]}
+function srchHit(hay,q){const H=srchWords(hay),Q=srchWords(q);if(!Q.length)return true;const hs=H.join(' ');
+  return Q.every(w=>H.some(h=>h.startsWith(w)||(/^\d/.test(w)?false:w.length>=4&&(srchEd(w,h,w.length>=8?2:1)<=(w.length>=8?2:1)||(h.length>w.length&&srchEd(w,h.slice(0,w.length),1)<=1))))||hs.includes(w))}
 const DIS=[['printed','Plan books'],['ispy','iSpy'],['cresa','CRESA'],['pub','Pub files']];
 function dissem(p){if(p.status!=='complete')return '';const d=p.dissem||{};
   return `<fieldset class="dis"><legend>Disseminated</legend>${DIS.map(([k,l])=>`<label><input type="checkbox" data-dis="${k}" ${d[k]?'checked':''} ${d[k]&&S.admin!==true?'disabled title="Only the plan manager can uncheck this"':''}> ${l}${d[k]?` <span class="small mut">${fmtD(d[k].at)}${d[k].who?' · '+esc(d[k].who):''}</span>`:''}</label>`).join('')}</fieldset>`}
@@ -870,7 +876,7 @@ async function renderPlan(){
   ${(p.quick||{}).rdel?`<div class="note" style="border-color:#c8102e"><b>Recommended for deletion:</b> ${esc(p.quick.rdel.why||'')} <span class="small mut">· ${esc(p.quick.rdel.who||'')} ${esc(p.quick.rdel.date||'')}</span></div>`:''}
   ${pc.length?`<div class="note"><b>${pc.length} change${pc.length>1?'s':''} waiting:</b> ${pc.map(c=>esc(c.text)).join(' · ')}</div>`:''}
   <div id="qe"></div>${S.te===id&&html?`<div class="tebar" role="region" aria-label="Text editing"><div><b>Editing text</b></div><div class="acts"><button class="btn" id="tfb" aria-label="Bold" style="font-weight:800;min-width:44px">B</button><button class="btn" id="tfr" aria-label="Red text" style="color:#c8102e;font-weight:700">Red</button><button class="btn" id="tex">Cancel</button><button class="btn pri" id="tes">Save text</button></div></div><div class="tesp" style="height:70px"></div>`:''}
-  ${html?'<iframe class="frame" id="fr" title="Pre-fire plan"></iframe>':`<div class="card"><h3>${p.status==='cantbuild'?'Claude can’t build this plan':p.status==='requested'?'Waiting for Claude to build this plan':p.status==='building'?'Claude is building this plan':'No plan page yet'}</h3>${p.status==='building'||p.status==='cantbuild'?progBar(p):''}<p class="mut">${p.requestNotes?esc(p.requestNotes):'Tell Claude in the project to work the queue.'}</p><button class="btn sm" id="cp2">Send to Claude</button>${p.status!=='complete'&&S.admin===true?' <button class="btn sm" id="delr">Cancel request</button>':''}</div>`}
+  ${html?'<div class="jbar" id="jbar" role="navigation" aria-label="Jump to"></div><iframe class="frame" id="fr" title="Pre-fire plan"></iframe>':`<div class="card"><h3>${p.status==='cantbuild'?'Claude can’t build this plan':p.status==='requested'?'Waiting for Claude to build this plan':p.status==='building'?'Claude is building this plan':'No plan page yet'}</h3>${p.status==='building'||p.status==='cantbuild'?progBar(p):''}<p class="mut">${p.requestNotes?esc(p.requestNotes):'Tell Claude in the project to work the queue.'}</p><button class="btn sm" id="cp2">Send to Claude</button>${p.status!=='complete'&&S.admin===true?' <button class="btn sm" id="delr">Cancel request</button>':''}</div>`}
   ${FLOW.includes(p.status)||html?`<div class="pfoot">${p.completedAt&&p.status==='complete'?`<div class="small mut">Completed ${fmtD(p.completedAt)}</div>`:''}${FLOW.includes(p.status)?steps(p)+dissem(p):''}${html?`<div style="margin-top:12px"><button class="btn" id="prb">Printable page</button></div>`:''}</div>`:''}`;
   const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
   on('#qeb',()=>{S.qe=!S.qe;S.qu=false;S.te=false;renderPlan()});
@@ -888,7 +894,7 @@ async function renderPlan(){
   if(html){
     const fr=$('#fr');
     fr._u=JSON.stringify((p.quick||{}).units||[]);
-    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(S.qe&&S.qu)armPlace(fr,id);if(S.te===id)armEdit(fr,p,html);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body)}catch{fr.style.height='85vh'}};
+    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);jumpBar(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body)}catch{fr.style.height='85vh'}};
     fr.srcdoc=applyQuick(html,p.quick,p.status==='complete');
     {const pz=()=>{try{return fr.contentWindow.__pz}catch{return null}};const lab=()=>{const z=pz();$('#pzr').textContent=Math.round((z?z.get():1)*100)+'%'};
       on('#pzo',()=>{const z=pz();if(z){z.set(z.get()/1.25);lab()}});on('#pzi',()=>{const z=pz();if(z){z.set(z.get()*1.25);lab()}});on('#pzr',()=>{const z=pz();if(z){z.set(1);lab()}});
@@ -1006,11 +1012,13 @@ function openChange(p){
 function qzArm(fr,id){
   let d;try{d=fr.contentDocument}catch{return}if(!d||!d.body)return;
   d.querySelectorAll('.qzbtn').forEach(b=>b.remove());
-  if(!S.qe||!S.qu){if(d._qzClose)d._qzClose(true);S.qz=null;return}
+  const viewOnly=!S.qe||!S.qu;if(viewOnly){if(d._qzClose)d._qzClose(true);S.qz=null;if(S.te===id)return}
   if(!d.getElementById('qzcss')){const st=d.createElement('style');st.id='qzcss';st.textContent='.qzbtn{display:block;margin:4px 0 4px auto;font:700 15px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:2px solid #0a7d32;background:#fff;color:#0a7d32;cursor:pointer}.qzbg{position:fixed;inset:0;z-index:2490;background:#fff;touch-action:none;overscroll-behavior:none}.qzbg,.qzbg *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}svg.qzon{position:fixed!important;z-index:2495!important;max-width:none!important;max-height:none!important;margin:0!important;outline:none!important;touch-action:none!important;background:#fff}.qzb{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2510;display:flex;gap:6px}.qzb button{min-width:48px;height:48px;border:1px solid #999;border-radius:24px;background:#fff;color:#111;font:700 20px system-ui,sans-serif;padding:0 14px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}.qzb button.qzd{background:#0a7d32;color:#fff;border-color:#0a7d32;font-size:16px}.qpop{z-index:2600!important}';d.head.append(st)}
   const ps=placeable(d),main=mapSvg(d);
   ps.forEach(sv=>{const b=d.createElement('button');b.type='button';b.className='qzbtn';b.textContent=sv===main?'⤢ Enlarge map':'⤢ Enlarge';
-    b.onclick=e=>{e.preventDefault();e.stopPropagation();qzOpen(fr,id,sv)};sv.before(b)});
+    b.onclick=e=>{e.preventDefault();e.stopPropagation();qzOpen(fr,id,sv)};sv.before(b);
+    if(viewOnly&&sv===main&&!sv._qzTap){sv._qzTap=1;sv.style.cursor='zoom-in';sv.addEventListener('click',e=>{if(sv.classList.contains('qzon')||S.qe&&S.qu||S.te===id)return;e.preventDefault();qzOpen(fr,id,sv)})}});
+  if(viewOnly)return;
   if(S.qz&&S.qz.id===id&&!d.querySelector('svg.qzon')){const sv=ps[S.qz.i];if(sv)qzOpen(fr,id,sv,S.qz)}
 }
 function qzOpen(fr,id,sv,keep){
@@ -1233,7 +1241,7 @@ async function renderMap(){
   svg.onwheel=e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY>0?1.2:1/1.2,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
   svg.onclick=e=>{if(e.target.closest('[data-pin]')||moved>6)return;const r=svg.getBoundingClientRect();const X=VB.x+(e.clientX-r.left)/r.width*VB.w,Y=VB.y+(e.clientY-r.top)/r.height*VB.h;const hit=hitParcel(X,Y,true);let pl=null;if(hit!=null)for(const [id,i] of planLots())if(i===hit){pl=id;break}
     if(S.multi){if(hit==null)return;if(pl&&pl!==S.multi.plan){toast('That lot is already on another plan');return}const m=S.multi.idx;m.has(hit)?m.delete(hit):m.add(hit);drawParcels();drawPop();return}
-    S.sel=null;if(pl){S.sel=pl;S.selP=null}else S.selP=hitParcel(X,Y);drawParcels();drawPins()};
+    if(PLAN_ONLY){if(pl)location.hash='#plan-'+pl;return}S.sel=null;if(pl){S.sel=pl;S.selP=null}else S.selP=hitParcel(X,Y);drawParcels();drawPins()};
   new ResizeObserver(()=>{if(view()==='map'){const r=svg.getBoundingClientRect();if(r.width){VB.h=VB.w*r.height/r.width;setVB()}}}).observe(svg);
   drawPins();loadParcels();mfLegend();
 }
@@ -1278,7 +1286,7 @@ function drawPins(){
   const col={complete:'#0a7d32',fieldchecked:'#0e8a8a',draft:'#e0a100',review:'#7b4fc9',building:'#7a8794',requested:'#7a8794'};
   const on=S.plans.filter(p=>typeof p.lat==='number'&&typeof p.lon==='number');const pp=planParcels();
   g.innerHTML=on.filter(p=>!pp.has(p.id)).map(p=>{const [x,y]=P(p.lon,p.lat);const r=(S.sel===p.id?11:8)*s;return `<g data-pin="${esc(p.id)}" data-name="${esc(p.name||p.address)}" style="cursor:pointer" role="button" tabindex="0" aria-label="${esc(p.name||p.address)}"><circle cx="${x}" cy="${y}" r="${r+10*s}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col[p.status]||'#7a8794'}" stroke="#fff" stroke-width="${2.5*s}"/></g>`}).join('');
-  g.querySelectorAll('[data-pin]').forEach(el=>{const f=()=>{S.sel=el.dataset.pin;S.selP=null;drawParcels();drawPins()};el.onclick=e=>{e.stopPropagation();f()};el.onkeydown=e=>{if(e.key==='Enter')f()}});
+  g.querySelectorAll('[data-pin]').forEach(el=>{const f=()=>{if(PLAN_ONLY){location.hash='#plan-'+el.dataset.pin;return}S.sel=el.dataset.pin;S.selP=null;drawParcels();drawPins()};el.onclick=e=>{e.stopPropagation();f()};el.onkeydown=e=>{if(e.key==='Enter')f()}});
   const off=S.plans.length-on.length;const u=$('#unl');if(u)u.textContent=off?`${off} plan${off>1?'s are':' is'} not on the map yet. Claude adds the location when it builds the plan.`:'';
   drawPop();
 }
@@ -1320,6 +1328,7 @@ function themeFrame(d){try{const t=document.documentElement.dataset.theme;if(d&&
 function themeUI(){const b=$('#thm');if(!b)return;const n=dark();b.textContent=n?'Night':'Day';b.setAttribute('aria-pressed',String(n));b.setAttribute('aria-label',n?'Night mode on. Switch to day mode':'Day mode on. Switch to night mode')}
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('d6theme',t)}catch{}themeUI();document.querySelectorAll('iframe').forEach(f=>{try{themeFrame(f.contentDocument)}catch{}});try{drawParcels()}catch{}}
 function dark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+const PLAN_ONLY=true;   // GitHub copy sets true: map shows only lots with plans, one tap opens the plan (Brady 12-18)
 function drawParcels(){
   const cv=$('#cv');if(!cv||!VB)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
   if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
@@ -1331,7 +1340,7 @@ function drawParcels(){
   if(!PAR||!PAR.n)return;
   if(!PAR.p2d){PAR.p2d={};for(const k of ['r','c','m']){const q=new Path2D();for(let i=0;i<PAR.n;i++){if(PAR.cls[i]!==k)continue;for(const a of PAR.rings[i]){q.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)q.lineTo(a[j],a[j+1]);q.closePath()}}PAR.p2d[k]=q}}
   if(S.sat){drawParcelsSat(c,sx,dpr);return}
-  const col=D?{r:['#272727','#2f2f2f'],c:['#6e2a24','#e0574a'],m:['#5c1f2e','#c2475f']}:{r:['#ececec','#dedede'],c:['#f6b3aa','#d23a2e'],m:['#eaa3b3','#a8233f']};
+  const col=PLAN_ONLY?(D?{r:['#272727','#2f2f2f'],c:['#272727','#2f2f2f'],m:['#272727','#2f2f2f']}:{r:['#ececec','#dedede'],c:['#ececec','#dedede'],m:['#ececec','#dedede']}):D?{r:['#272727','#2f2f2f'],c:['#6e2a24','#e0574a'],m:['#5c1f2e','#c2475f']}:{r:['#ececec','#dedede'],c:['#f6b3aa','#d23a2e'],m:['#eaa3b3','#a8233f']};
   const zpx=sx/dpr;const strokeOn=zpx>1.2;const x0=VB.x,y0=VB.y,x1=VB.x+VB.w,y1=VB.y+VB.h;
   const planP=new Set(S.plans.map(p=>String(p.parcel||'')));
   for(const k of ['r','c','m']){const q=PAR.p2d[k];
@@ -1340,10 +1349,10 @@ function drawParcels(){
     for(const pid in S.rm){const i=PAR.byPid[pid];if(i==null||PAR.cls[i]==='r')continue;c.beginPath();for(const a of PAR.rings[i]){c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath()}c.fillStyle=col.r[0];c.fill('evenodd');if(strokeOn){c.lineWidth=.8/sx*dpr;c.strokeStyle=col.r[1];c.stroke()}}}
   const hl=(i,color,w)=>{c.beginPath();for(const a of PAR.rings[i]){c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath()}c.lineWidth=w/sx*dpr;c.strokeStyle=color;c.stroke()};
   const soft=(i,rgb,al)=>{c.beginPath();for(const a of PAR.rings[i]){c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath()}if(!al){c.fillStyle=col.r[0];c.fill('evenodd')}c.fillStyle=`rgba(${rgb},${al||(D?.6:.5)})`;c.fill('evenodd')};
-  exDraw(c,'130,200,70',D?.6:.5,col.r[0]);
+  if(!PLAN_ONLY)exDraw(c,'130,200,70',D?.6:.5,col.r[0]);
   const st={};S.plans.forEach(p=>st[p.id]=p.status);
   for(const [id,i] of planLots())soft(i,st[id]==='complete'?'20,140,60':(st[id]==='fieldchecked'||st[id]==='draft'||st[id]==='review')?'245,140,0':'122,135,148');
-  mfMask(c,D?'rgba(26,26,26,.82)':'rgba(255,255,255,.8)');
+  if(!PLAN_ONLY)mfMask(c,D?'rgba(26,26,26,.82)':'rgba(255,255,255,.8)');
   if(S.multi){for(const i of S.multi.idx){soft(i,'0,150,255',.3);hl(i,D?'#fff':'#111',2.5)}return}
   if(S.sel)for(const i of lotsOf(S.sel))hl(i,D?'#fff':'#111',2.5);
   if(S.selP!=null)hl(S.selP,D?'#fff':'#111',3);
@@ -1381,15 +1390,15 @@ function exLots(){if(!S.ex||!PAR||!PAR.info)return [];if(!PAR.byPid){PAR.byPid={
 function exDraw(c,rgb,al,base){for(const i of exLots()){c.beginPath();for(const a of PAR.rings[i]){c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath()}if(base){c.fillStyle=base;c.fill('evenodd')}c.fillStyle=`rgba(${rgb},${al})`;c.fill('evenodd')}}
 function drawParcelsSat(c,sx,dpr){
   const zpx=sx/dpr;if(!PAR.p2d)return;
-  c.fillStyle='rgba(235,80,65,.22)';c.fill(PAR.p2d.c,'evenodd');c.fillStyle='rgba(200,40,85,.24)';c.fill(PAR.p2d.m,'evenodd');
+  if(!PLAN_ONLY){c.fillStyle='rgba(235,80,65,.22)';c.fill(PAR.p2d.c,'evenodd');c.fillStyle='rgba(200,40,85,.24)';c.fill(PAR.p2d.m,'evenodd')}
   if(zpx>1.2){c.lineJoin='round';c.lineWidth=(zpx>3?1.4:1)/sx*dpr;c.strokeStyle='rgba(255,255,255,.75)';c.stroke(PAR.p2d.r);
-    c.lineWidth=1.8/sx*dpr;c.strokeStyle='#ff6b5e';c.stroke(PAR.p2d.c);c.strokeStyle='#f0608a';c.stroke(PAR.p2d.m)}
+    if(PLAN_ONLY){c.stroke(PAR.p2d.c);c.stroke(PAR.p2d.m)}else{c.lineWidth=1.8/sx*dpr;c.strokeStyle='#ff6b5e';c.stroke(PAR.p2d.c);c.strokeStyle='#f0608a';c.stroke(PAR.p2d.m)}}
   const hl=(i,color,w)=>{c.beginPath();for(const a of PAR.rings[i]){c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath()}c.lineWidth=w/sx*dpr;c.strokeStyle=color;c.stroke()};
-  exDraw(c,'170,235,110',.55);
+  if(!PLAN_ONLY)exDraw(c,'170,235,110',.55);
   const st={};S.plans.forEach(p=>st[p.id]=p.status);
   for(const [id,i] of planLots()){const rgb=st[id]==='complete'?'40,200,90':(st[id]==='fieldchecked'||st[id]==='draft'||st[id]==='review')?'255,150,30':'200,205,210';
     c.beginPath();for(const a of PAR.rings[i]){c.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.closePath()}c.fillStyle=`rgba(${rgb},.55)`;c.fill('evenodd')}
-  mfMask(c,'rgba(0,0,0,.62)');
+  if(!PLAN_ONLY)mfMask(c,'rgba(0,0,0,.62)');
   if(S.multi){for(const i of S.multi.idx){hl(i,'rgba(0,150,255,.5)',10);hl(i,'#fff',3)}return}
   if(S.sel)for(const i of lotsOf(S.sel))hl(i,'#fff',3);
   if(S.selP!=null)hl(S.selP,'#fff',3.5);
@@ -1427,6 +1436,13 @@ function hitParcel(X,Y,any){
     if(inside)return i}
   return null;
 }
+
+// Jump bar (Brady 12-18 20:55): sticky buttons above the plan that scroll to its main sections, the site map, or open 3D
+function jumpBar(fr){const bar=$('#jbar');if(!bar)return;let d;try{d=fr.contentDocument}catch{return}if(!d)return;
+  const h2=t=>[...d.querySelectorAll('h2')].find(h=>h.textContent.trim().toLowerCase().startsWith(t));
+  const J=[['Hazards',()=>h2('hazard')],['Fire attack',()=>h2('fire attack')],['Search',()=>h2('search')],['Access',()=>h2('access')],['Map',()=>{const m=mapSvg(d);return m&&(m.closest('figure,.mapfig')||m)}],['3D',()=>d.querySelector('.b3d')]];
+  const go=(el,is3d)=>{if(is3d){el.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}const y=fr.getBoundingClientRect().top+scrollY+el.getBoundingClientRect().top-bar.offsetHeight-8;scrollTo({top:Math.max(0,y),behavior:'smooth'})};
+  bar.innerHTML='';J.forEach(([l,f])=>{const el=f();if(!el)return;const b=document.createElement('button');b.type='button';b.className='jb';b.textContent=l;b.onclick=()=>{const e=f();if(e)go(e,l==='3D')};bar.append(b)});bar.hidden=!bar.children.length}
 
 render();
 }
