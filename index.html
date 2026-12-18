@@ -1444,7 +1444,7 @@ function hitParcel(X,Y,any){
 // Jump bar (Brady 12-18 20:55): sticky buttons above the plan that scroll to its main sections, the site map, or open 3D
 function jumpBar(fr){const bar=$('#jbar');if(!bar)return;let d;try{d=fr.contentDocument}catch{return}if(!d)return;
   const h2=t=>[...d.querySelectorAll('h2')].find(h=>h.textContent.trim().toLowerCase().startsWith(t));
-  const J=[['Hazards',()=>h2('hazard')],['Fire attack',()=>h2('fire attack')],['Search',()=>h2('search')],['Access',()=>h2('access')],['Map',()=>{const m=mapSvg(d);return m&&(m.closest('figure,.mapfig')||m)}],['3D',()=>d.querySelector('.b3d')]];
+  const J=[['Hazards',()=>h2('hazard')],['Fire attack',()=>h2('fire attack')],['Search',()=>h2('search')],['Access',()=>h2('access')],['Map',()=>{const m=mapSvg(d);return m&&(m.closest('figure,.mapfig')||m)}]];
   const go=(el,is3d)=>{if(is3d){el.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}const y=fr.getBoundingClientRect().top+scrollY+el.getBoundingClientRect().top-bar.offsetHeight-8;scrollTo({top:Math.max(0,y),behavior:'smooth'})};
   bar.innerHTML='';J.forEach(([l,f])=>{const el=f();if(!el)return;const b=document.createElement('button');b.type='button';b.className='jb';b.textContent=l;b.onclick=()=>{const e=f();if(e)go(e,l==='3D')};bar.append(b)});bar.hidden=!bar.children.length}
 
