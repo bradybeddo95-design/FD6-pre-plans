@@ -901,7 +901,7 @@ async function renderPlan(){
   if(html){
     const fr=$('#fr');
     fr._u=JSON.stringify((p.quick||{}).units||[]);
-    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);jumpBar(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body)}catch{fr.style.height='85vh'}};
+    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);jumpBar(fr);armPinch(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body)}catch{fr.style.height='85vh'}};
     fr.srcdoc=applyQuick(html,p.quick,p.status==='complete');
     {const pz=()=>{try{return fr.contentWindow.__pz}catch{return null}};const lab=()=>{const z=pz();$('#pzr').textContent=Math.round((z?z.get():1)*100)+'%'};
       on('#pzo',()=>{const z=pz();if(z){z.set(z.get()/1.25);lab()}});on('#pzi',()=>{const z=pz();if(z){z.set(z.get()*1.25);lab()}});on('#pzr',()=>{const z=pz();if(z){z.set(1);lab()}});
@@ -1019,7 +1019,8 @@ function openChange(p){
 function qzArm(fr,id){
   let d;try{d=fr.contentDocument}catch{return}if(!d||!d.body)return;
   d.querySelectorAll('.qzbtn').forEach(b=>b.remove());
-  const viewOnly=!S.qe||!S.qu;if(viewOnly){if(d._qzClose)d._qzClose(true);S.qz=null;if(S.te===id)return}
+  if(d._qzClose)d._qzClose(true);S.qz=null;return;   // Brady 12-19: no Enlarge buttons; pinch-zoom the page instead
+  const viewOnly=!S.qe||!S.qu;
   if(!d.getElementById('qzcss')){const st=d.createElement('style');st.id='qzcss';st.textContent='.qzbtn{display:block;margin:4px 0 4px auto;font:700 15px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:2px solid #0a7d32;background:#fff;color:#0a7d32;cursor:pointer}.qzbg{position:fixed;inset:0;z-index:2490;background:#fff;touch-action:none;overscroll-behavior:none}.qzbg,.qzbg *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}svg.qzon{position:fixed!important;z-index:2495!important;max-width:none!important;max-height:none!important;margin:0!important;outline:none!important;touch-action:none!important;background:#fff}.qzb{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2510;display:flex;gap:6px}.qzb button{min-width:48px;height:48px;border:1px solid #999;border-radius:24px;background:#fff;color:#111;font:700 20px system-ui,sans-serif;padding:0 14px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}.qzb button.qzd{background:#0a7d32;color:#fff;border-color:#0a7d32;font-size:16px}.qpop{z-index:2600!important}';d.head.append(st)}
   const ps=placeable(d),main=mapSvg(d);
   ps.forEach(sv=>{const b=d.createElement('button');b.type='button';b.className='qzbtn';b.textContent=sv===main?'⤢ Enlarge map':'⤢ Enlarge';
@@ -1444,6 +1445,16 @@ function hitParcel(X,Y,any){
   return null;
 }
 
+// Pinch zoom (Brady 12-19): two fingers zoom the plan inside its frame (the Claude app blocks page zoom); GitHub uses the browser's own zoom
+function armPinch(fr){if(PLAN_ONLY)return;let d;try{d=fr.contentDocument}catch{return}if(!d||d._pinch)return;d._pinch=1;const w=d.defaultView,root=d.documentElement;let st=null;
+  const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(root.scrollHeight*(parseFloat(root.style.zoom)||1)+4)+'px'};
+  if(!d.getElementById('pzcss')){const c=d.createElement('style');c.id='pzcss';c.textContent='html{overflow-x:auto}';d.head.append(c)}
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)||1;
+  d.addEventListener('touchstart',e=>{if(e.touches.length===2&&!d.querySelector('svg.qzon,.v3open')&&!fr.classList.contains('full')){st={d0:dist(e.touches),z0:parseFloat(root.style.zoom)||1}}},{passive:true});
+  d.addEventListener('touchmove',e=>{if(!st||e.touches.length!==2)return;e.preventDefault();const z0=parseFloat(root.style.zoom)||1;let z=Math.max(1,Math.min(4,st.z0*dist(e.touches)/st.d0));if(z<1.04)z=1;if(Math.abs(z-z0)<.01)return;
+    const fx=(e.touches[0].clientX+e.touches[1].clientX)/2,fy=(e.touches[0].clientY+e.touches[1].clientY)/2,r=z/z0,sl=root.scrollLeft;
+    root.style.zoom=z===1?'':z;fit();root.scrollLeft=(sl+fx)*r-fx;scrollBy(0,fy*(r-1))},{passive:false});
+  d.addEventListener('touchend',e=>{if(e.touches.length<2)st=null},{passive:true})}
 // Jump bar (Brady 12-18 20:55): sticky buttons above the plan that scroll to its main sections, the site map, or open 3D
 function jumpBar(fr){const bar=$('#jbar');if(!bar)return;let d;try{d=fr.contentDocument}catch{return}if(!d)return;
   const h2=t=>[...d.querySelectorAll('h2')].find(h=>h.textContent.trim().toLowerCase().startsWith(t));
