@@ -87,7 +87,8 @@ textarea{min-height:90px;resize:vertical}
 .phead h2{font-size:clamp(28px,4vw,40px);margin:0}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .back{display:inline-block;margin-bottom:10px;color:var(--mut);text-decoration:none;font-weight:600}
-.jbar{position:sticky;top:0;z-index:30;display:flex;gap:6px;overflow-x:auto;padding:6px 2px;margin:0 0 6px;background:var(--bg,light-dark(#f4f2ee,#141414));-webkit-overflow-scrolling:touch;scrollbar-width:none}.jbar::-webkit-scrollbar{display:none}.jbar .jb{flex:0 0 auto;font:700 15px/1 inherit;font-family:inherit;padding:10px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card,#fff);color:inherit;cursor:pointer}.jbar .jb:active{background:light-dark(#f9e6e6,#3a1d21)}.frame{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:70vh;display:block}
+.jbar{position:sticky;top:0;z-index:30;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;overflow:hidden;padding:6px 2px;margin:0 0 6px;background:var(--bg,light-dark(#f4f2ee,#141414));-webkit-overflow-scrolling:touch;scrollbar-width:none}.jbar::-webkit-scrollbar{display:none}.jbar .jb{min-width:0;font:700 14px/1.15 inherit;font-family:inherit;padding:9px 3px;border-radius:14px;text-align:center;border:1px solid var(--line);background:var(--card,#fff);color:inherit;cursor:pointer}@media (max-width:520px){.jbar .jb{font-size:12px;padding:8px 2px}}
+.jbar .jb:active{background:light-dark(#f9e6e6,#3a1d21)}.frame{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:70vh;display:block}
 .frame.full{position:fixed;inset:0;width:100vw;height:100vh!important;height:100dvh!important;min-height:0;z-index:1000;border:0;border-radius:0}
 .qe{margin-bottom:16px}
 .qrow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -1446,7 +1447,8 @@ function hitParcel(X,Y,any){
 // Jump bar (Brady 12-18 20:55): sticky buttons above the plan that scroll to its main sections, the site map, or open 3D
 function jumpBar(fr){const bar=$('#jbar');if(!bar)return;let d;try{d=fr.contentDocument}catch{return}if(!d)return;
   const h2=t=>[...d.querySelectorAll('h2')].find(h=>h.textContent.trim().toLowerCase().startsWith(t));
-  const J=[['Hazards',()=>h2('hazard')],['Fire attack',()=>h2('fire attack')],['Search',()=>h2('search')],['Access',()=>h2('access')],['Map',()=>{const m=mapSvg(d);return m&&(m.closest('figure,.mapfig')||m)}]];
+  const first=(...ts)=>ts.map(h2).filter(Boolean).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
+  const J=[['Map',()=>{const m=mapSvg(d);return m&&(m.closest('figure,.mapfig')||m)}],['Hazards',()=>h2('hazard')],['Search',()=>h2('search')],['Fire attack',()=>h2('fire attack')],['Constr. & roof',()=>h2('construction')||h2('roof')],['Misc',()=>first('alarm','access','utilit')]];
   const go=(el,is3d)=>{if(is3d){el.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}const y=fr.getBoundingClientRect().top+scrollY+el.getBoundingClientRect().top-bar.offsetHeight-8;scrollTo({top:Math.max(0,y),behavior:'smooth'})};
   bar.innerHTML='';J.map(([l,f])=>[l,f,f()]).filter(x=>x[2]).map(x=>{const r=x[2].getBoundingClientRect();return [...x,r.top,r.left]}).sort((a,b)=>a[3]-b[3]||a[4]-b[4]).forEach(([l,f])=>{const b=document.createElement('button');b.type='button';b.className='jb';b.textContent=l;b.onclick=()=>{const e=f();if(e)go(e,l==='3D')};bar.append(b)});bar.hidden=!bar.children.length}
 
