@@ -209,7 +209,7 @@ function render(){
   const v=view();
   document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const done=S.plans.filter(p=>p.status==='complete').length;
-  const work=S.plans.filter(p=>p.status==='requested'||p.status==='building'||p.status==='cantbuild').length+S.changes.filter(c=>c.status!=='done').length;
+  const work=S.plans.filter(p=>p.status==='requested'||p.status==='building'||p.status==='cantbuild').length+S.changes.filter(c=>c.status!=='done').length+S.plans.filter(p=>p.quick&&p.quick.rdel).length;
   $('#ctLib').textContent='';$('#ctQ').textContent=work||'';
   if(v==='map'){if(lastView!=='map')renderMap();else drawPins();}
   else if(v==='plan')renderPlan();
@@ -268,13 +268,15 @@ function renderQueue(){
   const open=S.changes.filter(c=>c.status!=='done').sort((a,b)=>String(a.created).localeCompare(b.created));
   const done=S.changes.filter(c=>c.status==='done').sort((a,b)=>String(b.doneAt||'').localeCompare(a.doneAt||''));
   const pname=id=>{const p=S.plans.find(x=>x.id===id);return p?(p.address||p.name):id};
+  const rdels=S.plans.filter(p=>p.quick&&p.quick.rdel).sort(byAddr);   // recommended deletes from Quick edit (Brady 12-21)
+  const rdel=p=>{const r=p.quick.rdel;return `<div class="chg"><div><span class="pill s-req" style="background:#f9e6e6;color:#a3202f">Recommended delete</span> <a href="#plan-${esc(p.id)}">${esc(p.address||p.name||p.id)}</a> <span class="mut small">· ${esc(r.who||'')} ${esc(r.date||'')}</span></div><div>${esc(r.why||'')}</div>${S.admin===true?`<button class="btn sm" data-rkeep="${esc(p.id)}">Keep the plan</button>`:''}</div>`};
   const chg=c=>`<div class="chg"><div><span class="pill ${c.scope==='all'?'s-review':'s-building'}">${c.scope==='all'?'All plans + standards':'This plan only'}</span> ${c.plan?`<a href="#plan-${esc(c.plan)}">${esc(pname(c.plan))}</a>`:'<span class="mut">General</span>'} <span class="mut small">· ${fmtD(c.created)}</span></div><div>${esc(c.text)}</div>${c.doneNote?`<div class="small mut">Claude: ${esc(c.doneNote)}</div>`:''}${c.status!=='done'?`<button class="btn sm" data-del="${esc(c.id)}">Withdraw</button>`:''}</div>`;
   $('#main').innerHTML=`
   <button class="btn pri" id="newBtn" type="button" style="margin-bottom:16px">Generate new plan</button>${autoCard()}
   <div>
    <section class="card"><h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">New plan requests (${req.length}) <button class="btn sm" id="qref" type="button">↻ Refresh</button></h3>${S.reqs.flatMap(r=>(r.items||[]).map((it,i)=>({r,it,i}))).sort((x,y)=>byAddr(x.it,y.it)).map(({r,it,i})=>`<div class="chg"><b>${esc(it.address)}${it.city?', '+esc(it.city):''}</b> <span class="pill s-requested">From <span data-uid="${esc(r.uid)}">someone</span></span><div class="small mut">${it.name?esc(it.name)+' · ':''}${it.parcel?'account '+esc(it.parcel)+' · ':''}asked ${fmtD(it.at)}</div>${it.notes?`<div class="small">${esc(it.notes)}</div>`:''}<button class="btn sm pri" data-gacc="${esc(r.uid)}|${i}">Accept and build</button> <button class="btn sm" data-gdec="${esc(r.uid)}|${i}">Decline</button></div>`).join('')}${req.map(p=>`<div class="chg"><a href="#plan-${esc(p.id)}"><b>${esc(p.address)}</b></a> <span class="pill s-${esc(p.status)}">${esc(ST[p.status])}</span><div class="small mut">${p.name?esc(p.name)+' · ':''}${p.parcel?'account '+esc(p.parcel)+' · ':''}requested ${fmtD(p.requestedAt)}</div>${p.requestNotes?`<div class="small">${esc(p.requestNotes)}</div>`:''}${progBar(p,'pg qpg')}</div>`).join('')||''}</section>
   </div>
-  <section class="card" style="margin-top:16px"><h3>Change requests (${open.length} open)</h3>${open.map(chg).join('')||''}
+  <section class="card" style="margin-top:16px"><h3>Change requests (${open.length+rdels.length} open)</h3>${rdels.map(rdel).join('')}${open.map(chg).join('')||''}
   ${done.length?`<details><summary>Done (${done.length})</summary>${done.map(chg).join('')}</details>`:''}</section>
   <section class="card" style="margin-top:16px" id="need"><h3>Properties needing a pre-plan <span id="ncount" class="mut"></span></h3><p class="small mut" style="margin:2px 0 10px">Commercial, apartment and condo buildings in District 6 with no plan yet, highest risk first.</p>
   <div class="acts" style="margin-bottom:8px"><input type="search" id="nq" placeholder="Search address or type" value="${esc(S.nq||'')}" aria-label="Search properties" style="flex:1 1 220px"></div>
@@ -283,6 +285,7 @@ function renderQueue(){
   <div id="nlist" class="nlist"><p class="mut">Loading county records…</p></div></section>`;
   renderNeed();
   $('#main').querySelectorAll('[data-gacc],[data-gdec]').forEach(b=>b.onclick=()=>{const [u,i]=(b.dataset.gacc||b.dataset.gdec).split('|');takeGuest(u,+i,!!b.dataset.gacc)});
+  $('#main').querySelectorAll('[data-rkeep]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rkeep,p=S.plans.find(x=>x.id===id);if(!p)return;const q=structuredClone(p.quick||{});delete q.rdel;if(await saveF(id,{quick:q}))toast('Recommendation cleared')});
   $('#main').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{try{await S.db.collection('changes').doc(b.dataset.del).delete();toast('Withdrawn')}catch(e){toast('Not saved: '+(e.code||e.message))}});
 }
 const NEEDX=new Set(['DUPLEX','MOBILE HOME','CONVENTIONAL','CONDO-INTERIOR']);
