@@ -886,7 +886,7 @@ async function renderPlan(){
   <div id="qe"></div>
   <div class="pmeta">${repOld(p)?'<div style="margin-top:4px">'+REPCK+'</div>':''}${p.updatedAt?`<div class="small mut" style="margin-top:4px">Last modified ${fmtDT(p.updatedAt)}${byWho(p)}</div>`:''}</div>`;
   const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
-  on('#qeb',()=>{S.qe=!S.qe;S.qu=false;S.te=false;renderPlan().then(()=>{const b=$('#qeb');if(b)setTimeout(()=>b.scrollIntoView({block:'start',behavior:'smooth'}),400)})});
+  on('#qeb',()=>{S.qe=!S.qe;S.qu=false;S.te=false;S.qtab=null;renderPlan().then(()=>{const b=$('#qeb');if(b)setTimeout(()=>b.scrollIntoView({block:'start',behavior:'smooth'}),400)})});
   on('#chb',()=>openChange(p));
   on('#prb',()=>openPrint(p,html));
   const now=()=>new Date().toISOString();
@@ -1124,10 +1124,20 @@ function armPlace(fr,id){
 const QE_TAB={'Edit text':'Text','Upload a photo or drawing':'Photo','Add field information':'Field info','Add unit number':'Unit #','Icon management':'Icons','Unit lines':'Lines','Recommend delete':'Delete?'};
 function qeTabs(box){const sec=box.querySelector('section.qe');if(!sec)return;const groups=[];let g=null;
   [...sec.children].forEach(c=>{if(c.tagName==='H3'){g={t:c.textContent.trim(),d:document.createElement('div')};g.d.className='qsec';groups.push(g);c.style.display='none'}if(g)g.d.append(c)});
-  if(!groups.length)return;if(!groups.some(x=>x.t===S.qtab))S.qtab=groups[0].t;
+  if(!groups.length)return;if(!groups.some(x=>x.t===S.qtab))S.qtab=null;
   const bar=document.createElement('div');bar.className='qtabs';bar.setAttribute('role','tablist');
-  groups.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='qtab';b.setAttribute('role','tab');b.textContent=QE_TAB[x.t]||x.t;b.title=x.t;const on=()=>{S.qtab=x.t;groups.forEach(y=>{y.d.hidden=y!==x;y.b.setAttribute('aria-selected',y===x)})};x.b=b;b.onclick=on;bar.append(b);sec.append(x.d)});
-  sec.prepend(bar);const cur=groups.find(x=>x.t===S.qtab);groups.forEach(y=>{y.d.hidden=y!==cur;y.b.setAttribute('aria-selected',y===cur)})}
+  groups.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='qtab';b.setAttribute('role','tab');b.textContent=QE_TAB[x.t]||x.t;b.title=x.t;const on=()=>{S.qtab=x.t;groups.forEach(y=>{y.d.hidden=y!==x;y.b.setAttribute('aria-selected',y===x)})};x.b=b;b.onclick=()=>{on();qeStart(box,x.t)};bar.append(b);sec.append(x.d)});
+  sec.prepend(bar);const cur=groups.find(x=>x.t===S.qtab);groups.forEach(y=>{y.d.hidden=y!==cur;y.b.setAttribute('aria-selected',y===cur)});
+  sec.addEventListener('click',()=>setTimeout(()=>qeVis(box),0));qeVis(box)}
+// Two-step Quick edit (Brady 12-21): tapping a tab starts its mode; the separate start buttons are hidden
+const QE_START={'Edit text':'#etb','Add unit number':'#qub','Icon management':'#qib','Unit lines':'#qwd','Recommend delete':'#qrd'};
+const qeOn=t=>t==='Add unit number'?S.qu==='unit':t==='Icon management'?(S.qu==='icon'||S.qu==='move'):t==='Unit lines'?S.qu==='wall':false;
+function qeVis(box){const v=(sel,show)=>{const b=box.querySelector(sel);if(b)b.hidden=!show};
+  v('#etb',false);v('#qrd',false);v('#qub',qeOn('Add unit number'));v('#qib',qeOn('Icon management'));const w=qeOn('Unit lines');v('#qwd',w);v('#qwe',w)}
+function qeStart(box,t){
+  if(S.qu){const own=S.qu==='unit'?'#qub':(S.qu==='icon'||S.qu==='move')?'#qib':S.qu==='wall'?(S.qw==='erase'?'#qwe':'#qwd'):null;
+    if(own&&own!==QE_START[t]&&!(t==='Unit lines'&&S.qu==='wall')){const ob=box.querySelector(own);if(ob)ob.click()}}
+  const sel=QE_START[t];if(!sel||qeOn(t))return qeVis(box);const sb=box.querySelector(sel);if(sb)sb.click();setTimeout(()=>qeVis(box),0)}
 function renderQE(p,html){
   const box=$('#qe');const {lines,verifies}=parsePlan(html);const q=structuredClone(p.quick||{});q.lines=q.lines||[];q.verify=q.verify||[];q.notes=q.notes||[];
   const ov=k=>{const l=q.lines.find(x=>x.k===k);return l?l.t:null};
