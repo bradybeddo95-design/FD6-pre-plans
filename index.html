@@ -522,8 +522,8 @@ function moves3d(doc,moves){if(!(moves||[]).length)return;
 function itemPop(d,sv,G,ev,id,ps){d.querySelectorAll('.qpop,g.qprev').forEach(x=>x.remove());
   const p=S.plans.find(x=>x.id===id);if(!p)return;const isMain=sv===mapSvg(d),mi=ps.indexOf(sv),same=x=>isMain?x.m==null:x.m===mi;
   const old=((p.quick||{}).moves||[]).filter(same);const o0=old.find(x=>x.k===G[0].k)||{};
-  let bb;try{bb=G[0].el.getBBox()}catch{bb={x:0,y:0,width:0,height:0}}
-  const cx=o0.cx!=null?o0.cx:Math.round((bb.x+bb.width/2)*10)/10,cy=o0.cy!=null?o0.cy:Math.round((bb.y+bb.height/2)*10)/10;let r=o0.r||0,z=o0.z||1;
+  let c0=[0,0];try{const el=G[0].el,bb=el.getBBox();let x=bb.x+bb.width/2,y=bb.y+bb.height/2;const t=el.transform&&el.transform.baseVal&&el.transform.baseVal.consolidate();if(t){const m=t.matrix;c0=[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]}else c0=[x,y]}catch{}
+  const okc=o0.cx!=null&&!(o0.cx===0&&o0.cy===0&&(c0[0]||c0[1]));const cx=okc?o0.cx:Math.round(c0[0]*10)/10,cy=okc?o0.cy:Math.round(c0[1]*10)/10;let r=o0.r||0,z=o0.z||1;
   const prev=()=>G.forEach(g=>g.w.setAttribute('transform',mvT({dx:g.dx,dy:g.dy,r,z,cx,cy})));
   const box=d.createElement('div');box.className='qpop';
   box.innerHTML='<span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span><button class="ok">Save</button><button data-del>Delete</button>'+(G.some(g=>old.some(x=>x.k===g.k))?'<button data-pb>Put back</button>':'')+'<button data-x>Cancel</button>';
@@ -880,8 +880,8 @@ let shown='';
 async function renderPlan(){
   const id=location.hash.slice(6);const p=S.plans.find(x=>x.id===id);const m=$('#main');
   if(!p){m.innerHTML=S.loaded?'<p>That plan isn’t in the library.</p>':'<p class="mut">Loading plan…</p>';return}
-  const sig=JSON.stringify([{...p,quick:{...(p.quick||{}),units:0}},S.qe,S.te,S.changes.filter(c=>c.plan===id),repOld(p)]);
-  if(shown===sig&&m.querySelector('.phead')){const fr=$('#fr'),uj=JSON.stringify([(p.quick||{}).units||[],(p.quick||{}).walls||[]]);if(fr&&fr._u!==uj){fr._u=uj;try{drawUnits(fr.contentDocument,(p.quick||{}).units);drawWalls(fr.contentDocument,(p.quick||{}).walls)}catch{}if(S.qe&&S.qu)armPlace(fr,p.id);if(S.qe&&S.planHtml[p.file])renderQE(p,S.planHtml[p.file])}return}
+  const sig=JSON.stringify([{...p,updatedAt:0,updatedBy:0,quick:{...(p.quick||{}),units:0,moves:0,walls:0}},S.qe,S.te,S.changes.filter(c=>c.plan===id),repOld(p)]);
+  if(shown===sig&&m.querySelector('.phead')){const fr=$('#fr'),uj=JSON.stringify([(p.quick||{}).units||[],(p.quick||{}).walls||[],(p.quick||{}).moves||[]]);if(fr&&fr._u!==uj){fr._u=uj;try{drawUnits(fr.contentDocument,(p.quick||{}).units);drawWalls(fr.contentDocument,(p.quick||{}).walls);drawMoves(fr.contentDocument,(p.quick||{}).moves)}catch{}if(S.qe&&S.qu)armPlace(fr,p.id);if(S.qe&&S.planHtml[p.file])renderQE(p,S.planHtml[p.file])}return}
   shown=sig;
   const html=await getHtml(p);
   if(location.hash.slice(6)!==id)return;
@@ -913,7 +913,7 @@ async function renderPlan(){
   on('#delr',async()=>{try{await S.db.collection('plans').doc(id).delete();location.hash='queue'}catch(e){toast('Not saved: '+(e.code||e.message))}});
   if(html){
     const fr=$('#fr');
-    fr._u=JSON.stringify((p.quick||{}).units||[]);
+    fr._u=JSON.stringify([(p.quick||{}).units||[],(p.quick||{}).walls||[],(p.quick||{}).moves||[]]);
     fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);jumpBar(fr);armPinch(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body)}catch{fr.style.height='85vh'}};
     fr.srcdoc=applyQuick(html,p.quick,p.status==='complete');
     {const pz=()=>{try{return fr.contentWindow.__pz}catch{return null}};const lab=()=>{const z=pz();$('#pzr').textContent=Math.round((z?z.get():1)*100)+'%'};
