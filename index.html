@@ -1397,7 +1397,9 @@ function drawSat(c,zpx){
   if(zpx<2)return;
   const [cw,ch]=SAT.cell;
   for(let i=0;i<SAT.ni;i++)for(let j=0;j<SAT.nj;j++){const lx0=SAT.x0+cw*i,ly0=SAT.y0+ch*j;const [X0,Y1]=P(lx0,ly0+ch),[X1,Y0]=P(lx0+cw,ly0);
-    if(X1<VB.x||X0>VB.x+VB.w||Y0<VB.y||Y1>VB.y+VB.h)continue;satDraw(c,`c_${i}_${j}`,lx0,ly0,lx0+cw,ly0+ch)}
+    if(X1<VB.x||X0>VB.x+VB.w||Y0<VB.y-(Y0-Y1)*.2||Y1>VB.y+VB.h+(Y0-Y1)*.2)continue;
+    // 12-21 fix: each cell image has square-degree pixels (cw/width per px both ways), centered on the cell's middle latitude, so it covers more than ch of latitude
+    const nm=`c_${i}_${j}`,im=satImg(nm),hh=im.ok&&im.naturalWidth?cw*im.naturalHeight/im.naturalWidth/2:ch/2,my=ly0+ch/2;satDraw(c,nm,lx0,my-hh,lx0+cw,my+hh)}
 }
 /* Brady 12-14: lots with an old D6 pre-plan (existing/<pid>) and no new plan get a soft pink fill (no outline) */
 /* Brady 12-14: tap legend entries to show only those kinds of lots (others are dimmed) */
