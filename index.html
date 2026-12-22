@@ -442,8 +442,8 @@ const SVGNS='http://www.w3.org/2000/svg';
 const mapSvg=d=>d.querySelector('.fig svg')||d.querySelector('svg');
 const placeable=d=>[...d.querySelectorAll('svg[viewBox]')].filter(v=>!v.classList.contains('narrow')&&!(v.parentElement&&v.parentElement.closest('svg'))&&!v.closest('[id^="v3"]')&&!(+v.getAttribute('width')>0&&+v.getAttribute('width')<60));
 function unitSvg(d,u){const ps=placeable(d);return u.m==null?mapSvg(d):ps[u.m]}
-const ICONS={knox:['Knox box','#f28c00','K'],lock:['Lock box','#f28c00','L'],fdc:['FDC','#c8102e','FDC'],riser:['Sprinkler riser','#c8102e','R'],facp:['Fire alarm panel','#c8102e','FA'],gas:['Gas shutoff','#d49a00','G'],elec:['Electric shutoff','#2f5d8a','E'],water:['Water shutoff','#1a7fc1','W'],gate:['Gate','#555','GT'],hyd:['Hydrant','#c8102e','H'],stair:['Stair','#555','S'],roof:['Roof access','#555','RA'],stand:['Standpipe','#c8102e','SP'],piv:['PIV','#c8102e','PIV'],rtu:['Rooftop unit','#6b4f2a','RTU'],fw:['Fire wall','#c8102e','FW'],haz:['Hazard','#c8102e','!'],elev:['Elevator','#555','EL'],other:['Other','#0a7d32','•']};
-const ICON_OF=k=>{k=String(k||'').toLowerCase();return /knox/.test(k)?'knox':/lock ?box/.test(k)?'lock':/fdc|connection/.test(k)?'fdc':/riser|sprinkler/.test(k)?'riser':/alarm|facp|annunc/.test(k)?'facp':/gas/.test(k)?'gas':/electric|power|panel/.test(k)?'elec':/water/.test(k)?'water':/gate/.test(k)?'gate':/hydrant/.test(k)?'hyd':/standpipe/.test(k)?'stand':/\bpiv\b/.test(k)?'piv':/rooftop|rtu/.test(k)?'rtu':/fire wall|firewall/.test(k)?'fw':/roof access|ladder|hatch/.test(k)?'roof':/elevator/.test(k)?'elev':/stair/.test(k)?'stair':/hazard|haz/.test(k)?'haz':null};
+const ICONS={knox:['Knox box','#f28c00','K'],lock:['Lock box','#f28c00','L'],fdc:['FDC','#c8102e','FDC'],riser:['Sprinkler riser','#c8102e','R'],facp:['Fire alarm panel','#c8102e','FA'],gas:['Gas shutoff','#d49a00','G'],elec:['Electric shutoff','#2f5d8a','E'],water:['Water shutoff','#1a7fc1','W'],gate:['Gate','#555','GT'],hyd:['Hydrant','#c8102e','H'],stair:['Stair','#555','S'],roof:['Roof access','#555','RA'],stand:['Standpipe','#c8102e','SP'],piv:['PIV','#c8102e','PIV'],rtu:['Rooftop unit','#6b4f2a','RTU'],fw:['Fire wall','#c8102e','FW'],haz:['Hazard','#c8102e','!'],elev:['Elevator','#555','EL'],nfpa:['NFPA 704 hazmat','#c8102e','704'],other:['Other','#0a7d32','•']};
+const ICON_OF=k=>{k=String(k||'').toLowerCase();return /knox/.test(k)?'knox':/lock ?box/.test(k)?'lock':/fdc|connection/.test(k)?'fdc':/riser|sprinkler/.test(k)?'riser':/alarm|facp|annunc/.test(k)?'facp':/gas/.test(k)?'gas':/electric|power|panel/.test(k)?'elec':/water/.test(k)?'water':/gate/.test(k)?'gate':/hydrant/.test(k)?'hyd':/standpipe/.test(k)?'stand':/\bpiv\b/.test(k)?'piv':/rooftop|rtu/.test(k)?'rtu':/fire wall|firewall/.test(k)?'fw':/roof access|ladder|hatch/.test(k)?'roof':/elevator/.test(k)?'elev':/nfpa|704|hazmat|placard/.test(k)?'nfpa':/stair/.test(k)?'stair':/hazard|haz/.test(k)?'haz':null};
 // Brady 12-11: the gate icon is a bar with small "GATE" text above it
 function gateGlyph(d,host,cx,cy,s,cls){const w=s*.85,P=`M${cx-w},${cy}H${cx+w}`;
   const hit=d.createElementNS(SVGNS,'rect');const ha={x:cx-w-s*.15,y:cy-s*.75,width:2*w+s*.3,height:s*1.05,fill:'transparent'};for(const k in ha)hit.setAttribute(k,ha[k]);if(cls)hit.setAttribute('class',cls);host.append(hit);
@@ -485,8 +485,15 @@ const STD_ICON={fdc:['<rect x="-10" y="-6.5" width="20" height="13" rx="3" fill=
 function stdGlyph(d,host,kind,x,y,fs,label,cls){const g=STD_ICON[kind];if(!g)return false;const sc=fs*g[1];
   const doc=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg"><g transform="translate('+x+' '+y+') scale('+sc.toFixed(4)+')">'+g[0]+(label&&g[2]?g[2]:'')+'</g></svg>','image/svg+xml');
   const n=d.importNode(doc.documentElement.firstElementChild,true);if(cls)n.setAttribute('class',cls);host.append(n);return true}
-function iconInto(d,gi,kind,x,y,fs){const ic=ICONS[kind]||ICONS.other,s=fs*.82,w=s*Math.max(1,ic[2].length*.6);
+// Brady 12-22: NFPA 704 diamond for hazmat; a label like "3-4-2" or "3-4-2-W" fills in health / fire / instability / special
+function nfpaGlyph(d,host,x,y,fs,lab){const h=fs*.8,q=h/2,m=String(lab||'').match(/([0-4])\D+([0-4])\D+([0-4])(?:\D+([A-Za-z]{1,3}))?/),v=m?[m[2],m[3],m[1],m[4]||'']:['','','',''];
+  const C=[['#e0261b',0,-q],['#f2c500',q,0],['#1f5fbf',-q,0],['#fff',0,q]],sw=(fs*.05).toFixed(2);
+  C.forEach(([f,dx,dy],i)=>{const cx=x+dx,cy=y+dy,pg=d.createElementNS(SVGNS,'polygon');pg.setAttribute('points',`${cx},${cy-q} ${cx+q},${cy} ${cx},${cy+q} ${cx-q},${cy}`);pg.setAttribute('fill',f);pg.setAttribute('stroke','#111');pg.setAttribute('stroke-width',sw);host.append(pg);
+    if(v[i]){const t=d.createElementNS(SVGNS,'text');const a={x:cx,y:cy+q*.05,'text-anchor':'middle','dominant-baseline':'middle','font-size':(q*(v[i].length>1?.62:.95)).toFixed(2),'font-weight':'800',fill:'#111'};for(const k in a)t.setAttribute(k,a[k]);t.textContent=v[i].toUpperCase();host.append(t)}});
+  const o=d.createElementNS(SVGNS,'polygon');o.setAttribute('points',`${x},${y-h} ${x+h},${y} ${x},${y+h} ${x-h},${y}`);o.setAttribute('fill','none');o.setAttribute('stroke','#111');o.setAttribute('stroke-width',(fs*.08).toFixed(2));host.append(o)}
+function iconInto(d,gi,kind,x,y,fs,lab){const ic=ICONS[kind]||ICONS.other,s=fs*.82,w=s*Math.max(1,ic[2].length*.6);
   if(kind==='gate'){gateGlyph(d,gi,x,y,s*1.4);return}
+  if(kind==='nfpa'){nfpaGlyph(d,gi,x,y,fs,lab);return}
   if(stdGlyph(d,gi,kind,x,y,fs,true))return;
   const r=d.createElementNS(SVGNS,'rect');const ra={x:x-w/2,y:y-s/2,width:w,height:s,rx:s*.22,fill:ic[1],stroke:'#fff','stroke-width':(fs*.07).toFixed(2)};for(const k in ra)r.setAttribute(k,ra[k]);gi.append(r);
   const tt=d.createElementNS(SVGNS,'text');const ta={x,y:y+fs*.03,'text-anchor':'middle','dominant-baseline':'middle','font-size':(fs*.5).toFixed(2),'font-weight':'800',fill:'#fff'};for(const k in ta)tt.setAttribute(k,ta[k]);tt.textContent=ic[2];gi.append(tt)}
@@ -591,7 +598,7 @@ function drawUnits(d,units){
     let g=sv.querySelector(':scope>g.qu');if(!g){g=d.createElementNS(SVGNS,'g');g.setAttribute('class','qu');sv.append(g)}
     const fs=fsOf(sv);
     if(u.i){const ic=ICONS[u.i]||ICONS.other;const gi=d.createElementNS(SVGNS,'g');gi.setAttribute('data-qu',i);gi.setAttribute('style','cursor:pointer');
-      iconInto(d,gi,u.i,u.x,u.y,fs);if(u.r||(u.z&&u.z!==1))gi.setAttribute('transform',`translate(${u.x} ${u.y}) rotate(${u.r||0}) scale(${u.z||1}) translate(${-u.x} ${-u.y})`);
+      iconInto(d,gi,u.i,u.x,u.y,fs,u.t);if(u.r||(u.z&&u.z!==1))gi.setAttribute('transform',`translate(${u.x} ${u.y}) rotate(${u.r||0}) scale(${u.z||1}) translate(${-u.x} ${-u.y})`);
       gi.append(d.createElementNS(SVGNS,'title'));gi.lastChild.textContent=u.t?ic[0]+': '+u.t:ic[0];
       g.append(gi);return}
     const t=d.createElementNS(SVGNS,'text');const a={x:u.x,y:u.y,'text-anchor':'middle','dominant-baseline':'middle','font-size':fs.toFixed(2),'font-weight':'700',fill:'#0a7d32',stroke:'#fff','stroke-width':(fs*.25).toFixed(2),'paint-order':'stroke','data-qu':i,style:'cursor:pointer'};for(const k in a)t.setAttribute(k,a[k]);t.textContent=u.t;g.append(t)});
@@ -754,7 +761,7 @@ function icons3d(doc,units){const all=(units||[]).filter(u=>u.i);if(!all.length)
   let D;try{D=JSON.parse(s.slice(i,j))}catch{return}
   const L=all.filter(u=>u.m==null);
   if(L.length&&D.svg&&D.svg.map){const ms=mapSvg(doc),vb=((ms&&ms.getAttribute('viewBox'))||'0 0 400 400').split(/[\s,]+/).map(Number);let m='';
-    L.forEach(u=>{const g=doc.createElementNS(SVGNS,'g');iconInto(doc,g,u.i,u.x,u.y,Math.max(vb[2]||400,vb[3]||400)/60*(u.z||1));if(u.r)g.setAttribute('transform','rotate('+u.r+' '+u.x+' '+u.y+')');m+=g.outerHTML});
+    L.forEach(u=>{const g=doc.createElementNS(SVGNS,'g');iconInto(doc,g,u.i,u.x,u.y,Math.max(vb[2]||400,vb[3]||400)/60*(u.z||1),u.t);if(u.r)g.setAttribute('transform','rotate('+u.r+' '+u.x+' '+u.y+')');m+=g.outerHTML});
     const t=D.svg.map,e=t.lastIndexOf('</svg>');if(e>0)D.svg.map=t.slice(0,e)+m+t.slice(e)}
   if(L.length)D.glabels=(D.glabels||[]).concat(L.map(u=>{const ic=ICONS[u.i]||ICONS.other;return[(u.t?ic[0]+': '+u.t:ic[0]).toUpperCase().slice(0,40),u.x,u.y,9,Math.round(10*(u.z||1)*10)/10,ic[1]]}));
   // Brady 12-15: icons placed on a floor layout also show on that floor in 3D (drawn into the matching 3D floor texture)
@@ -767,7 +774,7 @@ function icons3d(doc,units){const all=(units||[]).filter(u=>u.i);if(!all.length)
       const w=words([...sv.querySelectorAll('text')].filter(t=>!t.closest('g.qu,g.qleg')).map(t=>t.textContent).join(' '));let best=0,ks=[];
       Object.entries(keyW).forEach(([k,kw])=>{const v=sim(w,kw);if(v>best+.001){best=v;ks=[k]}else if(Math.abs(v-best)<=.001)ks.push(k)});if(best<.6)return;
       const g=doc.createElementNS(SVGNS,'g');const vb=(sv.getAttribute('viewBox')||'0 0 400 400').split(/[\s,]+/).map(Number);const fs=Math.max(vb[2]||400,vb[3]||400)/28*(u.z||1);
-      iconInto(doc,g,u.i,u.x,u.y,fs);if(u.r)g.setAttribute('transform','rotate('+u.r+' '+u.x+' '+u.y+')');const m=g.outerHTML;ks.forEach(k=>add[k]=(add[k]||'')+m)});
+      iconInto(doc,g,u.i,u.x,u.y,fs,u.t);if(u.r)g.setAttribute('transform','rotate('+u.r+' '+u.x+' '+u.y+')');const m=g.outerHTML;ks.forEach(k=>add[k]=(add[k]||'')+m)});
     Object.entries(add).forEach(([k,m])=>{const t=D.svg[k],e=t.lastIndexOf('</svg>');if(e>0)D.svg[k]=t.slice(0,e)+m+t.slice(e)})}
   sc.textContent=s.slice(0,i)+JSON.stringify(D)+s.slice(j)}
 // Brady 12-11: section order Hazards, Search, Fire attack, Construction and roof, then Alarm investigation, Access and entry, Utilities (display time, every plan)
