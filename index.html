@@ -448,7 +448,7 @@ const SVGNS='http://www.w3.org/2000/svg';
 const mapSvg=d=>d.querySelector('.fig svg')||d.querySelector('svg');
 const placeable=d=>[...d.querySelectorAll('svg[viewBox]')].filter(v=>!v.classList.contains('narrow')&&!(v.parentElement&&v.parentElement.closest('svg'))&&!v.closest('[id^="v3"]')&&!(+v.getAttribute('width')>0&&+v.getAttribute('width')<60));
 function unitSvg(d,u){const ps=placeable(d);return u.m==null?mapSvg(d):ps[u.m]}
-const ICONS={knox:['Knox box','#f28c00','K'],lock:['Lock box','#f28c00','L'],fdc:['FDC','#c8102e','FDC'],riser:['Sprinkler riser','#c8102e','R'],facp:['Fire alarm panel','#c8102e','FA'],gas:['Gas shutoff','#d49a00','G'],elec:['Electric shutoff','#2f5d8a','E'],water:['Water shutoff','#1a7fc1','W'],gate:['Gate','#555','GT'],hyd:['Hydrant','#c8102e','H'],stair:['Stair','#555','S'],roof:['Roof access','#555','RA'],stand:['Standpipe','#c8102e','SP'],piv:['PIV','#c8102e','PIV'],rtu:['Rooftop unit','#6b4f2a','RTU'],fw:['Fire wall','#c8102e','FW'],haz:['Hazard','#c8102e','!'],elev:['Elevator','#555','EL'],nfpa:['NFPA 704 hazmat','#c8102e','704'],other:['Other','#0a7d32','•']};
+const ICONS={knox:['Knox box','#f28c00','K'],lock:['Lock box','#f28c00','L'],fdc:['FDC','#c8102e','FDC'],riser:['Sprinkler riser','#c8102e','R'],facp:['Fire alarm panel','#c8102e','FA'],gas:['Gas shutoff','#d49a00','G'],elec:['Electric shutoff','#2f5d8a','E'],water:['Water shutoff','#1a7fc1','W'],gate:['Gate','#555','GT'],hyd:['Hydrant','#c8102e','H'],stair:['Stair','#555','S'],roof:['Roof access','#555','RA'],stand:['Standpipe','#c8102e','SP'],piv:['PIV','#c8102e','PIV'],rtu:['Rooftop unit','#6b4f2a','RTU'],fw:['Fire wall','#c8102e','FW'],haz:['Hazard','#c8102e','!'],elev:['Elevator','#555','EL'],nfpa:['NFPA 704 hazmat','#c8102e','704'],dext:['Door (exterior)','#2a7d4f','D'],dint:['Door (interior)','#4aa3c8','D'],other:['Other','#0a7d32','•']};
 const ICON_OF=k=>{k=String(k||'').toLowerCase();return /knox/.test(k)?'knox':/lock ?box/.test(k)?'lock':/fdc|connection/.test(k)?'fdc':/riser|sprinkler/.test(k)?'riser':/alarm|facp|annunc/.test(k)?'facp':/gas/.test(k)?'gas':/electric|power|panel/.test(k)?'elec':/water/.test(k)?'water':/gate/.test(k)?'gate':/hydrant/.test(k)?'hyd':/standpipe/.test(k)?'stand':/\bpiv\b/.test(k)?'piv':/rooftop|rtu/.test(k)?'rtu':/fire wall|firewall/.test(k)?'fw':/roof access|ladder|hatch/.test(k)?'roof':/elevator/.test(k)?'elev':/nfpa|704|hazmat|placard/.test(k)?'nfpa':/stair/.test(k)?'stair':/hazard|haz/.test(k)?'haz':null};
 // Brady 12-11: the gate icon is a bar with small "GATE" text above it
 function gateGlyph(d,host,cx,cy,s,cls){const w=s*.85,P=`M${cx-w},${cy}H${cx+w}`;
@@ -500,6 +500,12 @@ function nfpaGlyph(d,host,x,y,fs,lab){const h=fs*.8,q=h/2,m=String(lab||'').matc
 function iconInto(d,gi,kind,x,y,fs,lab){const ic=ICONS[kind]||ICONS.other,s=fs*.82,w=s*Math.max(1,ic[2].length*.6);
   if(kind==='gate'){gateGlyph(d,gi,x,y,s*1.4);return}
   if(kind==='nfpa'){nfpaGlyph(d,gi,x,y,fs,lab);return}
+  // Brady 12-22: doors match the plan symbols: green dot (exterior, site map) and blue swing (interior, floor layouts)
+  if(kind==='dext'||kind==='dint'){const R=fs*(kind==='dint'?.7:.34),mk=(t,a)=>{const e=d.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);gi.append(e)};
+    mk('rect',{x:x-fs*.45,y:y-fs*.45,width:fs*.9,height:fs*.9,fill:'transparent'});
+    if(kind==='dext')mk('circle',{cx:x,cy:y,r:R,fill:'#2a7d4f',stroke:'#fff','stroke-width':(R*.25).toFixed(2)});
+    else{const hx=x+R/2,hy=y+R/2;mk('path',{d:`M${hx} ${hy-R}A${R} ${R} 0 0 0 ${hx-R} ${hy}L${hx} ${hy}`,fill:'none',stroke:'#4aa3c8','stroke-width':(R*.15).toFixed(2),'stroke-linecap':'round','stroke-linejoin':'round'})}
+    return}
   if(stdGlyph(d,gi,kind,x,y,fs,true))return;
   const r=d.createElementNS(SVGNS,'rect');const ra={x:x-w/2,y:y-s/2,width:w,height:s,rx:s*.22,fill:ic[1],stroke:'#fff','stroke-width':(fs*.07).toFixed(2)};for(const k in ra)r.setAttribute(k,ra[k]);gi.append(r);
   const tt=d.createElementNS(SVGNS,'text');const ta={x,y:y+fs*.03,'text-anchor':'middle','dominant-baseline':'middle','font-size':(fs*.5).toFixed(2),'font-weight':'800',fill:'#fff'};for(const k in ta)tt.setAttribute(k,ta[k]);tt.textContent=ic[2];gi.append(tt)}
