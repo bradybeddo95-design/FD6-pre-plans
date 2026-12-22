@@ -594,6 +594,7 @@ function init(){
     const h=new T.Group();h.position.set(-1.5,0,0);h.rotation.y=-.75;const lf=new T.Mesh(new T.BoxGeometry(3,7,.16),IDL);lf.position.set(1.5,3.5,0);h.add(lf);g.add(h);
     o.G.add(g);o.plans.push(g);});}
   function vis(o,f){ // f = floor to open (0 = closed)
+    o.floors.forEach(fl=>{fl.m.renderOrder=0;});
     o.floors.forEach((fl,i)=>{const on=!f||(!o.b.xf&&i+1<f);fl.m.visible=on;fl.e.visible=!fl.op&&(on||i+1===f||(!!o.b.xf&&!!f));});(o.tag||[]).forEach(([m,t])=>{m.visible=!f||f>=t;});
     if(o.roof)o.roof.visible=!f;if(o.roof&&o.fr&&o.fr.ghost){o.roof.material.opacity=1;o.roof.material.transparent=false;o.roof.material.depthWrite=true;}(o.tops||[]).forEach(m=>m.visible=!f);
     o.lv.forEach((parts,k)=>parts.forEach(p=>{p.visible=!f||k<f;})); // stairs rising from the open floor stay visible (Brady 2026-12-09)
@@ -602,7 +603,7 @@ function init(){
     // partial upper floor / mezzanine (Brady 12-15): the floor below shows through the open part
     const drawP=f=>(o.b.plans||[]).filter(p=>p.f===f).forEach(p=>{const r=p.r||o.b.b;const yy=(p.ya!=null?p.ya:(f-1)*o.b.h+(p.y||0))+0.4;let m;if(o.b.poly&&(!p.r||p.clip)){m=new T.Mesh(polyPlane((o.b.fp&&o.b.fp[f])||o.b.poly,r),pmat(p,f,o.b));m.position.y=yy;}else{m=new T.Mesh(new T.PlaneGeometry((r[1]-r[0])*KF,(r[3]-r[2])*KF),pmat(p,f,o.b));m.rotation.x=-Math.PI/2;m.position.set(X((r[0]+r[1])/2),yy,Z((r[2]+r[3])/2));}o.G.add(m);o.plans.push(m);DI(o,p,yy);});
     o._gb=null;const pf=f>=2&&(o.b.plans||[]).some(p=>p.f===f&&(p.part||o.b.xf));if(pf){const lo=o.floors[f-2];if(lo){lo.m.visible=!!o.b.gb;if(o.b.gb)o._gb=lo;lo.e.visible=!lo.op;}} // gb (Brady 12-15, 2811): floor below stays as a see-through block
-    if(f){drawP(f);if(pf)drawP(f-1);}
+    if(f){drawP(f);o.plans.forEach(m=>{m.renderOrder=3;});if(pf)drawP(f-1);}
     o.lab.position.set(X((o.b.b[0]+o.b.b[1])/2),o.y0+(f?(o.b.fy?o.b.fy[f-1]:(f-1)*o.b.h)+12:o.top+16),Z(f?o.b.b[2]-14/KF:(o.b.b[2]+o.b.b[3])/2));
   }
   function fade(o,a){const tr=m=>{m.material.transparent=!!m.isSprite||a<1||!!(o.b.ghost&&o.floors.some(f=>f.m===m));m.material.opacity=a;};
@@ -614,7 +615,7 @@ function init(){
   function select(id,f){
     const pv=sel;sel=id?{id,f}:null;
     const roof=f==='roof',ids=id?grpOf(id):[];
-    Object.values(B).forEach(o=>{const on=ids.includes(o.id);vis(o,on&&opens(o)&&!roof?f:0);fade(o,!id||on?1:.3);});Object.values(B).forEach(o=>{if(o._gb){const mm=o._gb.m.material;mm.transparent=true;mm.opacity=o.b.gb;mm.depthWrite=false;}});
+    Object.values(B).forEach(o=>{const on=ids.includes(o.id);vis(o,on&&opens(o)&&!roof?f:0);fade(o,!id||on?1:.3);});Object.values(B).forEach(o=>{if(o._gb){const mm=o._gb.m.material;o._gb.m.renderOrder=1;mm.transparent=true;mm.opacity=o.b.gb;mm.depthWrite=false;}});
     GLB.forEach(([s,bid])=>{if(String(bid).startsWith('R:')){s.visible=roof&&ids.includes(bid.slice(2));return;}s.visible=!(ids.includes(bid)&&f&&!roof);});
     if(roof)ids.forEach(gid=>{const o=B[gid],fr=framing(o);if(fr){if(o.roof){if(fr.ghost){o.roof.visible=true;o.roof.material.transparent=true;o.roof.material.opacity=(o.b.rf&&o.b.rf.go)||.13;o.roof.material.depthWrite=false;}else o.roof.visible=false;}fr.l.visible=true;fr.deck.visible=true;fr.bm.visible=true;if(fr.ghost){o.floors.forEach(fl=>{fl.m.material.transparent=true;fl.m.material.opacity=.3;});/* 12-15 Brady: rooftop units stay solid on the roof in Roof view */}}});
     const p=$('v3p');if(!id){p.hidden=true;return;}
