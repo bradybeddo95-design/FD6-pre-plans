@@ -1341,11 +1341,18 @@ function full(){drawParcels();drawLabels();drawPins()}
 function px(){const r=svg.getBoundingClientRect();return VB.w/(r.width||800)}
 const LOC_Z=2.5;const PLBL_Z=2.5;// plan address labels show from the same zoom as local streets
 // screen px per map unit (~11 m) before local streets show
+// where a plan's address goes: the middle of its lots; plans that share a lot, and lots too small to read, use the point below their mark
+function plblAt(p,s,all){const [px0,py0]=P(p.lon,p.lat),below=[px0,py0+13*s];if(!PAR||!PAR.n)return below;const mine=all.filter(([id])=>id===p.id).map(([,i])=>i);
+  if(!mine.length||all.some(([id,i])=>id!==p.id&&mine.includes(i)))return below;
+  const mid=l=>{const b=[1e9,1e9,-1e9,-1e9];for(const i of l){const q=PAR.bb[i];b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[2]);b[3]=Math.max(b[3],q[3])}return[(b[0]+b[2])/2,(b[1]+b[3])/2,Math.max(b[2]-b[0],b[3]-b[1])]};
+  const on=c=>mine.some(i=>inParcel(i,c[0],c[1]));
+  for(const c of [mid(mine),...mine.map(i=>mid([i]))])if(on(c))return c[2]<14*s?[c[0],c[1]+13*s]:[c[0],c[1]];
+  return on([px0,py0])?[px0,py0]:below}
 function drawLabels(){
   const s=px();const g=$('#gLab');if(!g)return;const placed=[];let out='';
   const fs=13*s;const z=1/s;// screen px per unit
   // Brady 12-22: zoomed in, each lot with a plan shows that plan's address (placed first so street names give way)
-  if(z>=PLBL_Z)for(const p of S.plans){if(typeof p.lat!=='number'||typeof p.lon!=='number')continue;const [x,y0]=P(p.lon,p.lat);const y=y0+13*s;
+  const lots=z>=PLBL_Z?planLots():[];if(z>=PLBL_Z)for(const p of S.plans){if(typeof p.lat!=='number'||typeof p.lon!=='number')continue;const [x,y]=plblAt(p,s,lots);
     if(x<VB.x||x>VB.x+VB.w||y<VB.y||y>VB.y+VB.h)continue;const t=String(p.address||p.name||'').split(',')[0].trim();if(!t)continue;
     const hw=t.length*3.5*s+3*s,hh=8*s,box=[x-hw,y-hh,x+hw,y+hh];if(placed.some(q=>!(box[2]<q[0]||box[0]>q[2]||box[3]<q[1]||box[1]>q[3])))continue;placed.push(box);
     out+=`<text x="${x}" y="${y}" font-size="${12*s}" text-anchor="middle" dominant-baseline="middle" class="plbl" stroke-width="${3.5*s}" paint-order="stroke" font-weight="700" data-pl="${esc(p.id)}">${esc(t)}</text>`}
