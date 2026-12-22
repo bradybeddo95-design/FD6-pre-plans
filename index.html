@@ -108,7 +108,7 @@ details>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
 .dlg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:16px;z-index:10}
 .dlg .card{width:min(560px,100%);max-height:92vh;overflow:auto}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:20;font-weight:600;max-width:90vw}
-.rl{fill:none;stroke:var(--road);stroke-width:1px;opacity:.8}.mapwrap.sat .rl{opacity:.45}.lbll{font-weight:400}.d6{fill:none;stroke:var(--red);stroke-width:2.5px;stroke-dasharray:8 5}.rh,.ra{fill:none}.rh{stroke:var(--hwy)}.ra{stroke:var(--road)}.lbl{fill:var(--mut);stroke:light-dark(#fff,#232323)}.stb{fill:light-dark(#222,#ddd)}.stt{fill:light-dark(#fff,#111)}.pinl{fill:var(--ink);stroke:light-dark(#fff,#232323)}
+.rl{fill:none;stroke:var(--road);stroke-width:1px;opacity:.8}.mapwrap.sat .rl{opacity:.45}.lbll{font-weight:400}.d6{fill:none;stroke:var(--red);stroke-width:2.5px;stroke-dasharray:8 5}.rh,.ra{fill:none}.rh{stroke:var(--hwy)}.ra{stroke:var(--road)}.lbl{fill:var(--mut);stroke:light-dark(#fff,#232323)}.plbl{fill:light-dark(#111,#f2f2f2);stroke:light-dark(#fff,#1b1b1b);pointer-events:none}.stb{fill:light-dark(#222,#ddd)}.stt{fill:light-dark(#fff,#111)}.pinl{fill:var(--ink);stroke:light-dark(#fff,#232323)}
 .banner{background:light-dark(#fff3cd,#3a2f0b);border-bottom:1px solid var(--line);padding:8px max(4vw,16px);font-size:15px}
 @media(max-width:600px){.qrow{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.item,.btn{transition:background .15s}}
@@ -1339,10 +1339,16 @@ let raf=0,idle=0,RV=null;function setVB(){svg.setAttribute('viewBox',`${VB.x} ${
   if(!RV)raf=requestAnimationFrame(full);else idle=setTimeout(()=>{raf=requestAnimationFrame(full)},120)}
 function full(){drawParcels();drawLabels();drawPins()}
 function px(){const r=svg.getBoundingClientRect();return VB.w/(r.width||800)}
-const LOC_Z=2.5;// screen px per map unit (~11 m) before local streets show
+const LOC_Z=2.5;const PLBL_Z=2.5;// plan address labels show from the same zoom as local streets
+// screen px per map unit (~11 m) before local streets show
 function drawLabels(){
   const s=px();const g=$('#gLab');if(!g)return;const placed=[];let out='';
   const fs=13*s;const z=1/s;// screen px per unit
+  // Brady 12-22: zoomed in, each lot with a plan shows that plan's address (placed first so street names give way)
+  if(z>=PLBL_Z)for(const p of S.plans){if(typeof p.lat!=='number'||typeof p.lon!=='number')continue;const [x,y0]=P(p.lon,p.lat);const y=y0+13*s;
+    if(x<VB.x||x>VB.x+VB.w||y<VB.y||y>VB.y+VB.h)continue;const t=String(p.address||p.name||'').split(',')[0].trim();if(!t)continue;
+    const hw=t.length*3.5*s+3*s,hh=8*s,box=[x-hw,y-hh,x+hw,y+hh];if(placed.some(q=>!(box[2]<q[0]||box[0]>q[2]||box[3]<q[1]||box[1]>q[3])))continue;placed.push(box);
+    out+=`<text x="${x}" y="${y}" font-size="${12*s}" text-anchor="middle" dominant-baseline="middle" class="plbl" stroke-width="${3.5*s}" paint-order="stroke" font-weight="700" data-pl="${esc(p.id)}">${esc(t)}</text>`}
   const show=S.base.roads.filter(r=>r.c===9||r.c===4||r.c===15||(r.c===11&&z>.6));
   for(const r of show){let best=null,bl=0;for(const p of r.p){for(let i=1;i<p.length;i++){const a=P(...p[i-1]),b=P(...p[i]);const l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>bl){bl=l;best=[a,b]}}}
     const name=r.n.replace(/ (NB|SB|EB|WB)$/,'');if(!best||bl*z<name.length*7.5)continue;
