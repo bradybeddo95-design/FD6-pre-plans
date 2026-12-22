@@ -555,7 +555,7 @@ function dragUnit(d,sv,gu,e,id){const idx=+gu.getAttribute('data-qu');e.preventD
   const P=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;return q.matrixTransform(sv.getScreenCTM().inverse())};
   const a=P(e),sx=e.clientX,sy=e.clientY,t0=gu.getAttribute('transform')||'';let ddx=0,ddy=0,moved=false;try{sv.setPointerCapture(e.pointerId)}catch{}
   const mv=m=>{m.preventDefault();if(!moved&&Math.hypot(m.clientX-sx,m.clientY-sy)<5)return;moved=true;const b=P(m);ddx=b.x-a.x;ddy=b.y-a.y;gu.setAttribute('transform',`translate(${ddx} ${ddy}) `+t0)};
-  const up=async()=>{sv.removeEventListener('pointermove',mv);sv.removeEventListener('pointerup',up);sv.removeEventListener('pointercancel',up);if(!moved)return;d._pvT=Date.now();
+  const up=async()=>{sv.removeEventListener('pointermove',mv);sv.removeEventListener('pointerup',up);sv.removeEventListener('pointercancel',up);if(!moved){d._tapQu={idx,t:Date.now()};return}d._pvT=Date.now();
     const p=S.plans.find(x=>x.id===id);if(!p)return;const q=structuredClone(p.quick||{});const u=q.units||[];if(!u[idx])return;
     u[idx].x=Math.round((u[idx].x+ddx)*10)/10;u[idx].y=Math.round((u[idx].y+ddy)*10)/10;Object.assign(u[idx],stamp());if(await saveF(id,{quick:q}))toast('Moved')};
   sv.addEventListener('pointermove',mv);sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up)}
@@ -607,7 +607,7 @@ function drawUnits(d,units){
       iconInto(d,gi,u.i,u.x,u.y,fs,u.t);if(u.r||(u.z&&u.z!==1))gi.setAttribute('transform',`translate(${u.x} ${u.y}) rotate(${u.r||0}) scale(${u.z||1}) translate(${-u.x} ${-u.y})`);
       gi.append(d.createElementNS(SVGNS,'title'));gi.lastChild.textContent=u.t?ic[0]+': '+u.t:ic[0];
       g.append(gi);return}
-    const t=d.createElementNS(SVGNS,'text');const a={x:u.x,y:u.y,'text-anchor':'middle','dominant-baseline':'middle','font-size':fs.toFixed(2),'font-weight':'700',fill:'#0a7d32',stroke:'#fff','stroke-width':(fs*.25).toFixed(2),'paint-order':'stroke','data-qu':i,style:'cursor:pointer'};for(const k in a)t.setAttribute(k,a[k]);t.textContent=u.t;g.append(t)});
+    const t=d.createElementNS(SVGNS,'text');const a={x:u.x,y:u.y,'text-anchor':'middle','dominant-baseline':'middle','font-size':fs.toFixed(2),'font-weight':'700',fill:'#111',stroke:'#fff','stroke-width':(fs*.25).toFixed(2),'paint-order':'stroke','data-qu':i,style:'cursor:pointer'};for(const k in a)t.setAttribute(k,a[k]);if(u.r||(u.z&&u.z!==1))t.setAttribute('transform',`translate(${u.x} ${u.y}) rotate(${u.r||0}) scale(${u.z||1}) translate(${-u.x} ${-u.y})`);t.textContent=u.t;g.append(t)});
 }
 /* ---------- unit lines (Brady 12-12): erase or draw wall lines on floor layouts; q.walls=[{a:'add'|'del',m?,w?,x1,y1,x2,y2,c?,s?,who,date}] ---------- */
 const SHP=/^(rect|polygon|polyline|line|path)$/i;
@@ -1145,7 +1145,9 @@ function armPlace(fr,id){
     if(e.target.closest&&e.target.closest('.b3d'))return;
     if((e.target.closest&&e.target.closest('.qprev'))||Date.now()-(d._pvT||0)<400){e.preventDefault();e.stopPropagation();return}
     e.preventDefault();e.stopPropagation();
-    const hit=e.target.closest&&e.target.closest('[data-qu]');const idx=hit?+hit.getAttribute('data-qu'):null;
+    const hit=e.target.closest&&e.target.closest('[data-qu]');let idx=hit?+hit.getAttribute('data-qu'):null;
+    // a tap on a unit number or placed icon in Icons mode: pointer capture makes the click land on the svg (Brady 12-22: edit them with the icon button)
+    if(idx==null&&d._tapQu&&Date.now()-d._tapQu.t<800)idx=d._tapQu.idx;d._tapQu=null;
     const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const at=pt.matrixTransform(sv.getScreenCTM().inverse());
     const mi=placeable(d).indexOf(sv);const isMain=sv===mapSvg(d);
     d.querySelectorAll('.qpop,g.qprev').forEach(x=>x.remove());
@@ -1155,7 +1157,7 @@ function armPlace(fr,id){
       const q=structuredClone(p.quick||{});q.units=u;saveF(id,{quick:q}).then(ok=>{if(ok)toast('Moved')});return}
     const cur=idx!=null?((p.quick||{}).units||[])[idx]:null;
     const box=d.createElement('div');box.className='qpop';const icon=cur?!!cur.i:S.qu==='icon';
-    box.innerHTML=(icon?'<select aria-label="Icon">'+Object.entries(ICONS).sort((x,y)=>x[0]==='other'?1:y[0]==='other'?-1:x[1][0].localeCompare(y[1][0])).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select><input aria-label="Label (optional)" placeholder="Label (optional)"><span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span>':'<input aria-label="Unit number" placeholder="Unit # or range">')+'<button class="ok">Save</button>'+(cur?'<button data-mv>Move</button><button data-rm>Remove</button>':'')+'<button data-x>Cancel</button>';
+    box.innerHTML=(icon?'<select aria-label="Icon">'+Object.entries(ICONS).sort((x,y)=>x[0]==='other'?1:y[0]==='other'?-1:x[1][0].localeCompare(y[1][0])).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select><input aria-label="Label (optional)" placeholder="Label (optional)"><span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span>':'<input aria-label="Unit number" placeholder="Unit # or range"><span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span>')+'<button class="ok">Save</button>'+(cur?'<button data-mv>Move</button><button data-rm>Remove</button>':'')+'<button data-x>Cancel</button>';
     const inp=box.querySelector('input'),sel=box.querySelector('select');inp.value=cur?(cur.t||''):'';if(sel)sel.value=cur&&cur.i?cur.i:(S.qi||'knox');
     const W=d.documentElement.clientWidth;box.style.left=Math.max(4,Math.min(e.pageX-20,W-330))+'px';box.style.top=(e.pageY+14)+'px';
     d.body.append(box);inp.focus();
@@ -1163,19 +1165,19 @@ function armPlace(fr,id){
     const cls=()=>{box.remove();d.querySelectorAll('g.qprev').forEach(x=>x.remove());if(cur&&rz.el){if(rz.t0)rz.el.setAttribute('transform',rz.t0);else rz.el.removeAttribute('transform')}};
     // rotate / resize an icon before saving (Brady 12-11)
     const rz={r:cur?(cur.r||0):0,z:cur?(cur.z||1):1,f:null,el:null,t0:null};
-    if(cur&&icon){rz.el=sv.querySelector('[data-qu="'+idx+'"]');rz.t0=rz.el?rz.el.getAttribute('transform'):null;rz.f=()=>{if(rz.el)rz.el.setAttribute('transform',`translate(${cur.x} ${cur.y}) rotate(${rz.r}) scale(${rz.z}) translate(${-cur.x} ${-cur.y})`)}}
+    if(cur){rz.el=sv.querySelector('[data-qu="'+idx+'"]');rz.t0=rz.el?rz.el.getAttribute('transform'):null;rz.f=()=>{if(rz.el)rz.el.setAttribute('transform',`translate(${cur.x} ${cur.y}) rotate(${rz.r}) scale(${rz.z}) translate(${-cur.x} ${-cur.y})`)}}
     [['rl',()=>rz.r=(rz.r-15)%360],['rr',()=>rz.r=(rz.r+15)%360],['zm',()=>rz.z=Math.max(.5,Math.round((rz.z-.25)*100)/100)],['zp',()=>rz.z=Math.min(3,Math.round((rz.z+.25)*100)/100)]].forEach(([k,f])=>{const b=box.querySelector('[data-'+k+']');if(b)b.onclick=ev=>{ev.preventDefault();f();if(rz.f)rz.f()}});
     if(!cur){const fs=fsOf(sv);const pv=d.createElementNS(SVGNS,'g');pv.setAttribute('class','qprev');pv.setAttribute('style','cursor:grab;touch-action:none');
       const pos=()=>pv.setAttribute('transform','translate('+at.x+' '+at.y+') rotate('+rz.r+') scale('+rz.z+')');rz.f=pos;
       const paint=()=>{pv.replaceChildren();const c=d.createElementNS(SVGNS,'circle');const ca={r:(fs*1.25).toFixed(2),fill:'rgba(31,95,191,.18)',stroke:'#1f5fbf','stroke-width':(fs*.14).toFixed(2),'stroke-dasharray':(fs*.35).toFixed(2)};for(const k in ca)c.setAttribute(k,ca[k]);pv.append(c);
-        if(icon)iconInto(d,pv,sel.value,0,0,fs);else{const tx=d.createElementNS(SVGNS,'text');const ta={'text-anchor':'middle','dominant-baseline':'middle','font-size':fs.toFixed(2),'font-weight':'700',fill:'#0a7d32',stroke:'#fff','stroke-width':(fs*.25).toFixed(2),'paint-order':'stroke'};for(const k in ta)tx.setAttribute(k,ta[k]);tx.textContent=inp.value.trim()||'#';pv.append(tx)}};
+        if(icon)iconInto(d,pv,sel.value,0,0,fs);else{const tx=d.createElementNS(SVGNS,'text');const ta={'text-anchor':'middle','dominant-baseline':'middle','font-size':fs.toFixed(2),'font-weight':'700',fill:'#111',stroke:'#fff','stroke-width':(fs*.25).toFixed(2),'paint-order':'stroke'};for(const k in ta)tx.setAttribute(k,ta[k]);tx.textContent=inp.value.trim()||'#';pv.append(tx)}};
       paint();pos();sv.append(pv);if(sel)sel.addEventListener('change',paint);if(!icon)inp.addEventListener('input',paint);
       pv.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();try{pv.setPointerCapture(ev.pointerId)}catch{}pv.style.cursor='grabbing';
         const mvF=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;const a2=q.matrixTransform(sv.getScreenCTM().inverse());at.x=a2.x;at.y=a2.y;pos()};
         const up=()=>{pv.removeEventListener('pointermove',mvF);pv.removeEventListener('pointerup',up);pv.removeEventListener('pointercancel',up);pv.style.cursor='grab';d._pvT=Date.now()};
         pv.addEventListener('pointermove',mvF);pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up)})}
     const done=async(units,msg)=>{cls();const q=structuredClone(p.quick||{});q.units=units;if(await saveF(id,{quick:q}))toast(msg)};
-    const ok=()=>{const t=inp.value.trim();if(!t&&!icon){cls();return}const u=structuredClone((p.quick||{}).units||[]);const extra=icon?{i:sel.value,r:rz.r,z:rz.z,...stamp()}:{};if(icon)S.qi=sel.value;
+    const ok=()=>{const t=inp.value.trim();if(!t&&!icon){cls();return}const u=structuredClone((p.quick||{}).units||[]);const extra=icon?{i:sel.value,r:rz.r,z:rz.z,...stamp()}:{r:rz.r,z:rz.z,...stamp()};if(icon)S.qi=sel.value;
       if(cur)u[idx]={...u[idx],t,...extra};else{const n={x:Math.round(at.x*10)/10,y:Math.round(at.y*10)/10,t,...extra};if(!isMain){n.m=mi;n.w=(sv.getAttribute('aria-label')||'').slice(0,60)}u.push(n)}done(u,icon?(cur?'Icon changed':'Icon placed'):(cur?'Unit number changed':'Unit number added'))};
     box.querySelector('.ok').onclick=ok;inp.onkeydown=k=>{if(k.key==='Enter')ok();if(k.key==='Escape')cls()};
     box.querySelector('[data-x]').onclick=cls;
