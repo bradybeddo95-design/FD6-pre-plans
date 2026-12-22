@@ -187,7 +187,7 @@ async function save(id,data){try{await S.db.collection('plans').doc(id).update({
 function o3dCover(){if(document.getElementById('o3d'))return;const c=document.createElement('div');c.id='o3d';c.setAttribute('role','status');c.style.cssText='position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:#1f2a36;color:#fff;font:600 18px/1.4 Barlow,system-ui,sans-serif';c.textContent='Opening 3D model…';document.body.append(c);
   let dt=0;const done=()=>{c.remove();removeEventListener('message',on)};const on=e=>{if(e.data&&e.data.prefire3d===true){clearTimeout(dt);dt=setTimeout(done,1500)}};addEventListener('message',on);setTimeout(done,20000)}
 function view(){let h=location.hash.slice(1);if(h.startsWith('td-')){S.open3d=h.slice(3);S.o3dT=Date.now();o3dCover();h='plan-'+S.open3d;try{history.replaceState(null,'','#'+h)}catch{}}if(h.startsWith('plan-'))return'plan';return['library','map'].includes(h)?h:'library'}
-addEventListener('hashchange',()=>{S.qe=false;render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{S.qe=false;S._lastPlan=null;render();scrollTo(0,0)});
 document.addEventListener('click',e=>{if(e.target.closest('#newBtn'))openNew();if(e.target.closest('#autoBtn'))toggleAuto();if(e.target.closest('#qref'))refreshQueue()});
 /* Automatic first drafts (Brady 12-17): an hourly scheduled task keeps 3 auto builds going; auto/state.paused stops new starts. A pause left on clears at the 04:00 PT run. */
 function autoCard(){if(S.admin!==true)return '';const st=(S.auto||{}).state||{};const n=S.plans.filter(p=>/Auto first draft/.test(p.requestNotes||'')&&(p.status==='building'||p.status==='requested')).length;
@@ -686,7 +686,7 @@ function armWall(fr,id){
     pop(e,'<button class="ok" data-k="y">Save line</button><button data-k="x">Cancel</button>',k=>{if(k!=='y'){clear();return}
       W.push(where({a:'add',x1:r1(a[0]),y1:r1(a[1]),x2:r1(b[0]),y2:r1(b[1]),s:Math.min(sw,1.2),...stamp()}));save(W,'Line added')})};
   ps.forEach(v=>v.addEventListener('click',d._qw,true));
-  const first=ps.find(v=>v!==mapSvg(d))||ps[0];if(first)first.scrollIntoView({block:'center',behavior:'smooth'});
+  const first=ps.find(v=>v!==mapSvg(d))||ps[0];if(first&&d._armW!=='wall'){d._armW='wall';first.scrollIntoView({block:'center',behavior:'smooth'})}
 }
 /* ---------- direct text edits (q.text = {e:[{k,h,del?}], a:[{id,a,u,h}]}) ---------- */
 const EDSEL='li,p,td,.quick>div>b,.quick>div>span:not(.k)';
@@ -924,6 +924,7 @@ async function renderPlan(){
   const sig=JSON.stringify([sp,S.qe,S.te,S.changes.filter(c=>c.plan===id),repOld(p)]);
   if(shown===sig&&m.querySelector('.phead')){const fr=$('#fr'),uj=JSON.stringify([(p.quick||{}).units||[],(p.quick||{}).walls||[],(p.quick||{}).moves||[]]);if(fr&&fr._u!==uj){fr._u=uj;try{drawUnits(fr.contentDocument,(p.quick||{}).units);drawWalls(fr.contentDocument,(p.quick||{}).walls);drawMoves(fr.contentDocument,(p.quick||{}).moves)}catch{}if(S.qe&&S.qu)armPlace(fr,p.id);if(S.qe&&S.planHtml[p.file])renderQE(p,S.planHtml[p.file])}return}
   shown=sig;
+  const keepY=!S._noKeep&&S._lastPlan===id?scrollY:null;S._noKeep=false;S._lastPlan=id;
   const html=await getHtml(p);
   if(location.hash.slice(6)!==id)return;
   const pc=S.changes.filter(c=>c.plan===id&&c.status!=='done');
@@ -940,7 +941,7 @@ async function renderPlan(){
   <div id="qe"></div>
   <div class="pmeta">${repOld(p)?'<div style="margin-top:4px">'+REPCK+'</div>':''}${p.updatedAt?`<div class="small mut" style="margin-top:4px">Last modified ${fmtDT(p.updatedAt)}${byWho(p)}</div>`:''}</div>`;
   const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
-  on('#qeb',()=>{S.qe=!S.qe;S.qu=false;S.te=false;S.qtab=null;renderPlan().then(()=>{const b=$('#qeb');if(b)setTimeout(()=>b.scrollIntoView({block:'start',behavior:'smooth'}),400)})});
+  on('#qeb',()=>{S._noKeep=true;S.qe=!S.qe;S.qu=false;S.te=false;S.qtab=null;renderPlan().then(()=>{const b=$('#qeb');if(b)setTimeout(()=>b.scrollIntoView({block:'start',behavior:'smooth'}),400)})});
   on('#chb',()=>openChange(p));
   on('#prb',()=>openPrint(p,html));
   const now=()=>new Date().toISOString();
@@ -955,7 +956,7 @@ async function renderPlan(){
   if(html){
     const fr=$('#fr');
     fr._u=JSON.stringify([(p.quick||{}).units||[],(p.quick||{}).walls||[],(p.quick||{}).moves||[]]);
-    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);jumpBar(fr);armPinch(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body)}catch{fr.style.height='85vh'}};
+    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(keepY!=null){d._armQu=S.qu;d._armW=S.qu}if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);jumpBar(fr);armPinch(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body);if(keepY!=null){scrollTo(0,keepY);requestAnimationFrame(()=>scrollTo(0,keepY))}}catch{fr.style.height='85vh'}};
     fr.srcdoc=applyQuick(html,p.quick,p.status==='complete');
     {const pz=()=>{try{return fr.contentWindow.__pz}catch{return null}};const lab=()=>{const z=pz();$('#pzr').textContent=Math.round((z?z.get():1)*100)+'%'};
       on('#pzo',()=>{const z=pz();if(z){z.set(z.get()/1.25);lab()}});on('#pzi',()=>{const z=pz();if(z){z.set(z.get()*1.25);lab()}});on('#pzr',()=>{const z=pz();if(z){z.set(1);lab()}});
@@ -1185,7 +1186,7 @@ function armPlace(fr,id){
     const rm=box.querySelector('[data-rm]');if(rm)rm.onclick=()=>{const u=structuredClone((p.quick||{}).units||[]);u.splice(idx,1);done(u,icon?'Icon removed':'Unit number removed')};
   };
   ps.forEach(v=>v.addEventListener('click',d._qh,true));
-  mapSvg(d).scrollIntoView({block:'center',behavior:'smooth'});
+  if(d._armQu!==S.qu){d._armQu=S.qu;mapSvg(d).scrollIntoView({block:'center',behavior:'smooth'})}
 }
 // Quick edit tabs (Brady 12-18 20:48): a button bar at the top; only the picked section shows (S.qtab)
 const QE_TAB={'Edit text':'Text','Upload a photo or drawing':'Photo','Add field information':'Field info','Add unit number':'Unit #','Icon management':'Icons','Unit lines':'Lines','Recommend delete':'Delete?'};
@@ -1235,7 +1236,7 @@ function renderQE(p,html){
   qeTabs(box);
   const commit=async msg=>{if(await saveF(p.id,{quick:q}))toast(msg)};
   {const b=box.querySelector('#qrd');if(b)b.onclick=async()=>{const v=await askDel(q.rdel&&q.rdel.why);if(!v)return;q.rdel={why:v,...stamp()};commit('Recommended for deletion')};const w=box.querySelector('#qrdw');if(w)w.onclick=()=>{delete q.rdel;commit('Recommendation withdrawn')};}
-  {const b=box.querySelector('#etb');if(b)b.onclick=()=>{S.te=p.id;S.qe=false;S.qu=false;shown='';renderPlan().then(()=>{const t=$('.tesp');if(t)t.scrollIntoView({block:'start'})})};const r=box.querySelector('#etr');if(r)r.onclick=()=>{delete q.text;commit('Text edits removed')};}
+  {const b=box.querySelector('#etb');if(b)b.onclick=()=>{S._noKeep=true;S.te=p.id;S.qe=false;S.qu=false;shown='';renderPlan().then(()=>{const t=$('.tesp');if(t)t.scrollIntoView({block:'start'})})};const r=box.querySelector('#etr');if(r)r.onclick=()=>{delete q.text;commit('Text edits removed')};}
   const shrink=f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||f),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u});
   const ASK={'Roof construction':'Describe the roof construction: framing type (wood trusses, I-joists, sawn joists, glulam beams, open-web steel bar joists, purlins, etc.), member size, spacing (o.c.), span direction, pitch, deck/sheathing, and anything a crew venting or operating on this roof should know (lightweight members, solar, heavy units).',
     'Unit numbers':'List the unit/suite/space numbering shown: which numbers are in which building, floor, wing or row, and the order they run (e.g. "Bldg C floor 2: 201–210, west to east").',
