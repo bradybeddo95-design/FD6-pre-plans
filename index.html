@@ -737,6 +737,14 @@ function applyText(doc,t){if(!t)return;const by={};doc.querySelectorAll('[data-e
     const mk=slots.map(c=>{const m=doc.createComment('o');l.insertBefore(m,c);return m});mk.forEach((m,i)=>{l.insertBefore(all[i],m)});mk.forEach(m=>m.remove())});
 }
 // Brady 12-21: night view kept drawing text light while map/layout fills stayed light. Drawings always use the day palette (light-dark() vars resolve light) on a white card.
+// Brady 12-22: street names on maps run straight when the street is within 6 deg of N-S or E-W (page svgs + 3D textures)
+const ROADRX=/\b(St|Ave|Rd|Ct|Cir|Way|Dr|Pl|Ln|Blvd|Hwy|Highway|Loop|Ter|Pkwy|Street|Avenue|Road|Fwy)\b|^I-\d/;
+function snapAng(a){for(const k of [-180,-90,0,90,180])if(Math.abs(a-k)<6&&a!==k)return Math.abs(k)===180?0:k;return null}
+function roadSnap(doc){if(!doc)return;
+  doc.querySelectorAll('svg text[transform]').forEach(t=>{const tr=t.getAttribute('transform'),m=/^\s*rotate\(\s*([-\d.]+)/.exec(tr);if(!m||!ROADRX.test((t.textContent||'').trim()))return;const k=snapAng(+m[1]);if(k===null)return;t.setAttribute('transform',tr.replace(m[1],String(k)))});
+  const sc=[...doc.querySelectorAll('script')].find(x=>x.textContent.includes('const D='));if(!sc)return;const s=sc.textContent;
+  const o=s.replace(/(<text\b[^>]*?transform=\\"rotate\()([-\d.]+)([^>]*>)([^<]{2,40})</g,(all,a,n,b,t)=>{if(!ROADRX.test(t.trim()))return all;const k=snapAng(+n);return k===null?all:a+k+b+t+'<'});
+  if(o!==s)sc.textContent=o}
 function nightSvg(doc){if(!doc||!doc.head||doc.getElementById('nsvg'))return;const st=doc.createElement('style');st.id='nsvg';
   st.textContent='svg{color-scheme:light}:root[data-theme=dark] .fig>svg,:root[data-theme=dark] .mapfig svg,:root[data-theme=dark] .planbox svg:not(.narrow){background:#fff;border-radius:6px}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fig>svg,:root:not([data-theme=light]) .mapfig svg{background:#fff;border-radius:6px}}';doc.head.append(st)}
 function minPanel(doc){if(!doc||doc.getElementById('v3min')||!doc.getElementById('v3p'))return;const st=doc.createElement('style');st.textContent='#v3min{position:absolute;top:6px;right:6px;width:34px;height:34px;border:1px solid #888;border-radius:6px;background:#fff;color:#111;font:800 20px/1 Barlow,system-ui,sans-serif;cursor:pointer;padding:0}#v3pt{padding-right:40px}#v3p.min{padding:8px 12px}#v3p.min #v3pt{margin-bottom:0;font-size:16px;cursor:pointer}#v3p.min #v3min{top:50%;transform:translateY(-50%);width:28px;height:28px;font-size:17px}#v3p.min #v3pt small,#v3p.min .v3info,#v3p.min .v3row{display:none!important}';doc.head.append(st);const sc=doc.createElement('script');sc.textContent="(()=>{const p=document.getElementById('v3p');if(!p||document.getElementById('v3min'))return;const b=document.createElement('button');b.id='v3min';b.type='button';const set=m=>{p.classList.toggle('min',m);b.textContent=m?'+':'\\u2013';b.setAttribute('aria-label',m?'Show floor buttons':'Minimize');b.title=m?'Show':'Minimize'};b.onclick=e=>{e.stopPropagation();set(!p.classList.contains('min'))};document.getElementById('v3pt').addEventListener('click',()=>{if(p.classList.contains('min'))set(false)});p.prepend(b);set(false)})();";doc.body.append(sc)}
@@ -873,6 +881,7 @@ function applyQuick(html,q,done){
   noVerify(doc);
   try{minPanel(doc)}catch{}
   try{nightSvg(doc)}catch{}
+  try{roadSnap(doc)}catch{}
   drawMoves(doc,q.moves);drawUnits(doc,q.units);drawWalls(doc,q.walls);
   (q.notes||[]).forEach(n=>{const want=noteSec(n);const hs=[...doc.querySelectorAll('h2')];const h=hs.find(x=>x.textContent.trim()===want)||hs.find(x=>x.textContent.trim()==='Hazards')||hs[0];
     const sec=h?(h.closest('section')||h.parentElement):(doc.querySelector('main')||doc.body);let ul=[...sec.querySelectorAll(':scope>ul,:scope>div>ul')].filter(u=>!u.closest('svg,figure')).pop();
