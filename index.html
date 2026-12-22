@@ -117,7 +117,8 @@ header.top .hsub{font-size:13px;font-weight:600;opacity:.85;letter-spacing:.02em
 
 /* Brady 12-18: Quick edit buttons use the softer plan-banner red */
 #qe .qtabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:-4px -4px 14px;padding:6px 4px;background:var(--card,light-dark(#fff,#1d2127))}#qe .qtab{font:600 15px/1.2 inherit;font-family:inherit;padding:10px 6px;border-radius:10px;border:1px solid light-dark(#e2a9b0,#7a3a43);background:light-dark(#fff,#24282f);color:light-dark(#a3202f,#ff8f99);cursor:pointer}#qe .qtab[aria-selected=true]{background:light-dark(#f9e6e6,#3a1d21);font-weight:800;box-shadow:inset 0 -3px 0 light-dark(#a3202f,#ff8f99)}#qe .qsec>*:first-child+*{margin-top:0}
-#qe .btn.pri{background:light-dark(#f9e6e6,#3a1d21);border-color:light-dark(#e2a9b0,#7a3a43);color:light-dark(#a3202f,#ff8f99)}#qe .btn.pri:hover{background:light-dark(#f3d3d6,#4a252b)}
+#qe .btn.pri{background:light-dark(#f9e6e6,#3a1d21);border-color:light-dark(#e2a9b0,#7a3a43);color:light-dark(#a3202f,#ff8f99)}#qe .btn.pri:hover{background:light-dark(#f3d3d6,#4a252b)}.sortr{display:flex;gap:8px;align-items:center}.sortr .btn[aria-pressed=true]{background:var(--hdr);border-color:var(--hdr);color:#fff}.rwhy{margin:3px 0}
+
 .top{padding-top:calc(18px + env(safe-area-inset-top,0px))}.lseg .lt{min-width:0;overflow-wrap:anywhere}@media(max-width:640px){.lseg button{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:8px 12px;min-height:64px}.lseg .lc{min-width:0}}
 .maplegend [data-mf=nocom],.maplegend [data-mf=noapt],.maplegend [data-mf=old],.maplegend [data-mf=req]{display:none!important}</style>
 <script>try{const t=localStorage.getItem('d6theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
@@ -221,7 +222,7 @@ function render(){
 
 function repOld(p){if(!S.ex)return false;const ids=[p.parcel,...(Array.isArray(p.parcels)?p.parcels:[])].filter(Boolean).map(String);if(ids.some(i=>S.ex[i]))return true;try{if(PAR&&PAR.n&&PAR.info)return lotsOf(p.id).some(i=>PAR.info[i]&&S.ex[String(PAR.info[i][0])])}catch{}return false}
 const REPCK='<span class="repck" title="Replaces an old D6 pre-plan">✓ Replaces old D6 plan</span>';
-function row(p){return `<a class="item" href="#plan-${esc(p.id)}"><div><b>${esc(p.address)}${p.city?', '+esc(p.city):''}</b><div class="sub">${[p.name,p.occupancy].filter(Boolean).map(esc).join(' · ')}</div>${repOld(p)?REPCK:''}${p.updatedAt?`<div class="sub small">Modified ${fmtD(p.updatedAt)}${byWho(p)}</div>`:''}</div><div><span class="pill s-${esc(p.status)}">${esc(ST[p.status]||p.status)}</span></div></a>`}
+function row(p){return `<a class="item" href="#plan-${esc(p.id)}"><div><b>${esc(p.address)}${p.city?', '+esc(p.city):''}</b><div class="sub">${[p.name,p.occupancy].filter(Boolean).map(esc).join(' · ')}</div>${riskTag(riskOf(p))}${repOld(p)?REPCK:''}${p.updatedAt?`<div class="sub small">Modified ${fmtD(p.updatedAt)}${byWho(p)}</div>`:''}</div><div><span class="pill s-${esc(p.status)}">${esc(ST[p.status]||p.status)}</span></div></a>`}
 
 function renderLibrary(){
   const m=$('#main');
@@ -232,18 +233,19 @@ function renderLibrary(){
   const dc=S.dchk||[];if(dc.length)list=list.filter(p=>dc.every(k=>(p.dissem||{})[k]));
   const q=S.q.trim().toLowerCase();
   if(q)list=list.filter(p=>srchHit([p.name,p.address,p.city,p.occupancy,p.parcel,...(p.parcels||[]),p.requestNotes,...DIS.filter(([k])=>(p.dissem||{})[k]).map(([,l])=>l)].join(' '),q));
-  list.sort((a,b)=>houseNo(a.address)-houseNo(b.address)||String(a.address).localeCompare(b.address));
+  const sortBy=!S.risk?'addr':S.lsort||(S.filter==='review'?'risk':'addr'),rs=p=>{const r=riskOf(p);return r?r.s:-1};   // drafts to review open riskiest first
+  list.sort((a,b)=>(sortBy==='risk'?rs(b)-rs(a):0)||houseNo(a.address)-houseNo(b.address)||String(a.address).localeCompare(b.address));
   const body=list.map(row).join('');
   const msg=!S.loaded?'Loading plans…':!q&&S.filter!=='all'?'No plans at this step yet.':'No plans match.';
   m.innerHTML=`<div class="bar"><input type="search" id="q" placeholder="Search name, address, occupancy" value="${esc(S.q)}" aria-label="Search plans">
   
   
-  <div class="lseg" role="group" aria-label="Show" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['draft','Field checking',p=>p.status==='draft'||p.status==='fieldchecked'],['complete','Complete',p=>p.status==='complete'],['all','All',p=>true]].map(([f,l,fn])=>`<button data-f="${f}" aria-pressed="${S.filter===f}"><span class="lt">${l}</span><span class="lc">${S.plans.filter(fn).length}</span></button>`).join('')}</div></div>
+  <div class="lseg" role="group" aria-label="Show" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['draft','Field checking',p=>p.status==='draft'||p.status==='fieldchecked'],['complete','Complete',p=>p.status==='complete'],['all','All',p=>true]].map(([f,l,fn])=>`<button data-f="${f}" aria-pressed="${S.filter===f}"><span class="lt">${l}</span><span class="lc">${S.plans.filter(fn).length}</span></button>`).join('')}</div>${S.risk?`<div class="sortr" role="group" aria-label="Sort"><span class="dttl">Sort</span>${[['risk','Highest risk'],['addr','Address']].map(([k,l])=>`<button class="btn sm" data-s="${k}" aria-pressed="${sortBy===k}">${l}</button>`).join('')}</div>`:''}</div>
   <div class="list">${body||`<div class="empty">${msg}</div>`}</div>`;
   m.querySelectorAll('[data-dk]').forEach(c=>c.onchange=()=>{S.dchk=[...m.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk);renderLibrary()});
   const qi=$('#q');qi.oninput=()=>{S.q=qi.value;renderLibrary()};
   if(keepFocus){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}
-  m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.sort=b.dataset.s;renderLibrary()});
+  m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.lsort=b.dataset.s;renderLibrary()});
   m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;renderLibrary()});
 }
 
@@ -294,6 +296,10 @@ const DIRS=new Set(['N','S','E','W','NE','NW','SE','SW']);
 const tcAddr=a=>a.toLowerCase().split(' ').map(w=>DIRS.has(w.toUpperCase())?w.toUpperCase():/^\d/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
 const tcUse=u=>u==='APTS'?'Apartments':u.toLowerCase().replace(/(^|[\s(/-])\w/g,c=>c.toUpperCase());
 let NEED=null;
+/* Risk from the drafts (Brady 12-22): risk.json is written by prefire-plans/src/risk-rank.py from what each plan found. {plans:{id:{s:score,l:level,w:[reasons]}}} */
+const riskOf=p=>p&&S.risk&&S.risk[p.id]||null;
+const riskTag=r=>r?`<div class="small mut rwhy"><span class="risk r-${esc(r.l)}">${esc(r.l)} risk</span>${(r.w||[]).length?' '+esc(r.w.join(', ')):''}</div>`:'';
+fetch('risk.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.plans){S.risk=d.plans;const v=view();if(v==='library'||v==='queue')render()}}).catch(()=>{});
 /* Risk ranking: occupancy life hazard first, then size, units and building age (older = less likely sprinklered). */
 const RISK=[[/CONVALESCENT|ELDERLY|ASSISTED|GROUP CARE|GENERAL HOSPITAL|DORMITORY/,13,'Care / sleeping'],[/HOTEL|MOTEL/,11,'Hotel / motel'],[/SCHOOL|CLASSROOM|DAY CARE/,11,'School / day care'],[/APTS|MULTIFAMILY|CONDO/i,8,'Residential'],
   [/CHURCH|AUDITORIUM|CINEMA|THEATER|TAVERN|RESTAURANT|GYMNASIUM|HEALTH CLUB|CLUBHOUSE|FRATERNAL|LIBRARY|ARMORY/,7,'Assembly'],[/MANUFACTURING|SERVICE GARAGE|MINI-LUBE|AUTOMOTIVE|INDUSTRIAL|DISTRIBUTION|WAREHOUSE|FLEX/i,6,'Industrial / storage'],
@@ -320,7 +326,7 @@ async function renderNeed(){
   const leftS=new Set(left),planOf=x=>{if(x._p)return x._p;const ps=(x.pids||[x.pid]).map(String);return S.plans.find(p=>ps.includes(String(p.parcel||''))||(Array.isArray(p.parcels)&&p.parcels.map(String).some(q=>ps.includes(q))))||S.plans.find(p=>p.id===slugify(x.addr)||nA(p.address)===nA(x.addr))};
   const appRows=all.filter(x=>!leftS.has(x)),hit=new Set(appRows.map(planOf).filter(Boolean));
   const extras=S.plans.filter(p=>!hit.has(p)&&p.status!=='cancelled').map(p=>({addr:p.address||p.name||p.id,city:p.city||'',use:p.occupancy||'',pid:String(p.parcel||''),lvl:'',score:-1,sq:0,_p:p}));
-  const rows=left.concat(appRows,extras),isApp=x=>!!x._p||!leftS.has(x);
+  const pr=x=>{const r=riskOf(planOf(x));return r?{...x,score:r.s,lvl:r.l,why:r.w||[],_p:planOf(x)}:x};const rows=left.concat(appRows.map(pr),extras.map(pr)),isApp=x=>!!x._p||!leftS.has(x);
   const rm=S.rm||{};const isRm=x=>!isApp(x)&&!!rm[x.pid];const nRm=left.filter(isRm).length;
   const ex=S.ex||{};const isEx=x=>!isApp(x)&&(x.pids||[x.pid]).some(p=>ex[p])&&!isRm(x);const rk=S.nrisk||[];const rOk=x=>!rk.length||rk.includes(x.lvl)||(!x.lvl&&isApp(x));const tab=S.ntab&&S.ntab!=='pri'?S.ntab:'all';const cnt=f=>rows.filter(x=>rOk(x)&&f(x)).length;
   document.querySelectorAll('[data-rk]').forEach(c=>c.onchange=()=>{S.nrisk=[...document.querySelectorAll('[data-rk]:checked')].map(x=>x.dataset.rk);renderNeed()});
@@ -329,7 +335,7 @@ async function renderNeed(){
     const bySort=false?(a,b)=>houseNo(a.addr)-houseNo(b.addr)||a.addr.localeCompare(b.addr):(a,b)=>b.score-a.score||b.sq-a.sq;list=list.slice().sort(bySort);
     list=list.filter(rOk);if(tab==='rm')list=list.filter(isRm);else if(tab==='app')list=list.filter(isApp);else{list=list.filter(x=>!isRm(x));if(tab==='ex')list=list.filter(isEx);else if(tab==='new')list=list.filter(x=>!isApp(x)&&!isEx(x));else list=list.filter(x=>!isApp(x)&&!isEx(x)).concat(list.filter(isEx),list.filter(isApp))}
     $('#ncount').textContent='('+list.length+')';const st=box.scrollTop;
-    box.innerHTML=list.map(x=>{if(isApp(x)){const pl=planOf(x);return pl?`<div class="nrow"><div><b>${esc(x.addr)}</b>${x.city?', '+esc(x.city):''} <span class="pill s-${esc(pl.status)}">${esc(ST[pl.status]||pl.status||'')}</span><div class="small mut">${x.lvl?`<span class="risk r-${x.lvl}">${x.lvl} risk</span> `:''}${esc(pl.name||x.use||'')}${x.pid?' · account '+esc(x.pid):''}</div></div><div class="acts" style="flex:none"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none" href="#plan-${esc(pl.id)}">Open plan</a></div></div>`:''}const e=isEx(x),k=all.indexOf(x);return `<div class="nrow${e?' exist':''}"><div><b>${esc(x.addr)}</b>${x.city?', '+esc(x.city):''}${e?' <span class="pill s-building">Existing D6 pre-plan · update</span>':''}<div class="small mut"><span class="risk r-${x.lvl}">${x.lvl} risk</span> ${esc(x.use)}${x.sq?' · '+x.sq.toLocaleString()+' sq ft':''}${x.un?' · '+x.un+' units':''}${x.yr?' · built '+x.yr:''} · account ${esc(x.pid)}${x.n>1?' · '+x.n+' parcels':''}</div>${tab==='rm'?`<div class="small" style="margin-top:3px">${rmWhy(rm[x.pid])}</div>`:''}</div><div class="acts" style="flex:none">${tab==='rm'?`<button class="btn sm" data-rw="${k}">${rm[x.pid]&&rm[x.pid].why?'Edit reason':'Add reason'}</button><button class="btn sm" data-rs="${k}">Restore</button>`:`<button class="btn sm" data-mx="${k}" aria-pressed="${e}">${e?'Unmark existing':'Has D6 pre-plan'}</button><button class="btn sm" data-rmv="${k}">Not a target hazard</button><button class="btn sm" data-rq="${k}">Request plan</button>`}</div></div>`}).join('')||`<p class="mut">${tab==='app'?'No plans made in the app yet.':tab==='ex'?'No properties marked yet. Use “Has D6 pre-plan” on a property in the priority list.':tab==='rm'?'Nothing removed. Use “Remove as target hazard” on the map, or “Not a target hazard” here.':'No properties match.'}</p>`;
+    box.innerHTML=list.map(x=>{if(isApp(x)){const pl=planOf(x);return pl?`<div class="nrow"><div><b>${esc(x.addr)}</b>${x.city?', '+esc(x.city):''} <span class="pill s-${esc(pl.status)}">${esc(ST[pl.status]||pl.status||'')}</span><div class="small mut">${x.lvl?`<span class="risk r-${x.lvl}">${x.lvl} risk</span> `:''}${esc(pl.name||x.use||'')}${x.pid?' · account '+esc(x.pid):''}</div>${(x.why||[]).length?`<div class="small mut">${esc(x.why.join(', '))}</div>`:''}</div><div class="acts" style="flex:none"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none" href="#plan-${esc(pl.id)}">Open plan</a></div></div>`:''}const e=isEx(x),k=all.indexOf(x);return `<div class="nrow${e?' exist':''}"><div><b>${esc(x.addr)}</b>${x.city?', '+esc(x.city):''}${e?' <span class="pill s-building">Existing D6 pre-plan · update</span>':''}<div class="small mut"><span class="risk r-${x.lvl}">${x.lvl} risk</span> ${esc(x.use)}${x.sq?' · '+x.sq.toLocaleString()+' sq ft':''}${x.un?' · '+x.un+' units':''}${x.yr?' · built '+x.yr:''} · account ${esc(x.pid)}${x.n>1?' · '+x.n+' parcels':''}</div>${tab==='rm'?`<div class="small" style="margin-top:3px">${rmWhy(rm[x.pid])}</div>`:''}</div><div class="acts" style="flex:none">${tab==='rm'?`<button class="btn sm" data-rw="${k}">${rm[x.pid]&&rm[x.pid].why?'Edit reason':'Add reason'}</button><button class="btn sm" data-rs="${k}">Restore</button>`:`<button class="btn sm" data-mx="${k}" aria-pressed="${e}">${e?'Unmark existing':'Has D6 pre-plan'}</button><button class="btn sm" data-rmv="${k}">Not a target hazard</button><button class="btn sm" data-rq="${k}">Request plan</button>`}</div></div>`}).join('')||`<p class="mut">${tab==='app'?'No plans made in the app yet.':tab==='ex'?'No properties marked yet. Use “Has D6 pre-plan” on a property in the priority list.':tab==='rm'?'Nothing removed. Use “Remove as target hazard” on the map, or “Not a target hazard” here.':'No properties match.'}</p>`;
     if(tab==='ex'){const u=Object.values(S.unp||{}).sort((a,b)=>String(a.name).localeCompare(String(b.name)));if(u.length)box.insertAdjacentHTML('beforeend',`<details class="unp" style="margin-top:12px"${S.unpOpen?' open':''}><summary style="cursor:pointer;font-weight:600;padding:8px 0">Old plans not matched to a lot (${u.length})</summary>${u.map(x=>`<div class="nrow"><div><b>${esc(x.name)}</b><div class="small mut">${esc(x.source||'')}${x.note?' · '+esc(x.note):''}</div></div></div>`).join('')}</details>`);const dd=box.querySelector('details.unp');if(dd)dd.ontoggle=()=>{S.unpOpen=dd.open}}
     box.querySelectorAll('[data-rmv]').forEach(b=>b.onclick=async()=>{const x=all[+b.dataset.rmv];b.disabled=true;if(!await setRemoved(x.pid,true,{address:x.addr,city:x.city,use:x.use}))b.disabled=false});
     box.querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{const x=all[+b.dataset.rw];setWhy(x.pid,x.addr+(x.city?', '+x.city:''))});
@@ -737,6 +743,19 @@ function applyText(doc,t){if(!t)return;const by={};doc.querySelectorAll('[data-e
     const mk=slots.map(c=>{const m=doc.createComment('o');l.insertBefore(m,c);return m});mk.forEach((m,i)=>{l.insertBefore(all[i],m)});mk.forEach(m=>m.remove())});
 }
 // Brady 12-21: night view kept drawing text light while map/layout fills stayed light. Drawings always use the day palette (light-dark() vars resolve light) on a white card.
+// Brady 12-22: no off-map hydrant pointers (H + arrow + "main / 120' SE") when a hydrant is already on that map
+const HOFF=/<g transform="translate\([^)]*\) scale\([^)]*\)"><circle r="7" fill="#c8102e"[^>]*\/><text[^>]*>H<\/text><\/g>\s*<path d="[^"]*" fill="#c8102e"[^>]*\/>\s*(?:<text[^>]*>[^<]*<\/text>)?\s*<text[^>]*>\d+' (?:N|NE|E|SE|S|SW|W|NW)<\/text>/g;
+const HSYM=/<g transform="translate\([^)]*\) scale\([^)]*\)"><circle r="7" fill="#c8102e"[^>]*\/><text[^>]*>H<\/text><\/g>/g;
+function hydOffStr(v){const off=(v.match(HOFF)||[]).length;if(!off)return v;const all=(v.match(HSYM)||[]).length;return all>off?v.replace(HOFF,''):v}
+function hydOff(doc){if(!doc)return;
+  doc.querySelectorAll('svg').forEach(sv=>{const hs=[...sv.querySelectorAll('g')].filter(g=>{const c=g.firstElementChild;return c&&c.tagName.toLowerCase()==='circle'&&c.getAttribute('r')==='7'&&c.getAttribute('fill')==='#c8102e'&&g.textContent.trim()==='H'});
+    const off=hs.filter(g=>{const n=g.nextElementSibling;return n&&n.tagName.toLowerCase()==='path'&&n.getAttribute('fill')==='#c8102e'});if(!off.length||hs.length<=off.length)return;
+    off.forEach(g=>{const p=g.nextElementSibling,t1=p.nextElementSibling,t2=t1&&t1.nextElementSibling;const DR=/^\d+' (N|NE|E|SE|S|SW|W|NW)$/;
+      if(t1&&t1.tagName.toLowerCase()==='text'){if(DR.test(t1.textContent.trim()))t1.remove();else if(t2&&t2.tagName.toLowerCase()==='text'&&DR.test(t2.textContent.trim())){t1.remove();t2.remove()}}p.remove();g.remove()})});
+  const sc=[...doc.querySelectorAll('script')].find(x=>x.textContent.includes('const D='));if(!sc)return;const s=sc.textContent,i=s.indexOf('const D=')+8,j=s.indexOf(';\n',i);if(j<0)return;
+  let D;try{D=JSON.parse(s.slice(i,j))}catch{return}if(!D.svg)return;let ch=false;
+  Object.keys(D.svg).forEach(k=>{if(typeof D.svg[k]!=='string')return;const o=hydOffStr(D.svg[k]);if(o!==D.svg[k]){D.svg[k]=o;ch=true}});
+  if(ch)sc.textContent=s.slice(0,i)+JSON.stringify(D).replace(/<\//g,'<\\/')+s.slice(j)}
 // Brady 12-22: street names on maps run straight when the street is within 6 deg of N-S or E-W (page svgs + 3D textures)
 const ROADRX=/\b(St|Ave|Rd|Ct|Cir|Way|Dr|Pl|Ln|Blvd|Hwy|Highway|Loop|Ter|Pkwy|Street|Avenue|Road|Fwy)\b|^I-\d/;
 function snapAng(a){for(const k of [-180,-90,0,90,180])if(Math.abs(a-k)<6&&a!==k)return Math.abs(k)===180?0:k;return null}
@@ -882,6 +901,7 @@ function applyQuick(html,q,done){
   try{minPanel(doc)}catch{}
   try{nightSvg(doc)}catch{}
   try{roadSnap(doc)}catch{}
+  try{hydOff(doc)}catch{}
   drawMoves(doc,q.moves);drawUnits(doc,q.units);drawWalls(doc,q.walls);
   (q.notes||[]).forEach(n=>{const want=noteSec(n);const hs=[...doc.querySelectorAll('h2')];const h=hs.find(x=>x.textContent.trim()===want)||hs.find(x=>x.textContent.trim()==='Hazards')||hs[0];
     const sec=h?(h.closest('section')||h.parentElement):(doc.querySelector('main')||doc.body);let ul=[...sec.querySelectorAll(':scope>ul,:scope>div>ul')].filter(u=>!u.closest('svg,figure')).pop();
