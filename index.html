@@ -789,7 +789,7 @@ function noVerify(doc){
   const sc=doc.createElement('script');sc.textContent="(()=>{const R="+VRX.toString()+";const f=root=>{const w=document.createTreeWalker(root,4);let n;while(n=w.nextNode()){const s=n.nodeValue;if(/verify|not shown/i.test(s)&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)){const r=s.replace(R,'').replace(/\\bnot shown\\b/gi,m=>m==='NOT SHOWN'?'UNKNOWN':m[0]==='N'?'Unknown':'unknown');if(r!==s)n.nodeValue=r}}};new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')f(m.target.parentNode||document.body);else m.addedNodes.forEach(a=>f(a.nodeType===3?a.parentNode:a))})).observe(document.documentElement,{subtree:true,childList:true,characterData:true})})();";doc.head.append(sc);
 }
 // Brady 12-11: icons placed on the main map also float in the 3D view (as glabels in the plan's 3D data)
-function icons3d(doc,units){const all=(units||[]).filter(u=>u.i);if(!all.length)return;
+function icons3d(doc,units,walls){const all=(units||[]).filter(u=>u.i);if(!all.length&&!(units||[]).some(u=>!u.i&&u.m!=null)&&!(walls||[]).length)return;
   const sc=[...doc.querySelectorAll('script')].find(s=>s.textContent.includes('const D='));if(!sc)return;const s=sc.textContent,i=s.indexOf('const D=')+8,j=s.indexOf(';\n',i);if(j<0)return;
   let D;try{D=JSON.parse(s.slice(i,j))}catch{return}
   const L=all.filter(u=>u.m==null);
@@ -809,6 +809,15 @@ function icons3d(doc,units){const all=(units||[]).filter(u=>u.i);if(!all.length)
       const g=doc.createElementNS(SVGNS,'g');const vb=(sv.getAttribute('viewBox')||'0 0 400 400').split(/[\s,]+/).map(Number);const fs=Math.max(vb[2]||400,vb[3]||400)/28*(u.z||1);
       iconInto(doc,g,u.i,u.x,u.y,fs,u.t);if(u.r)g.setAttribute('transform','rotate('+u.r+' '+u.x+' '+u.y+')');const m=g.outerHTML;ks.forEach(k=>add[k]=(add[k]||'')+m)});
     Object.entries(add).forEach(([k,m])=>{const t=D.svg[k],e=t.lastIndexOf('</svg>');if(e>0)D.svg[k]=t.slice(0,e)+m+t.slice(e)})}
+  // Brady 12-22: unit numbers and unit lines drawn on a floor layout also show on that floor in 3D (copies of what drawUnits/drawWalls drew)
+  if(D.svg){const ps=placeable(doc),ms=mapSvg(doc),words=t=>(t||'').toLowerCase().match(/[a-z0-9]+/g)||[];let keyW=null;
+    const sim=(a,b)=>{if(!a.length||!b.length)return 0;const m={};a.forEach(w=>m[w]=(m[w]||0)+1);let c=0;b.forEach(w=>{if(m[w]>0){m[w]--;c++}});return 2*c/(a.length+b.length)};
+    ps.forEach(sv=>{if(sv===ms)return;const els=[...sv.querySelectorAll(':scope>g.qu>text[data-qu]'),...sv.querySelectorAll(':scope>g.qw>line')];if(!els.length)return;
+      if(!keyW){keyW={};Object.keys(D.svg).forEach(k=>{if(k==='map')return;try{const x=new DOMParser().parseFromString(D.svg[k],'image/svg+xml');keyW[k]=words([...x.querySelectorAll('text')].map(t=>t.textContent).join(' '))}catch{}})}
+      const w=words([...sv.querySelectorAll('text')].filter(t=>!t.closest('g.qu,g.qleg,g.qw')).map(t=>t.textContent).join(' '));let best=0,ks=[];
+      Object.entries(keyW).forEach(([k,kw])=>{const v=sim(w,kw);if(v>best+.001){best=v;ks=[k]}else if(Math.abs(v-best)<=.001)ks.push(k)});if(best<.6)return;
+      const lines=els.filter(e=>e.tagName.toLowerCase()==='line').map(e=>e.outerHTML.replace(/var\(--ink\)/g,'#111315').replace(/var\(--bldg\)/g,'#ffffff')).join(''),txt=els.filter(e=>e.tagName.toLowerCase()==='text').map(e=>e.outerHTML).join('');
+      ks.forEach(k=>{let t=D.svg[k];if(lines){const m=t.match(/<(text|g class="qu")\b/);const at=m?m.index:t.lastIndexOf('</svg>');if(at>0)t=t.slice(0,at)+lines+t.slice(at)}if(txt){const e=t.lastIndexOf('</svg>');if(e>0)t=t.slice(0,e)+txt+t.slice(e)}D.svg[k]=t})})}
   sc.textContent=s.slice(0,i)+JSON.stringify(D)+s.slice(j)}
 // Brady 12-11: section order Hazards, Search, Fire attack, Construction and roof, then Alarm investigation, Access and entry, Utilities (display time, every plan)
 function accessTrim(doc){   // Brady 12-15: Access and entry = Knox, gate access/codes, unusually difficult forcible entry only
@@ -914,7 +923,7 @@ function applyQuick(html,q,done){
     if(!ul){ul=doc.createElement('ul');(h&&h.nextSibling?h.parentNode.insertBefore(ul,h.nextSibling):sec.append(ul))}
     const li=doc.createElement('li');li.className='fe fnote';const b=doc.createElement('b');b.textContent=n.label+': ';li.append(b,n.text+' ');const g=fby(doc,n);if(g)li.append(g);ul.append(li)});
   {const le=lastEdit(q),h=doc.querySelector('header.top');if(le&&h){const s=doc.createElement('p');s.className='fedit';s.style.cssText='font-size:13px;opacity:.75;margin:4px 0 0';s.textContent='Field edits: last by '+le.who+' · '+fdate(le.date);h.append(s)}}
-  secOrder(doc);try{moves3d(doc,q.moves)}catch(e){console.warn(e)}icons3d(doc,q.units);
+  secOrder(doc);try{moves3d(doc,q.moves)}catch(e){console.warn(e)}try{icons3d(doc,q.units,q.walls)}catch(e){console.warn(e)}
   return '<!DOCTYPE html>'+doc.documentElement.outerHTML;
 }
 async function getHtml(p){
