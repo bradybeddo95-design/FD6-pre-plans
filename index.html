@@ -880,7 +880,8 @@ let shown='';
 async function renderPlan(){
   const id=location.hash.slice(6);const p=S.plans.find(x=>x.id===id);const m=$('#main');
   if(!p){m.innerHTML=S.loaded?'<p>That plan isn’t in the library.</p>':'<p class="mut">Loading plan…</p>';return}
-  const sig=JSON.stringify([{...p,updatedAt:0,updatedBy:0,quick:{...(p.quick||{}),units:0,moves:0,walls:0}},S.qe,S.te,S.changes.filter(c=>c.plan===id),repOld(p)]);
+  const sq={...(p.quick||{})};delete sq.units;delete sq.moves;delete sq.walls;const sp={...p,quick:sq};delete sp.updatedAt;delete sp.updatedBy;
+  const sig=JSON.stringify([sp,S.qe,S.te,S.changes.filter(c=>c.plan===id),repOld(p)]);
   if(shown===sig&&m.querySelector('.phead')){const fr=$('#fr'),uj=JSON.stringify([(p.quick||{}).units||[],(p.quick||{}).walls||[],(p.quick||{}).moves||[]]);if(fr&&fr._u!==uj){fr._u=uj;try{drawUnits(fr.contentDocument,(p.quick||{}).units);drawWalls(fr.contentDocument,(p.quick||{}).walls);drawMoves(fr.contentDocument,(p.quick||{}).moves)}catch{}if(S.qe&&S.qu)armPlace(fr,p.id);if(S.qe&&S.planHtml[p.file])renderQE(p,S.planHtml[p.file])}return}
   shown=sig;
   const html=await getHtml(p);
