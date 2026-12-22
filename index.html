@@ -1033,14 +1033,14 @@ function openChange(p){
 function qzArm(fr,id){
   let d;try{d=fr.contentDocument}catch{return}if(!d||!d.body)return;
   d.querySelectorAll('.qzbtn').forEach(b=>b.remove());
-  if(d._qzClose)d._qzClose(true);S.qz=null;return;   // Brady 12-19: no Enlarge buttons; pinch-zoom the page instead
-  const viewOnly=!S.qe||!S.qu;
+  // Brady 12-19: no Enlarge buttons when viewing (pinch-zoom the page); Brady 12-21: one on the main map while Quick edit is open, for icon work
+  if(!S.qe||S.te===id){if(d._qzClose)d._qzClose(true);S.qz=null;return}
+  const viewOnly=false;
   if(!d.getElementById('qzcss')){const st=d.createElement('style');st.id='qzcss';st.textContent='.qzbtn{display:block;margin:4px 0 4px auto;font:700 15px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:2px solid #0a7d32;background:#fff;color:#0a7d32;cursor:pointer}.qzbg{position:fixed;inset:0;z-index:2490;background:#fff;touch-action:none;overscroll-behavior:none}.qzbg,.qzbg *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}svg.qzon{position:fixed!important;z-index:2495!important;max-width:none!important;max-height:none!important;margin:0!important;outline:none!important;touch-action:none!important;background:#fff}.qzb{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2510;display:flex;gap:6px}.qzb button{min-width:48px;height:48px;border:1px solid #999;border-radius:24px;background:#fff;color:#111;font:700 20px system-ui,sans-serif;padding:0 14px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}.qzb button.qzd{background:#0a7d32;color:#fff;border-color:#0a7d32;font-size:16px}.qpop{z-index:2600!important}';d.head.append(st)}
   const ps=placeable(d),main=mapSvg(d);
-  ps.forEach(sv=>{const b=d.createElement('button');b.type='button';b.className='qzbtn';b.textContent=sv===main?'⤢ Enlarge map':'⤢ Enlarge';
+  ps.filter(sv=>sv===main).forEach(sv=>{const b=d.createElement('button');b.type='button';b.className='qzbtn';b.textContent='⤢ Open map to zoom';
     b.onclick=e=>{e.preventDefault();e.stopPropagation();qzOpen(fr,id,sv)};sv.before(b);
     if(viewOnly&&sv===main&&!sv._qzTap){sv._qzTap=1;sv.style.cursor='zoom-in';sv.addEventListener('click',e=>{if(sv.classList.contains('qzon')||S.qe&&S.qu||S.te===id)return;e.preventDefault();qzOpen(fr,id,sv)})}});
-  if(viewOnly)return;
   if(S.qz&&S.qz.id===id&&!d.querySelector('svg.qzon')){const sv=ps[S.qz.i];if(sv)qzOpen(fr,id,sv,S.qz)}
 }
 function qzOpen(fr,id,sv,keep){
