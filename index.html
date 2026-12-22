@@ -1086,13 +1086,15 @@ function qzOpen(fr,id,sv,keep){
   const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(moved)d._qzT=Date.now();
     if(pts.size===1){const [a]=[...pts.values()];st={x0:a.x,y0:a.y,x,y};}else if(!pts.size)st=null};
   const clk=e=>{if(d._qzT&&Date.now()-d._qzT<450&&!isUi(e.target)){e.preventDefault();e.stopPropagation();d._qzT=0}};
+  // 3D from inside the opened map: close the map first so the 3D view isn't drawn under it (reported via the Prometheus thread 12-22)
+  const c3d=e=>{if(e.target.closest&&e.target.closest('.b3d'))close()};d.addEventListener('click',c3d,true);
   const wheel=e=>{e.preventDefault();zm(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0025)),e.clientX,e.clientY)};
   const gst=e=>e.preventDefault();
   const rs=()=>ap();
   d.addEventListener('pointerdown',down);d.addEventListener('pointermove',move,{passive:false});d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
   d.addEventListener('click',clk,true);d.addEventListener('wheel',wheel,{passive:false});d.addEventListener('gesturestart',gst);d.addEventListener('gesturechange',gst);w.addEventListener('resize',rs);
   function close(keepState){d.removeEventListener('pointerdown',down);d.removeEventListener('pointermove',move);d.removeEventListener('pointerup',up);d.removeEventListener('pointercancel',up);
-    d.removeEventListener('click',clk,true);d.removeEventListener('wheel',wheel);d.removeEventListener('gesturestart',gst);d.removeEventListener('gesturechange',gst);w.removeEventListener('resize',rs);
+    d.removeEventListener('click',clk,true);d.removeEventListener('click',c3d,true);d.removeEventListener('wheel',wheel);d.removeEventListener('gesturestart',gst);d.removeEventListener('gesturechange',gst);w.removeEventListener('resize',rs);
     bg.remove();bar.remove();sv.classList.remove('qzon');if(prevStyle==null)sv.removeAttribute('style');else sv.setAttribute('style',prevStyle);
     d.documentElement.style.overflow=htmlOv;d._qzClose=null;if(!keepState){S.qz=null;frFull(fr,false)}}
   d._qzClose=k=>{close(k);if(k&&!S.qu)frFull(fr,false)};
