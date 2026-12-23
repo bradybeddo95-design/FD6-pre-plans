@@ -116,7 +116,7 @@ details>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
 header.top .hsub{font-size:13px;font-weight:600;opacity:.85;letter-spacing:.02em;margin-top:1px}
 
 /* Brady 12-18: Quick edit buttons use the softer plan-banner red */
-#qe .qtabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:-4px -4px 14px;padding:6px 4px;background:var(--card,light-dark(#fff,#1d2127))}#qe .qtab{font:600 15px/1.2 inherit;font-family:inherit;padding:10px 6px;border-radius:10px;border:1px solid light-dark(#e2a9b0,#7a3a43);background:light-dark(#fff,#24282f);color:light-dark(#a3202f,#ff8f99);cursor:pointer}#qe .qtab[aria-selected=true]{background:light-dark(#f9e6e6,#3a1d21);font-weight:800;box-shadow:inset 0 -3px 0 light-dark(#a3202f,#ff8f99)}#qe .qsec>*:first-child+*{margin-top:0}
+#qe .qtabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:-4px -4px 14px;padding:6px 4px;background:var(--card,light-dark(#fff,#1d2127))}#qe .qtab.qundo{border-style:dashed}.qtab:disabled{opacity:.4;cursor:default}.qtab{font:600 15px/1.2 inherit;font-family:inherit;padding:10px 6px;border-radius:10px;border:1px solid light-dark(#e2a9b0,#7a3a43);background:light-dark(#fff,#24282f);color:light-dark(#a3202f,#ff8f99);cursor:pointer}#qe .qtab[aria-selected=true]{background:light-dark(#f9e6e6,#3a1d21);font-weight:800;box-shadow:inset 0 -3px 0 light-dark(#a3202f,#ff8f99)}#qe .qsec>*:first-child+*{margin-top:0}
 #qe .btn.pri{background:light-dark(#f9e6e6,#3a1d21);border-color:light-dark(#e2a9b0,#7a3a43);color:light-dark(#a3202f,#ff8f99)}#qe .btn.pri:hover{background:light-dark(#f3d3d6,#4a252b)}.sortr{display:flex;gap:8px;align-items:center}.sortr .btn[aria-pressed=true]{background:var(--hdr);border-color:var(--hdr);color:#fff}.rwhy{margin:3px 0}
 
 .top{padding-top:calc(18px + env(safe-area-inset-top,0px))}.lseg .lt{min-width:0;overflow-wrap:anywhere}@media(max-width:640px){.lseg button{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:8px 12px;min-height:64px}.lseg .lc{min-width:0}}
@@ -179,7 +179,21 @@ let timer=setTimeout(()=>{if(!S.loaded){banner('Saved plans can’t be reached y
 // Field data (quick edits, dissemination) lives in field/<plan id> so Contributors can write it (Brady 12-11)
 S.field={};S.rawPlans=[];
 function mergeF(){S.plans=S.rawPlans.map(p=>{const f=S.field[p.id];if(!f)return p;const o={...p};if(f.quick)o.quick=f.quick;if(f.dissem)o.dissem=f.dissem;if(f.updatedAt&&String(f.updatedAt)>String(p.updatedAt||'')){o.updatedAt=f.updatedAt;o.updatedBy=f.updatedBy}return o})}
-async function saveF(id,data){try{const ref=S.db.collection('field').doc(id);const cur=S.field[id]||{};const p=S.plans.find(x=>x.id===id)||{};await ref.set({quick:p.quick||null,dissem:p.dissem||null,...cur,...data,updatedAt:new Date().toISOString(),...(S.uid?{updatedBy:S.uid}:{})});return true}catch(e){toast('Not saved: '+(e.code||e.message));return false}}
+// Brady 12-23: Undo in Quick edit (button + Ctrl/Cmd+Z): each of this person's quick saves keeps the before/after of the keys it changed
+const UNDO_K=['units','moves','walls','text','notes','lines','rdel'];
+function undoPush(id,data){if(S._undoing||!data||!data.quick)return;const p=S.plans.find(x=>x.id===id);const o=(p&&p.quick)||{},n=data.quick,ch={};
+  UNDO_K.forEach(k=>{const a=JSON.stringify(o[k]??null),b=JSON.stringify(n[k]??null);if(a!==b)ch[k]=[o[k]===undefined?null:structuredClone(o[k]),b]});
+  if(!Object.keys(ch).length)return;S.undo=S.undo||{};const st=S.undo[id]=S.undo[id]||[];st.push(ch);if(st.length>50)st.shift();undoBtn()}
+async function undoQuick(){const id=location.hash.startsWith('#plan-')?location.hash.slice(6):null;const st=id&&S.undo&&S.undo[id];if(!st||!st.length){toast('Nothing to undo');return}
+  const ch=st.pop(),p=S.plans.find(x=>x.id===id);if(!p){undoBtn();return}const q=structuredClone(p.quick||{});let skip=0,n=0;
+  Object.entries(ch).forEach(([k,[before,after]])=>{if(JSON.stringify(q[k]??null)!==after){skip++;return}if(before==null)delete q[k];else q[k]=before;n++});
+  if(!n){toast('Not undone: someone else changed it since');undoBtn();return}
+  S._undoing=true;try{if(await saveF(id,{quick:q}))toast(skip?'Undone (part was changed by someone else)':'Undone')}finally{S._undoing=false;undoBtn()}}
+function undoBtn(){const b=document.getElementById('qundo');if(!b)return;const id=location.hash.slice(6),st=S.undo&&S.undo[id];b.disabled=!(st&&st.length)}
+function undoKey(e){if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||(e.key||'').toLowerCase()!=='z')return;if(!S.qe||S.te)return;
+  const t=e.target;if(t&&(t.isContentEditable||/^(input|textarea|select)$/i.test(t.tagName||'')))return;e.preventDefault();undoQuick()}
+document.addEventListener('keydown',undoKey);
+async function saveF(id,data){undoPush(id,data);try{const ref=S.db.collection('field').doc(id);const cur=S.field[id]||{};const p=S.plans.find(x=>x.id===id)||{};await ref.set({quick:p.quick||null,dissem:p.dissem||null,...cur,...data,updatedAt:new Date().toISOString(),...(S.uid?{updatedBy:S.uid}:{})});return true}catch(e){toast('Not saved: '+(e.code||e.message));return false}}
 async function save(id,data){try{await S.db.collection('plans').doc(id).update({...data,updatedAt:new Date().toISOString(),...(S.uid?{updatedBy:S.uid}:{})});return true}catch(e){toast('Not saved: '+(e.code||e.message));return false}}
 
 /* ---------- routing ---------- */
@@ -525,7 +539,7 @@ function nearItem(sv,e,lim){let k=1;try{k=sv.getScreenCTM().a||1}catch{}const _r
 function mvItems(sv){const out=new Map(),cnt={};sv.querySelectorAll('*').forEach(el=>{if(el.classList.contains('qmv'))return;
   if(el.closest('g.qu,g.qw,g.qwp,g.qprev,.b3d,defs,clipPath,mask,pattern,title,desc')||(el.tagName.toLowerCase()!=='text'&&el.closest('text')))return;
   let k=mvKey(el);cnt[k]=(cnt[k]||0)+1;if(cnt[k]>1)k+='#'+cnt[k];out.set(el,k)});return out}
-function drawMoves(d,moves){(moves||[]).forEach(mv=>{const sv=mv.m==null?mapSvg(d):placeable(d)[mv.m];if(!sv)return;
+function drawMoves(d,moves){placeable(d).forEach(sv=>sv.querySelectorAll('g.qmv').forEach(w=>{w.removeAttribute('transform');w.removeAttribute('display')}));(moves||[]).forEach(mv=>{const sv=mv.m==null?mapSvg(d):placeable(d)[mv.m];if(!sv)return;
   for(const [el,k] of mvItems(sv)){if(k!==mv.k)continue;let w=el.parentNode;
     if(!(w&&w.classList&&w.classList.contains('qmv'))){w=d.createElementNS(SVGNS,'g');w.setAttribute('class','qmv');el.before(w);w.append(el)}
     w.setAttribute('transform',mvT(mv));if(mv.del)w.setAttribute('display','none');else w.removeAttribute('display');break}})}
@@ -985,7 +999,7 @@ async function renderPlan(){
   if(html){
     const fr=$('#fr');
     fr._u=JSON.stringify([(p.quick||{}).units||[],(p.quick||{}).walls||[],(p.quick||{}).moves||[]]);
-    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(keepY!=null){d._armQu=S.qu;d._armW=S.qu}if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);jumpBar(fr);armPinch(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body);if(keepY!=null){scrollTo(0,keepY);requestAnimationFrame(()=>scrollTo(0,keepY))}}catch{fr.style.height='85vh'}};
+    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);d.addEventListener('keydown',undoKey);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(keepY!=null){d._armQu=S.qu;d._armW=S.qu}if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);jumpBar(fr);armPinch(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body);if(keepY!=null){scrollTo(0,keepY);requestAnimationFrame(()=>scrollTo(0,keepY))}}catch{fr.style.height='85vh'}};
     fr.srcdoc=applyQuick(html,p.quick,p.status==='complete');
     {const pz=()=>{try{return fr.contentWindow.__pz}catch{return null}};const lab=()=>{const z=pz();$('#pzr').textContent=Math.round((z?z.get():1)*100)+'%'};
       on('#pzo',()=>{const z=pz();if(z){z.set(z.get()/1.25);lab()}});on('#pzi',()=>{const z=pz();if(z){z.set(z.get()*1.25);lab()}});on('#pzr',()=>{const z=pz();if(z){z.set(1);lab()}});
@@ -1224,7 +1238,8 @@ function qeTabs(box){const sec=box.querySelector('section.qe');if(!sec)return;co
   if(!groups.length)return;if(!groups.some(x=>x.t===S.qtab))S.qtab=null;
   const bar=document.createElement('div');bar.className='qtabs';bar.setAttribute('role','tablist');
   groups.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='qtab';b.setAttribute('role','tab');b.textContent=QE_TAB[x.t]||x.t;b.title=x.t;const on=()=>{S.qtab=x.t;groups.forEach(y=>{y.d.hidden=y!==x;y.b.setAttribute('aria-selected',y===x)})};x.b=b;b.onclick=()=>{on();qeStart(box,x.t)};bar.append(b);sec.append(x.d)});
-  sec.prepend(bar);const cur=groups.find(x=>x.t===S.qtab);groups.forEach(y=>{y.d.hidden=y!==cur;y.b.setAttribute('aria-selected',y===cur)});
+  {const u=document.createElement('button');u.type='button';u.id='qundo';u.className='qtab qundo';u.textContent='↶ Undo';u.title='Undo (Ctrl+Z / ⌘Z)';u.onclick=e=>{e.stopPropagation();undoQuick()};bar.append(u)}
+  sec.prepend(bar);undoBtn();const cur=groups.find(x=>x.t===S.qtab);groups.forEach(y=>{y.d.hidden=y!==cur;y.b.setAttribute('aria-selected',y===cur)});
   sec.addEventListener('click',()=>setTimeout(()=>qeVis(box),0));qeVis(box)}
 // Two-step Quick edit (Brady 12-21): tapping a tab starts its mode; the separate start buttons are hidden
 const QE_START={'Edit text':'#etb','Add unit number':'#qub','Icon management':'#qib','Unit lines':'#qwd','Recommend delete':'#qrd'};
