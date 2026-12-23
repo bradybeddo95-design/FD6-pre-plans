@@ -816,7 +816,12 @@ function icons3d(doc,units,walls){const all=(units||[]).filter(u=>u.i);if(!all.l
       if(!keyW){keyW={};Object.keys(D.svg).forEach(k=>{if(k==='map')return;try{const x=new DOMParser().parseFromString(D.svg[k],'image/svg+xml');keyW[k]=words([...x.querySelectorAll('text')].map(t=>t.textContent).join(' '))}catch{}})}
       const w=words([...sv.querySelectorAll('text')].filter(t=>!t.closest('g.qu,g.qleg,g.qw')).map(t=>t.textContent).join(' '));let best=0,ks=[];
       Object.entries(keyW).forEach(([k,kw])=>{const v=sim(w,kw);if(v>best+.001){best=v;ks=[k]}else if(Math.abs(v-best)<=.001)ks.push(k)});if(best<.6)return;
-      const lines=els.filter(e=>e.tagName.toLowerCase()==='line').map(e=>e.outerHTML.replace(/var\(--ink\)/g,'#111315').replace(/var\(--bldg\)/g,'#ffffff')).join(''),txt=els.filter(e=>e.tagName.toLowerCase()==='text').map(e=>e.outerHTML).join('');
+      const lines=els.filter(e=>e.tagName.toLowerCase()==='line').map(e=>e.outerHTML.replace(/var\(--ink\)/g,'#111315').replace(/var\(--bldg\)/g,'#ffffff')).join(''),txt=(()=>{const T=els.filter(e=>e.tagName.toLowerCase()==='text');if(!T.length)return'';
+        // Brady 12-23: unit numbers in 3D match the drawing's own label size (2D sizes them for the screen), turned with rotate(r x y) that the 3D painter reads
+        const fz=[...sv.querySelectorAll('text[font-size]')].filter(t=>!t.closest('g.qu,g.qleg,g.qw')).map(t=>+t.getAttribute('font-size')).filter(v=>v>0).sort((a,b)=>a-b);
+        const base=fz.length?fz[Math.floor(fz.length*.4)]:fsOf(sv)*.4;
+        return T.map(e=>{const u=(units||[])[+e.getAttribute('data-qu')]||{};const x=+e.getAttribute('x'),y=+e.getAttribute('y'),f=base*(u.z||1);
+          return `<text x="${x}" y="${y}"${u.r?` transform="rotate(${u.r} ${x} ${y})"`:''} text-anchor="middle" dominant-baseline="middle" font-size="${f.toFixed(2)}" font-weight="700" fill="#111" stroke="#fff" stroke-width="${(f*.2).toFixed(2)}" paint-order="stroke">${esc(e.textContent)}</text>`}).join('')})();
       ks.forEach(k=>{let t=D.svg[k];if(lines){const m=t.match(/<(text|g class="qu")\b/);const at=m?m.index:t.lastIndexOf('</svg>');if(at>0)t=t.slice(0,at)+lines+t.slice(at)}if(txt){const e=t.lastIndexOf('</svg>');if(e>0)t=t.slice(0,e)+txt+t.slice(e)}D.svg[k]=t})})}
   sc.textContent=s.slice(0,i)+JSON.stringify(D)+s.slice(j)}
 // Brady 12-11: section order Hazards, Search, Fire attack, Construction and roof, then Alarm investigation, Access and entry, Utilities (display time, every plan)
