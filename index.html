@@ -554,7 +554,7 @@ function moves3d(doc,moves){if(!(moves||[]).length)return;
   Object.keys(D.svg).forEach(k=>{let x;try{x=new DOMParser().parseFromString(D.svg[k],'image/svg+xml').documentElement}catch{return}if(!x||x.tagName.toLowerCase()!=='svg')return;
     const it=mvItems(x),ks=[...it.values()];if(!ks.length)return;let best=-1,bc=0;pk.forEach((set,n)=>{let c=0;ks.forEach(q=>{if(set.has(q))c++});if(c>bc){bc=c;best=n}});if(best<0||bc<ks.length*.9)return;
     const sv=ps[best],mine=moves.filter(mv=>(mv.m==null?main:ps[mv.m])===sv);if(!mine.length)return;
-    mine.forEach(mv=>{for(const [el,kk] of it){if(kk!==mv.k)continue;const g=x.ownerDocument.createElementNS(SVGNS,'g');g.setAttribute('transform',mvT(mv));if(mv.del)g.setAttribute('display','none');el.before(g);g.append(el);ch=true;break}});
+    mine.forEach(mv=>{for(const [el,kk] of it){if(kk!==mv.k)continue;ch=true;if(mv.del){el.remove();break}/* 12-23: one transform per nested g, so every plan's 3D engine (old ones read one rotate + one translate per element) places moved, turned items right; deleted ones are dropped */let at=el;(mvT(mv).match(/[a-z]+\([^)]*\)/g)||[]).reverse().forEach(fn=>{const g=x.ownerDocument.createElementNS(SVGNS,'g');g.setAttribute('transform',fn);at.before(g);g.append(at);at=g});break}});
     D.svg[k]=new XMLSerializer().serializeToString(x)});
   if(ch)sc.textContent=s.slice(0,i)+JSON.stringify(D)+s.slice(j)}
 // Brady 12-18 "Edit map": tap a plan item (FDC, riser, label...) to turn or resize it
