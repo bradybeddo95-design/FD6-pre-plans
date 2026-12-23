@@ -516,6 +516,12 @@ function mvKey(el){const t=el.tagName.toLowerCase(),A=n=>el.getAttribute(n),r=v=
   else if(A('points'))p=A('points').trim().split(/[\s,]+/).slice(0,2).map(r).join(',');else if(A('d')){const m=A('d').match(/-?[\d.]+/g);if(m)p=r(m[0])+','+r(m[1])}
   else if(t==='g'){const c=[...el.children].find(x=>!/^(title|desc)$/i.test(x.tagName));if(c)return 'g>'+mvKey(c)}
   return t+'|'+p+(t==='text'?'|'+(el.textContent||'').trim().slice(0,20):'')}
+function nearItem(sv,e,lim){let k=1;try{k=sv.getScreenCTM().a||1}catch{}const R=e.pointerType==='touch'?30:20,X=e.clientX,Y=e.clientY;let best=null,bd=R;
+  const dist=r=>Math.hypot(Math.max(r.left-X,0,X-r.right),Math.max(r.top-Y,0,Y-r.bottom));
+  sv.querySelectorAll('g.qu [data-qu]').forEach(el=>{const v=dist(el.getBoundingClientRect());if(v<bd){bd=v;best={el,unit:true}}});
+  sv.querySelectorAll('circle,ellipse,path,rect,polygon,text,use').forEach(el=>{if(el.closest('g.qu,g.qw,g.qwp,g.qprev,.b3d,defs,clipPath,mask,pattern,.qleg'))return;
+    const r=el.getBoundingClientRect(),m=Math.max(r.width,r.height)/k;if(!(m>0)||m>(el.tagName.toLowerCase()==='text'?lim*4:lim))return;const v=dist(r);if(v<bd-.5){bd=v;best={el,unit:false}}});
+  return best}
 function mvItems(sv){const out=new Map(),cnt={};sv.querySelectorAll('*').forEach(el=>{if(el.classList.contains('qmv'))return;
   if(el.closest('g.qu,g.qw,g.qwp,g.qprev,.b3d,defs,clipPath,mask,pattern,title,desc')||(el.tagName.toLowerCase()!=='text'&&el.closest('text')))return;
   let k=mvKey(el);cnt[k]=(cnt[k]||0)+1;if(cnt[k]>1)k+='#'+cnt[k];out.set(el,k)});return out}
@@ -581,7 +587,10 @@ function armMove(fr,id){
     const vb=sv.viewBox.baseVal,lim=Math.max(vb.width,vb.height)*.08;let c=e.target,best=null;
     while(c&&c!==sv){const tg=(c.tagName||'').toLowerCase();if(tg==='tspan'||tg==='textpath'||(c.classList&&c.classList.contains('qmv'))){c=c.parentNode;continue}if(c.closest&&c.closest('g.qu,g.qw'))return;
       let bb;try{bb=c.getBBox()}catch{bb=null}if(!bb||Math.max(bb.width,bb.height)>(tg==='text'?lim*4:lim))break;best=c;c=c.parentNode}
-    if(!best)return;
+    // Brady 12-23: a press NEAR an item grabs it (thin door swings, small icons); only clearly empty spots add an icon
+    if(!best){const nb=nearItem(sv,e,lim);if(!nb)return;if(nb.unit){if(S.qu==='icon')dragUnit(d,sv,nb.el,e,id);return}
+      c=nb.el;while(c&&c!==sv){const tg=(c.tagName||'').toLowerCase();if(tg==='tspan'||(c.classList&&c.classList.contains('qmv'))){c=c.parentNode;continue}let bb;try{bb=c.getBBox()}catch{bb=null}if(!bb||Math.max(bb.width,bb.height)>(tg==='text'?lim*4:lim))break;best=c;c=c.parentNode}
+      if(!best)return}
     const items=mvItems(sv),key=items.get(best);if(!key)return;e.preventDefault();e.stopPropagation();
     // Brady 12-18: an icon's text label (e.g. "FDC") moves with it; a label dragged by itself moves alone
     const grp=[best];if(best.tagName.toLowerCase()!=='text'){const bb=best.getBBox(),bm=best.getCTM(),cx=bb.x+bb.width/2,cy=bb.y+bb.height/2,r=Math.max(bb.width,bb.height)*1.6+4;
