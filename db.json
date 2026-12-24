@@ -245,6 +245,22 @@
    "status": "draft",
    "updatedAt": "2026-12-18T04:50:11.199Z",
    "updatedBy": "Brady"
+  },
+  "8002-ne-6th-ave": {
+   "address": "8002 NE 6th Ave",
+   "city": "Vancouver",
+   "draftAt": "2026-12-22T21:35:18.943Z",
+   "file": "8002-ne-6th-ave.html",
+   "lat": 45.68036,
+   "lon": -122.66839,
+   "name": "Parkrose Hardware",
+   "occupancy": "Hardware store (M): 1-story sprinklered Type V-B, wood bowstring truss roof over the sales floor, stockroom racks to 15 ft",
+   "parcel": "145277000",
+   "requestNotes": "Retail Store (from the county parcel list) Auto first draft (daily schedule).",
+   "requestedAt": "2026-12-22T08:06:00Z",
+   "status": "draft",
+   "updatedAt": "2026-12-22T21:35:18.943Z",
+   "updatedBy": "Brady"
   }
  },
  "field": {
@@ -530,6 +546,73 @@
     ]
    },
    "updatedAt": "2026-12-22T21:26:18.379Z",
+   "updatedBy": "Brady"
+  },
+  "8002-ne-6th-ave": {
+   "dissem": null,
+   "quick": {
+    "moves": [
+     {
+      "cx": 8.5,
+      "cy": 106,
+      "date": "2026-12-22",
+      "dx": 0,
+      "dy": 0,
+      "k": "g|8.5,106",
+      "r": 0,
+      "who": "Brady",
+      "z": 0.75
+     },
+     {
+      "cx": -25.5,
+      "cy": 190.8,
+      "date": "2026-12-22",
+      "dx": -7.4,
+      "dy": -18.8,
+      "k": "text|-27.9,190.8|NE Hazel Dell Ave",
+      "r": 0,
+      "who": "Brady",
+      "z": 1.5
+     },
+     {
+      "date": "2026-12-22",
+      "dx": 48.4,
+      "dy": -25.4,
+      "k": "text|9.1,294.3|14\" main",
+      "who": "Brady"
+     },
+     {
+      "date": "2026-12-22",
+      "dx": 31.8,
+      "dy": 25.6,
+      "k": "text|-12.7,110.6|FDC",
+      "who": "Brady"
+     },
+     {
+      "cx": 54.1,
+      "cy": -41.6,
+      "date": "2026-12-22",
+      "dx": 115.9,
+      "dy": -0.6,
+      "k": "text|54.1,-39.2|NE 81st St",
+      "r": 0,
+      "who": "Brady",
+      "z": 1.5
+     },
+     {
+      "cx": 454.7,
+      "cy": -25.6,
+      "date": "2026-12-22",
+      "dx": 51.4,
+      "dy": 91.5,
+      "k": "text|453.7,-23.4|NE 6th Ave",
+      "r": 45,
+      "who": "Brady",
+      "z": 1.25
+     }
+    ]
+   },
+   "updatedAt": "2026-12-22T21:34:39.006Z",
    "updatedBy": "Brady"
   }
  },
