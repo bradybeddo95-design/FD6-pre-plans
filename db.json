@@ -230,27 +230,6 @@
    "updatedAt": "2026-12-15T20:36:06.645Z",
    "updatedBy": "Brady"
   },
-  "205-ne-78th-st": {
-   "address": "205 NE 78TH ST",
-   "city": "VANCOUVER",
-   "draftAt": "2026-12-11T05:21:41.606Z",
-   "file": "205-ne-78th-st.html",
-   "lat": 45.67826,
-   "lon": -122.6693,
-   "name": "Shell station and service center",
-   "occupancy": "Fuel station, auto repair",
-   "parcel": "148068000",
-   "parcels": [
-    "148068000",
-    "148281000"
-   ],
-   "requestNotes": "",
-   "requestedAt": "2026-12-11T03:46:04.984Z",
-   "requestedBy": "Brady",
-   "status": "draft",
-   "updatedAt": "2026-12-11T05:21:41.609Z",
-   "updatedBy": "Brady"
-  },
   "409-ne-anderson-rd": {
    "address": "409 NE Anderson Rd",
    "city": "Vancouver",
@@ -282,6 +261,22 @@
    "requestedBy": "Brady",
    "status": "draft",
    "updatedAt": "2026-12-12T21:04:09.799Z",
+   "updatedBy": "Brady"
+  },
+  "8602-ne-highway-99": {
+   "address": "8602 NE Highway 99",
+   "city": "Vancouver",
+   "draftAt": "2026-12-23T06:25:28.155Z",
+   "file": "8602-ne-highway-99.html",
+   "lat": 45.684339,
+   "lon": -122.661411,
+   "name": "Monumental Tire Shop",
+   "occupancy": "Tire shop (S-1 / M): 1 story + lower level, concrete block walls with wood floors and roof, no sprinklers",
+   "parcel": "97954000",
+   "requestNotes": "Retail Store (from the county parcel list) Auto first draft (daily schedule).",
+   "requestedAt": "2026-12-22T05:06:30Z",
+   "status": "draft",
+   "updatedAt": "2026-12-23T06:25:28.155Z",
    "updatedBy": "Brady"
   }
  },
@@ -415,10 +410,79 @@
    "updatedAt": "2026-12-15T20:35:50.659Z",
    "updatedBy": "Brady"
   },
-  "205-ne-78th-st": {
-   "dissem": {},
-   "quick": null,
-   "updatedAt": "2026-12-11T20:44:28.512Z",
+  "8602-ne-highway-99": {
+   "dissem": null,
+   "quick": {
+    "moves": [
+     {
+      "cx": 348.7,
+      "cy": 121.2,
+      "date": "2026-12-22",
+      "dx": -4,
+      "dy": -49.5,
+      "k": "text|350.9,121.5|NE Highway 99",
+      "r": 0,
+      "who": "Brady",
+      "z": 1.75
+     },
+     {
+      "date": "2026-12-22",
+      "dx": 34.5,
+      "dy": 22,
+      "k": "text|397.3,52|10\" main",
+      "who": "Brady"
+     },
+     {
+      "date": "2026-12-22",
+      "dx": 38.3,
+      "dy": -20,
+      "k": "text|415.3,-4|8\" main",
+      "who": "Brady"
+     },
+     {
+      "date": "2026-12-22",
+      "dx": -5.5,
+      "dy": -3.8,
+      "k": "text|353.7,-65|6\" main",
+      "who": "Brady"
+     },
+     {
+      "cx": 43.5,
+      "cy": -36.6,
+      "date": "2026-12-22",
+      "dx": 25.5,
+      "dy": 2.5,
+      "k": "text|43.5,-34.4|NE 86th St",
+      "r": 0,
+      "who": "Brady",
+      "z": 1.25
+     }
+    ],
+    "text": {
+     "a": [],
+     "e": [
+      {
+       "date": "2026-12-22",
+       "h": "<b>Heavy tire load, no sprinklers.</b> Tires stored on both levels, on the mezzanine and in the yard behind the building.",
+       "k": "Heavy tire load, no sprinklers. Tires stored on both levels, on the mezzanine and in the yard behind the building. Expect fast, high-heat fire, thick black smok",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-22",
+       "h": "BELOW GRADE ON HIGHWAY SIDE. <b>Lower level under the showrooms</b> (about 1,100 sq ft). Crews entering from the highway are above it.",
+       "k": "Lower level under the showrooms (about 1,100 sq ft), below grade on the highway side. Crews entering from the highway are above it: check the lower level from t",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-22",
+       "del": true,
+       "k": "Overhead wires along NE Highway 99 and at the north wall.",
+       "who": "Brady"
+      }
+     ]
+    }
+   },
+   "updatedAt": "2026-12-23T06:19:05.866Z",
    "updatedBy": "Brady"
   }
  },
