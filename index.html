@@ -954,8 +954,16 @@ function applyQuick(html,q,done){
   secOrder(doc);try{moves3d(doc,q.moves)}catch(e){console.warn(e)}try{icons3d(doc,q.units,q.walls)}catch(e){console.warn(e)}
   return '<!DOCTYPE html>'+doc.documentElement.outerHTML;
 }
+// Plan pages live in 128 gzip packs (12-24: an artifact version holds at most 512 files). Built by src/pack.py; same FNV-1a hash there.
+const PK_N=128,PKC={};const PK_OFF=false; // GitHub sites: their p.file has no plans/ prefix, so no pack is fetched
+function pkNum(f){let h=2166136261;const b=new TextEncoder().encode(f);for(const c of b){h^=c;h=Math.imul(h,16777619)>>>0}return h%PK_N}
+async function pkGet(n){const r=await fetch('packs/'+String(n).padStart(3,'0')+'.json');if(!r.ok)return null
+  const j=await r.json();if(!j||!j.gz)return j;const u=Uint8Array.from(atob(j.gz),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+async function packHtml(file){const f=String(file).split('?')[0];if(PK_OFF||!/^plans\/[^/]+\.html$/.test(f))return null;const n=pkNum(f);
+  if(!PKC[n])PKC[n]=pkGet(n).catch(()=>null);const d=await PKC[n];if(!d)delete PKC[n];return d&&typeof d[f]==='string'?d[f]:null}
 async function getHtml(p){
   if(!p.file)return null;
+  if(!S.planHtml[p.file]){const h=await packHtml(p.file);if(h)S.planHtml[p.file]=h}
   if(!S.planHtml[p.file]){try{const r=await fetch(p.file);if(!r.ok)throw 0;S.planHtml[p.file]=await r.text()}catch{S.planHtml[p.file]=''}}
   return S.planHtml[p.file]||null;
 }
