@@ -273,6 +273,15 @@
   "201-nw-78th-st": {
    "dissem": null,
    "quick": {
+    "moves": [
+     {
+      "date": "2026-12-18",
+      "dx": -41.2,
+      "dy": -73.4,
+      "k": "g|333,174",
+      "who": "Brady"
+     }
+    ],
     "text": {
      "a": [],
      "e": [
@@ -291,7 +300,7 @@
      ]
     }
    },
-   "updatedAt": "2026-12-14T16:37:09.812Z",
+   "updatedAt": "2026-12-18T14:20:52.114Z",
    "updatedBy": "Brady"
   },
   "1520-ne-94th-st": {
@@ -332,8 +341,8 @@
      "e": [
       {
        "date": "2026-12-15",
-       "h": "<b>Basement</b> under the front of the store between the two entries (about 60' \u00d7 38'): employee lunchroom, locker rooms, restrooms, manager offices. Two stairs: one from the sales floor by customer service, one from the front service strip (behind the north restrooms).",
-       "k": "Basement under the front of the store between the two entries (about 60' \u00d7 38'): employee lunchroom, locker rooms, restrooms, manager offices. Two stairs: one f",
+       "h": "<b>Basement</b> under the front of the store between the two entries (about 60' × 38'): employee lunchroom, locker rooms, restrooms, manager offices. Two stairs: one from the sales floor by customer service, one from the front service strip (behind the north restrooms).",
+       "k": "Basement under the front of the store between the two entries (about 60' × 38'): employee lunchroom, locker rooms, restrooms, manager offices. Two stairs: one f",
        "who": "Brady"
       },
       {
@@ -613,6 +622,62 @@
     ]
    },
    "updatedAt": "2026-12-22T21:34:39.006Z",
+   "updatedBy": "Brady"
+  },
+  "7715-ne-5th-ave": {
+   "dissem": {},
+   "quick": {
+    "lines": [
+     {
+      "date": "2026-12-10",
+      "k": "Knox box",
+      "t": "Above FACP on east wall.  Requires ladder.",
+      "who": "Brady"
+     }
+    ],
+    "notes": [],
+    "text": {
+     "a": [],
+     "e": [
+      {
+       "date": "2026-12-10",
+       "h": "<b>Knox box:</b> Above FACP on east wall. Requires ladder.",
+       "k": "Knox box: Not shown.",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-10",
+       "del": true,
+       "k": "Gas meters on the north wall (behind GNC and Jimmy John's).",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-10",
+       "del": true,
+       "k": "Transformer and trash enclosure just east of the building.",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-10",
+       "del": true,
+       "k": "Roof framing: see diagram.",
+       "who": "Brady"
+      }
+     ]
+    },
+    "units": [
+     {
+      "date": "2026-12-10",
+      "i": "knox",
+      "t": "",
+      "who": "Brady",
+      "x": 125.4,
+      "y": 20.6
+     }
+    ],
+    "verify": []
+   },
+   "updatedAt": "2026-12-21T18:14:05.265Z",
    "updatedBy": "Brady"
   }
  },
