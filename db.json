@@ -166,21 +166,6 @@
    "updatedAt": "2026-12-10T20:49:55.683Z",
    "updatedBy": "Brady"
   },
-  "16208-ne-10th-ave": {
-   "address": "16208 NE 10th Ave",
-   "city": "Ridgefield",
-   "draftAt": "2026-12-09T16:25:24.934Z",
-   "file": "16208-ne-10th-ave.html",
-   "lat": 45.7385,
-   "lon": -122.6623,
-   "name": "More Space Storage Whipple Creek",
-   "occupancy": "S-1 self-storage, B leasing office",
-   "parcel": "182142010",
-   "requestedAt": "2026-12-08T07:00:00Z",
-   "status": "draft",
-   "updatedAt": "2026-12-09T16:25:24.934Z",
-   "updatedBy": "Brady"
-  },
   "2703-ne-99th-st": {
    "address": "2703 NE 99th St",
    "city": "Vancouver",
