@@ -213,23 +213,6 @@
    "updatedAt": "2026-12-15T20:41:14.775Z",
    "updatedBy": "Brady"
   },
-  "1309-ne-134th-st": {
-   "address": "1309 NE 134TH ST",
-   "city": "VANCOUVER",
-   "draftAt": "2026-12-12T21:04:09.798Z",
-   "file": "1309-ne-134th-st.html",
-   "lat": 45.717757,
-   "lon": -122.657835,
-   "name": "Lang Plaza Bldg 1 (Wayside Market, fuel)",
-   "occupancy": "Convenience store, fuel, restaurant, offices",
-   "parcel": "186548000",
-   "requestNotes": "",
-   "requestedAt": "2026-12-11T18:26:51.846Z",
-   "requestedBy": "Brady",
-   "status": "draft",
-   "updatedAt": "2026-12-12T21:04:09.799Z",
-   "updatedBy": "Brady"
-  },
   "8602-ne-highway-99": {
    "address": "8602 NE Highway 99",
    "city": "Vancouver",
