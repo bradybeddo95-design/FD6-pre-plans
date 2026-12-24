@@ -213,23 +213,6 @@
    "updatedAt": "2026-12-15T20:41:14.775Z",
    "updatedBy": "Brady"
   },
-  "7700-ne-hazel-dell-ave": {
-   "address": "7700–7718 NE Hazel Dell Ave",
-   "city": "VANCOUVER",
-   "draftAt": "2026-12-15T20:36:06.645Z",
-   "file": "7700-ne-hazel-dell-ave.html",
-   "lat": 45.67784,
-   "lon": -122.66948,
-   "name": "Hazel Dell Shops, south building (7700–7718)",
-   "occupancy": "Retail + offices, 1-story strip",
-   "parcel": "147953000",
-   "requestNotes": "Combined lots, one plan; split per building by Brady 12-13. Building 7720–7738 is plan 7720-ne-hazel-dell-ave.",
-   "requestedAt": "2026-12-13T14:09:43.028Z",
-   "requestedBy": "Brady",
-   "status": "draft",
-   "updatedAt": "2026-12-15T20:36:06.645Z",
-   "updatedBy": "Brady"
-  },
   "409-ne-anderson-rd": {
    "address": "409 NE Anderson Rd",
    "city": "Vancouver",
@@ -277,6 +260,22 @@
    "requestedAt": "2026-12-22T05:06:30Z",
    "status": "draft",
    "updatedAt": "2026-12-23T06:25:28.155Z",
+   "updatedBy": "Brady"
+  },
+  "11912-ne-highway-99": {
+   "address": "11912 NE Highway 99",
+   "city": "Vancouver",
+   "draftAt": "2026-12-22T21:27:16.283Z",
+   "file": "11912-ne-highway-99.html",
+   "lat": 45.708056,
+   "lon": -122.649419,
+   "name": "Airgas",
+   "occupancy": "Compressed gas and welding store (M / S-1 / B)",
+   "parcel": "186618000",
+   "requestNotes": "Retail Store (from the county parcel list) Auto first draft (daily schedule).",
+   "requestedAt": "2026-12-22T12:07:30Z",
+   "status": "draft",
+   "updatedAt": "2026-12-22T21:27:16.283Z",
    "updatedBy": "Brady"
   }
  },
@@ -383,33 +382,6 @@
    "updatedAt": "2026-12-15T20:45:35.082Z",
    "updatedBy": "Brady"
   },
-  "7700-ne-hazel-dell-ave": {
-   "dissem": null,
-   "quick": {
-    "text": {
-     "a": [
-      {
-       "a": "No basement or below-grade level on any drawing.",
-       "date": "2026-12-15",
-       "h": "<span class=\"red\" style=\"color:#c8102e\"><b>NO HYDRANTS. Closest hydrants require stretching across arterial roads. </b></span>",
-       "id": "mxp5lzal3xo",
-       "u": 0,
-       "who": "Brady"
-      }
-     ],
-     "e": [
-      {
-       "date": "2026-12-15",
-       "del": true,
-       "k": "North wall: glass storefront door per suite under the covered walk.",
-       "who": "Brady"
-      }
-     ]
-    }
-   },
-   "updatedAt": "2026-12-15T20:35:50.659Z",
-   "updatedBy": "Brady"
-  },
   "8602-ne-highway-99": {
    "dissem": null,
    "quick": {
@@ -483,6 +455,113 @@
     }
    },
    "updatedAt": "2026-12-23T06:19:05.866Z",
+   "updatedBy": "Brady"
+  },
+  "11912-ne-highway-99": {
+   "dissem": null,
+   "quick": {
+    "moves": [
+     {
+      "cx": 311.2,
+      "cy": 272.7,
+      "date": "2026-12-22",
+      "dx": 0,
+      "dy": 0,
+      "k": "text|309.7,272.7|NE Highway 99",
+      "r": 0,
+      "who": "Brady",
+      "z": 1.75
+     },
+     {
+      "cx": 84.7,
+      "cy": 97.2,
+      "date": "2026-12-22",
+      "dx": 51.9,
+      "dy": 37.7,
+      "k": "text|83.8,98.4|NE 120th St",
+      "r": -15,
+      "who": "Brady",
+      "z": 1
+     },
+     {
+      "date": "2026-12-22",
+      "dx": 15.6,
+      "dy": 8,
+      "k": "text|348.5,175.7|NE 119th St",
+      "who": "Brady"
+     }
+    ],
+    "text": {
+     "a": [],
+     "e": [
+      {
+       "date": "2026-12-22",
+       "h": "<b>COMPRESSED GAS CYLINDERS ON BOTH DOCKS:</b> acetylene, oxygen, nitrogen, argon, helium, CO2. Heated cylinders can rupture and rocket. Acetylene cylinders can stay unstable and explode after the fire is out.",
+       "k": "Compressed gas cylinders on both docks: acetylene, oxygen, nitrogen, argon, helium, CO2. Heated cylinders can rupture and rocket. Acetylene cylinders can stay u",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-22",
+       "h": "<b>Approved amounts, south dock:</b> acetylene 3,000 cu ft, oxygen 6,550, nitrogen 4,750, argon 11,500, helium 5,600, CO2 1,400 lb. <b>North dock:</b> acetylene 3,000 cu ft, other gases Unknown.",
+       "k": "Approved amounts, south dock: acetylene 3,000 cu ft, oxygen 6,550, nitrogen 4,750, argon 11,500, helium 5,600, CO2 1,400 lb. North dock: acetylene 3,000 cu ft, ",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-22",
+       "h": "<b>LOWER LEVEL IS BELOW GRADE ON EAST SIDE. </b>",
+       "k": "Lower level under the whole store, below grade on the highway side. Crews entering from the highway are above it: check it from the west side first.",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-22",
+       "del": true,
+       "k": "Oxygen makes everything burn faster and hotter, including turnout gear.",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-22",
+       "del": true,
+       "k": "Low oxygen: argon, CO2 and dry ice vapor are heavier than air and collect in the lower level and stairwell. Monitor before entry; stay on air.",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-22",
+       "del": true,
+       "k": "Drop-offs: both docks stand well above the lower yard on their west sides.",
+       "who": "Brady"
+      },
+      {
+       "date": "2026-12-22",
+       "del": true,
+       "k": "Overhead wires cross the south parking lot. Runoff drains toward Salmon Creek.",
+       "who": "Brady"
+      }
+     ]
+    },
+    "units": [
+     {
+      "date": "2026-12-22",
+      "i": "nfpa",
+      "r": 0,
+      "t": "",
+      "who": "Brady",
+      "x": 134.5,
+      "y": 307.9,
+      "z": 1.5
+     },
+     {
+      "date": "2026-12-22",
+      "i": "nfpa",
+      "r": 0,
+      "t": "",
+      "who": "Brady",
+      "x": 179.7,
+      "y": 164.6,
+      "z": 1.5
+     }
+    ]
+   },
+   "updatedAt": "2026-12-22T21:26:18.379Z",
    "updatedBy": "Brady"
   }
  },
