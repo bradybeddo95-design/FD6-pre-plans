@@ -332,8 +332,8 @@
      "e": [
       {
        "date": "2026-12-15",
-       "h": "<b>Basement</b> under the front of the store between the two entries (about 60' × 38'): employee lunchroom, locker rooms, restrooms, manager offices. Two stairs: one from the sales floor by customer service, one from the front service strip (behind the north restrooms).",
-       "k": "Basement under the front of the store between the two entries (about 60' × 38'): employee lunchroom, locker rooms, restrooms, manager offices. Two stairs: one f",
+       "h": "<b>Basement</b> under the front of the store between the two entries (about 60' \u00d7 38'): employee lunchroom, locker rooms, restrooms, manager offices. Two stairs: one from the sales floor by customer service, one from the front service strip (behind the north restrooms).",
+       "k": "Basement under the front of the store between the two entries (about 60' \u00d7 38'): employee lunchroom, locker rooms, restrooms, manager offices. Two stairs: one f",
        "who": "Brady"
       },
       {
@@ -3121,14 +3121,6 @@
    "markedAt": "2026-12-15T05:12:00Z",
    "source": "Brady's address sheet (12-14 eve)",
    "use": "MARKET (GROCERY)"
-  },
-  "986047492": {
-   "address": "2703 NE 99th St",
-   "city": "Vancouver",
-   "listEntry": "Aria Apartments",
-   "markedAt": "2026-12-14T18:40:00Z",
-   "source": "D6 FAR folder (Brady screenshot 12-14)",
-   "use": "APTS"
   },
   "98676010": {
    "address": "1000 NE 66th St",
