@@ -213,22 +213,6 @@
    "updatedAt": "2026-12-15T20:41:14.775Z",
    "updatedBy": "Brady"
   },
-  "409-ne-anderson-rd": {
-   "address": "409 NE Anderson Rd",
-   "city": "Vancouver",
-   "draftAt": "2026-12-17T05:59:47.542Z",
-   "file": "409-ne-anderson-rd.html",
-   "lat": 45.672343,
-   "lon": -122.667059,
-   "name": "Hazel Dell Boys & Girls Club",
-   "occupancy": "Youth club (A-3), 1 story, sprinklered",
-   "parcel": "147937000",
-   "requestNotes": "School - Elem & Secondary (from the county parcel list) Auto first draft (daily schedule).",
-   "requestedAt": "2026-12-17T02:06:00Z",
-   "status": "draft",
-   "updatedAt": "2026-12-17T05:59:47.542Z",
-   "updatedBy": "Brady"
-  },
   "1309-ne-134th-st": {
    "address": "1309 NE 134TH ST",
    "city": "VANCOUVER",
@@ -276,6 +260,22 @@
    "requestedAt": "2026-12-22T12:07:30Z",
    "status": "draft",
    "updatedAt": "2026-12-22T21:27:16.283Z",
+   "updatedBy": "Brady"
+  },
+  "1004-ne-68th-st": {
+   "address": "1004 NE 68th St",
+   "city": "Vancouver",
+   "draftAt": "2026-12-18T04:50:11.198Z",
+   "file": "1004-ne-68th-st.html",
+   "lat": 45.67175,
+   "lon": -122.66185,
+   "name": "Tru by Hilton Hazel Dell",
+   "occupancy": "Hotel (R-1), 82 rooms, 4 stories, sprinklered",
+   "parcel": "147946000",
+   "requestNotes": "Hotel (from the county parcel list) Auto first draft (daily schedule).",
+   "requestedAt": "2026-12-17T04:06:00Z",
+   "status": "draft",
+   "updatedAt": "2026-12-18T04:50:11.199Z",
    "updatedBy": "Brady"
   }
  },
