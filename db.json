@@ -166,21 +166,6 @@
    "updatedAt": "2026-12-10T20:49:55.683Z",
    "updatedBy": "Brady"
   },
-  "2703-ne-99th-st": {
-   "address": "2703 NE 99th St",
-   "city": "Vancouver",
-   "draftAt": "2026-12-09T16:24:58.112Z",
-   "file": "2703-ne-99th-st.html",
-   "lat": 45.69215,
-   "lon": -122.64307,
-   "name": "Alena (Aria) Apartments",
-   "occupancy": "R-2 apartments, 7 buildings",
-   "parcel": "986047492",
-   "requestedAt": "2026-12-08T18:57:00Z",
-   "status": "draft",
-   "updatedAt": "2026-12-09T16:24:58.112Z",
-   "updatedBy": "Brady"
-  },
   "7700-ne-highway-99": {
    "address": "7700 NE HIGHWAY 99",
    "city": "VANCOUVER",
@@ -260,6 +245,22 @@
    "requestedAt": "2026-12-22T08:06:00Z",
    "status": "draft",
    "updatedAt": "2026-12-22T21:35:18.943Z",
+   "updatedBy": "Brady"
+  },
+  "900-ne-minnehaha-st": {
+   "address": "900 NE Minnehaha St",
+   "city": "Vancouver",
+   "draftAt": "2026-12-25T16:35:33.599Z",
+   "file": "900-ne-minnehaha-st.html",
+   "lat": 45.668272,
+   "lon": -122.662743,
+   "name": "The Groove Apartments",
+   "occupancy": "Apartments (R-2)",
+   "parcel": "147735000",
+   "requestNotes": "Apartments (from the county parcel list). Existing District 6 pre-plan: simple update. Auto first draft (daily schedule).",
+   "requestedAt": "2026-12-24T20:09:00Z",
+   "status": "draft",
+   "updatedAt": "2026-12-25T16:35:33.599Z",
    "updatedBy": "Brady"
   }
  },
