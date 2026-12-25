@@ -91,29 +91,6 @@
    "updatedAt": "2026-12-10T14:53:52.241Z",
    "updatedBy": "Brady"
   },
-  "800-nw-99th-st": {
-   "address": "800 NW 99th St",
-   "city": "VANCOUVER",
-   "draftAt": "2026-12-11T18:06:42.018Z",
-   "file": "800-nw-99th-st.html",
-   "lat": 45.69413,
-   "lon": -122.67895,
-   "name": "Columbia River High School",
-   "occupancy": "High school (E), Type V, sprinklered",
-   "parcel": "189207000",
-   "parcels": [
-    "189207000",
-    "986027187",
-    "986027186",
-    "189301000"
-   ],
-   "requestNotes": "Combined lots, one plan: also covers no address (account 986027187); no address (account 986027186); no address (account 189301000).",
-   "requestedAt": "2026-12-10T21:39:26.928Z",
-   "requestedBy": "Brady",
-   "status": "draft",
-   "updatedAt": "2026-12-11T18:06:42.019Z",
-   "updatedBy": "Brady"
-  },
   "201-nw-78th-st": {
    "address": "201 NW 78TH ST",
    "city": "VANCOUVER",
@@ -262,15 +239,25 @@
    "status": "draft",
    "updatedAt": "2026-12-25T16:35:33.599Z",
    "updatedBy": "Brady"
+  },
+  "1300-nw-139th-st": {
+   "address": "1300 NW 139th St",
+   "city": "Vancouver",
+   "draftAt": "2026-12-25T16:37:23.726Z",
+   "file": "1300-nw-139th-st.html",
+   "lat": 45.72283,
+   "lon": -122.68358,
+   "name": "Skyview High School",
+   "occupancy": "School (E)",
+   "parcel": "185025000",
+   "requestNotes": "School - Elem & Secondary (from the county parcel list). Existing District 6 pre-plan: simple update. Auto first draft (daily schedule).",
+   "requestedAt": "2026-12-24T21:08:00Z",
+   "status": "draft",
+   "updatedAt": "2026-12-25T16:37:23.726Z",
+   "updatedBy": "Brady"
   }
  },
  "field": {
-  "800-nw-99th-st": {
-   "dissem": {},
-   "quick": null,
-   "updatedAt": "2026-12-17T01:49:28.103Z",
-   "updatedBy": "Brady"
-  },
   "201-nw-78th-st": {
    "dissem": null,
    "quick": {
