@@ -1,76 +1,5 @@
 {
  "plans": {
-  "7715-ne-5th-ave": {
-   "address": "7715 NE 5th Ave",
-   "city": "Vancouver",
-   "completedAt": "2026-12-11T17:34:13.844Z",
-   "draftAt": "2026-12-10T16:17:12.221Z",
-   "fieldCheckedAt": "2026-12-11T17:34:13.844Z",
-   "fieldCheckedByName": "Brady Beddo",
-   "file": "7715-ne-5th-ave.html",
-   "lat": 45.67822,
-   "lon": -122.66675,
-   "name": "Chipotle, GNC, Jimmy John's, SunsUp Tanning",
-   "occupancy": "Restaurants, retail, tanning salon",
-   "parcel": "148296000",
-   "quick": {
-    "lines": [
-     {
-      "date": "2026-12-10",
-      "k": "Knox box",
-      "t": "Above FACP on east wall.  Requires ladder.",
-      "who": "Brady"
-     }
-    ],
-    "notes": [],
-    "text": {
-     "a": [],
-     "e": [
-      {
-       "date": "2026-12-10",
-       "h": "<b>Knox box:</b> Above FACP on east wall. Requires ladder.",
-       "k": "Knox box: Not shown.",
-       "who": "Brady"
-      },
-      {
-       "date": "2026-12-10",
-       "del": true,
-       "k": "Gas meters on the north wall (behind GNC and Jimmy John's).",
-       "who": "Brady"
-      },
-      {
-       "date": "2026-12-10",
-       "del": true,
-       "k": "Transformer and trash enclosure just east of the building.",
-       "who": "Brady"
-      },
-      {
-       "date": "2026-12-10",
-       "del": true,
-       "k": "Roof framing: see diagram.",
-       "who": "Brady"
-      }
-     ]
-    },
-    "units": [
-     {
-      "date": "2026-12-10",
-      "i": "knox",
-      "t": "",
-      "who": "Brady",
-      "x": 125.4,
-      "y": 20.6
-     }
-    ],
-    "verify": []
-   },
-   "requestNotes": "",
-   "requestedAt": "2026-12-10T07:55:47.404Z",
-   "requestedBy": "Brady",
-   "status": "complete",
-   "updatedAt": "2026-12-11T17:34:13.844Z",
-   "updatedBy": "Brady"
-  },
   "account-148296000": {
    "address": "7607 NE 5th Ave",
    "city": "Vancouver",
@@ -254,6 +183,22 @@
    "requestedAt": "2026-12-24T22:09:00Z",
    "status": "draft",
    "updatedAt": "2026-12-25T16:41:47.222Z",
+   "updatedBy": "Brady"
+  },
+  "905-nw-94th-st": {
+   "address": "905 NW 94th St",
+   "city": "Vancouver",
+   "draftAt": "2026-12-25T17:06:30.955Z",
+   "file": "905-nw-94th-st.html",
+   "lat": 45.689188,
+   "lon": -122.680695,
+   "name": "Messiah Lutheran Church",
+   "occupancy": "Church (A-3), classrooms, gym and preschool",
+   "parcel": "146250000",
+   "requestNotes": "Church (from the county parcel list). Existing District 6 pre-plan: simple update. Auto first draft (daily schedule).",
+   "requestedAt": "2026-12-25T11:09:30Z",
+   "status": "draft",
+   "updatedAt": "2026-12-25T17:06:30.955Z",
    "updatedBy": "Brady"
   }
  },
@@ -610,62 +555,6 @@
     ]
    },
    "updatedAt": "2026-12-22T21:34:39.006Z",
-   "updatedBy": "Brady"
-  },
-  "7715-ne-5th-ave": {
-   "dissem": {},
-   "quick": {
-    "lines": [
-     {
-      "date": "2026-12-10",
-      "k": "Knox box",
-      "t": "Above FACP on east wall.  Requires ladder.",
-      "who": "Brady"
-     }
-    ],
-    "notes": [],
-    "text": {
-     "a": [],
-     "e": [
-      {
-       "date": "2026-12-10",
-       "h": "<b>Knox box:</b> Above FACP on east wall. Requires ladder.",
-       "k": "Knox box: Not shown.",
-       "who": "Brady"
-      },
-      {
-       "date": "2026-12-10",
-       "del": true,
-       "k": "Gas meters on the north wall (behind GNC and Jimmy John's).",
-       "who": "Brady"
-      },
-      {
-       "date": "2026-12-10",
-       "del": true,
-       "k": "Transformer and trash enclosure just east of the building.",
-       "who": "Brady"
-      },
-      {
-       "date": "2026-12-10",
-       "del": true,
-       "k": "Roof framing: see diagram.",
-       "who": "Brady"
-      }
-     ]
-    },
-    "units": [
-     {
-      "date": "2026-12-10",
-      "i": "knox",
-      "t": "",
-      "who": "Brady",
-      "x": 125.4,
-      "y": 20.6
-     }
-    ],
-    "verify": []
-   },
-   "updatedAt": "2026-12-21T18:14:05.265Z",
    "updatedBy": "Brady"
   }
  },
