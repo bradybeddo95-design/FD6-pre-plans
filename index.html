@@ -495,6 +495,9 @@ function legendIcons(d,sv,kinds){   // Brady 12-10: placed icons are icon-only o
     const r=d.createElementNS(SVGNS,'rect');const ra={class:'qleg',x:cx-w/2,y:yy-s*.75,width:w,height:s,rx:s*.22,fill:ic[1]};for(const k in ra)r.setAttribute(k,ra[k]);host.append(r);
     const c=d.createElementNS(SVGNS,'text');const ca={class:'qleg',x:cx,y:yy-s*.25,'text-anchor':'middle','dominant-baseline':'middle','font-size':(s*.6).toFixed(2),'font-weight':'800',fill:'#fff'};for(const k in ca)c.setAttribute(k,ca[k]);c.textContent=ic[2];host.append(c);}
     const l=d.createElementNS(SVGNS,'text');const la={class:'qleg',x:x0,y:yy,'font-size':fsz,fill:'var(--ink,#111)'};for(const k in la)l.setAttribute(k,la[k]);l.textContent=ic[0];host.append(l)})}
+// Brady 12-27: Search layouts are turned square with the page (<g class="turn" data-a="deg"> inside the svg). Quick edit spots stay in the drawing's own coordinates, so they go inside that group; icons and unit numbers are turned back to read upright
+function turnG(sv){return sv.querySelector(':scope>g.turn')||sv}
+function turnA(sv){const g=turnG(sv);return g===sv?0:+g.getAttribute('data-a')||0}
 function fsOf(sv){const vb=(sv.getAttribute('viewBox')||'0 0 400 400').split(/[\s,]+/).map(Number);let fs=Math.max(vb[2]||400,vb[3]||400)/60;try{const c=sv.getScreenCTM();if(c&&c.a>0)fs=15/c.a}catch{}return fs}
 // Brady 12-18: hand-placed icons use the same symbols the plan builds draw (src/symbols.py + sitekit.py); [markup at unit size, scale per fs]
 const STD_ICON={fdc:['<rect x="-10" y="-6.5" width="20" height="13" rx="3" fill="#c8102e" stroke="#fff" stroke-width="1.4"/><circle cx="-4.6" r="3.7" fill="#e3b341" stroke="#6b4e0c" stroke-width=".9"/><circle cx="-4.6" r="1.4" fill="#6b4e0c"/><circle cx="4.6" r="3.7" fill="#e3b341" stroke="#6b4e0c" stroke-width=".9"/><circle cx="4.6" r="1.4" fill="#6b4e0c"/>',.1,'<text x="12" y="3.6" font-size="10" font-weight="800" fill="#c8102e" stroke="#fff" stroke-width="2.6" paint-order="stroke">FDC</text>'],
@@ -536,7 +539,7 @@ function nearItem(sv,e,lim){let k=1;try{k=sv.getScreenCTM().a||1}catch{}const _r
   sv.querySelectorAll('circle,ellipse,path,rect,polygon,text,use').forEach(el=>{if(el.closest('g.qu,g.qw,g.qwp,g.qprev,.b3d,defs,clipPath,mask,pattern,.qleg'))return;
     const r=el.getBoundingClientRect(),m=Math.max(r.width,r.height)/k;if(!(m>0)||m>(el.tagName.toLowerCase()==='text'?1e9:lim))return;const v=dist(r);if(v<bd-.5){bd=v;best={el,unit:false}}});
   return best}
-function mvItems(sv){const out=new Map(),cnt={};sv.querySelectorAll('*').forEach(el=>{if(el.classList.contains('qmv'))return;
+function mvItems(sv){const out=new Map(),cnt={};sv.querySelectorAll('*').forEach(el=>{if(el.classList.contains('qmv')||el.classList.contains('turn'))return;
   if(el.closest('g.qu,g.qw,g.qwp,g.qprev,.b3d,defs,clipPath,mask,pattern,title,desc')||(el.tagName.toLowerCase()!=='text'&&el.closest('text')))return;
   let k=mvKey(el);cnt[k]=(cnt[k]||0)+1;if(cnt[k]>1)k+='#'+cnt[k];out.set(el,k)});return out}
 function drawMoves(d,moves){placeable(d).forEach(sv=>sv.querySelectorAll('g.qmv').forEach(w=>{w.removeAttribute('transform');w.removeAttribute('display')}));(moves||[]).forEach(mv=>{const sv=mv.m==null?mapSvg(d):placeable(d)[mv.m];if(!sv)return;
@@ -578,7 +581,7 @@ function itemPop(d,sv,G,ev,id,ps){d.querySelectorAll('.qpop,g.qprev').forEach(x=
   box.querySelector('.ok').onclick=()=>save(false);box.querySelector('[data-del]').onclick=()=>save(false,true);const pb=box.querySelector('[data-pb]');if(pb)pb.onclick=()=>save(true)}
 // drag a hand-placed icon or unit number to a new spot (a tap still opens its popup)
 function dragUnit(d,sv,gu,e,id){const idx=+gu.getAttribute('data-qu');e.preventDefault();e.stopPropagation();
-  const P=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;return q.matrixTransform(sv.getScreenCTM().inverse())};
+  const P=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;return q.matrixTransform(turnG(sv).getScreenCTM().inverse())};
   const a=P(e),sx=e.clientX,sy=e.clientY,t0=gu.getAttribute('transform')||'';let ddx=0,ddy=0,moved=false;try{sv.setPointerCapture(e.pointerId)}catch{}
   const mv=m=>{m.preventDefault();if(!moved&&Math.hypot(m.clientX-sx,m.clientY-sy)<5)return;moved=true;const b=P(m);ddx=b.x-a.x;ddy=b.y-a.y;gu.setAttribute('transform',`translate(${ddx} ${ddy}) `+t0)};
   const up=async()=>{sv.removeEventListener('pointermove',mv);sv.removeEventListener('pointerup',up);sv.removeEventListener('pointercancel',up);if(!moved){d._tapQu={idx,t:Date.now()};return}d._pvT=Date.now();
@@ -595,15 +598,15 @@ function armMove(fr,id){
     d.addEventListener('selectstart',e=>{if(d.body.classList.contains('qmoving')&&e.target.closest&&e.target.closest('svg'))e.preventDefault()},true);
     d.addEventListener('dragstart',e=>{if(d.body.classList.contains('qmoving'))e.preventDefault()},true)}
   d.body.classList.add('qmoving');
-  const P=(sv,e)=>{const q=sv.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(sv.getScreenCTM().inverse())};
+  const P=(sv,e)=>{const q=sv.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(turnG(sv).getScreenCTM().inverse())};
   d._mvh=e=>{const sv=e.currentTarget;if(e.target.closest&&(e.target.closest('.b3d')||e.target.closest('g.qprev')))return;
     {const gu=e.target.closest&&e.target.closest('g.qu [data-qu]');if(gu){if(S.qu==='icon')dragUnit(d,sv,gu,e,id);return}}
     const vb=sv.viewBox.baseVal,lim=Math.max(vb.width,vb.height)*.08;let c=e.target,best=null;
-    while(c&&c!==sv){const tg=(c.tagName||'').toLowerCase();if(tg==='tspan'||tg==='textpath'||(c.classList&&c.classList.contains('qmv'))){c=c.parentNode;continue}if(c.closest&&c.closest('g.qu,g.qw'))return;
+    while(c&&c!==sv){const tg=(c.tagName||'').toLowerCase();if(tg==='tspan'||tg==='textpath'||(c.classList&&c.classList.contains('qmv'))){c=c.parentNode;continue}if(c.classList&&c.classList.contains('turn'))break;if(c.closest&&c.closest('g.qu,g.qw'))return;
       let bb;try{bb=c.getBBox()}catch{bb=null}if(!bb||Math.max(bb.width,bb.height)>(tg==='text'?1e9:lim))break;best=c;c=c.parentNode}
     // Brady 12-23: a press NEAR an item grabs it (thin door swings, small icons); only clearly empty spots add an icon
     if(!best){const nb=nearItem(sv,e,lim);if(!nb)return;if(nb.unit){if(S.qu==='icon')dragUnit(d,sv,nb.el,e,id);return}
-      c=nb.el;while(c&&c!==sv){const tg=(c.tagName||'').toLowerCase();if(tg==='tspan'||(c.classList&&c.classList.contains('qmv'))){c=c.parentNode;continue}let bb;try{bb=c.getBBox()}catch{bb=null}if(!bb||Math.max(bb.width,bb.height)>(tg==='text'?1e9:lim))break;best=c;c=c.parentNode}
+      c=nb.el;while(c&&c!==sv){const tg=(c.tagName||'').toLowerCase();if(tg==='tspan'||(c.classList&&c.classList.contains('qmv'))){c=c.parentNode;continue}if(c.classList&&c.classList.contains('turn'))break;let bb;try{bb=c.getBBox()}catch{bb=null}if(!bb||Math.max(bb.width,bb.height)>(tg==='text'?1e9:lim))break;best=c;c=c.parentNode}
       if(!best)return}
     const items=mvItems(sv),key=items.get(best);if(!key)return;e.preventDefault();e.stopPropagation();
     // Brady 12-18: an icon's text label (e.g. "FDC") moves with it; a label dragged by itself moves alone
@@ -630,31 +633,31 @@ function drawUnits(d,units){
   {const by=new Map();(units||[]).forEach(u=>{if(!u.i)return;const sv=unitSvg(d,u);if(!sv)return;if(!by.has(sv))by.set(sv,[]);const a=by.get(sv);if(!a.includes(u.i))a.push(u.i)});
    placeable(d).forEach(sv=>{try{legendIcons(d,sv,by.get(sv)||[])}catch(e){console.warn(e)}})}
   (units||[]).forEach((u,i)=>{const sv=unitSvg(d,u);if(!sv)return;
-    let g=sv.querySelector(':scope>g.qu');if(!g){g=d.createElementNS(SVGNS,'g');g.setAttribute('class','qu');sv.append(g)}
+    const tg=turnG(sv),ur=(u.r||0)-turnA(sv);let g=tg.querySelector(':scope>g.qu');if(!g){g=d.createElementNS(SVGNS,'g');g.setAttribute('class','qu');tg.append(g)}
     const fs=fsOf(sv);
     if(u.i){const ic=ICONS[u.i]||ICONS.other;const gi=d.createElementNS(SVGNS,'g');gi.setAttribute('data-qu',i);gi.setAttribute('style','cursor:pointer');
-      iconInto(d,gi,u.i,u.x,u.y,fs,u.t);if(u.r||(u.z&&u.z!==1))gi.setAttribute('transform',`translate(${u.x} ${u.y}) rotate(${u.r||0}) scale(${u.z||1}) translate(${-u.x} ${-u.y})`);
+      iconInto(d,gi,u.i,u.x,u.y,fs,u.t);if(ur||(u.z&&u.z!==1))gi.setAttribute('transform',`translate(${u.x} ${u.y}) rotate(${ur}) scale(${u.z||1}) translate(${-u.x} ${-u.y})`);
       gi.append(d.createElementNS(SVGNS,'title'));gi.lastChild.textContent=u.t?ic[0]+': '+u.t:ic[0];
       g.append(gi);return}
-    const t=d.createElementNS(SVGNS,'text');const a={x:u.x,y:u.y,'text-anchor':'middle','dominant-baseline':'middle','font-size':fs.toFixed(2),'font-weight':'700',fill:'#111',stroke:'#fff','stroke-width':(fs*.25).toFixed(2),'paint-order':'stroke','data-qu':i,style:'cursor:pointer'};for(const k in a)t.setAttribute(k,a[k]);if(u.r||(u.z&&u.z!==1))t.setAttribute('transform',`translate(${u.x} ${u.y}) rotate(${u.r||0}) scale(${u.z||1}) translate(${-u.x} ${-u.y})`);t.textContent=u.t;g.append(t)});
+    const t=d.createElementNS(SVGNS,'text');const a={x:u.x,y:u.y,'text-anchor':'middle','dominant-baseline':'middle','font-size':fs.toFixed(2),'font-weight':'700',fill:'#111',stroke:'#fff','stroke-width':(fs*.25).toFixed(2),'paint-order':'stroke','data-qu':i,style:'cursor:pointer'};for(const k in a)t.setAttribute(k,a[k]);if(ur||(u.z&&u.z!==1))t.setAttribute('transform',`translate(${u.x} ${u.y}) rotate(${ur}) scale(${u.z||1}) translate(${-u.x} ${-u.y})`);t.textContent=u.t;g.append(t)});
 }
 /* ---------- unit lines (Brady 12-12): erase or draw wall lines on floor layouts; q.walls=[{a:'add'|'del',m?,w?,x1,y1,x2,y2,c?,s?,who,date}] ---------- */
 const SHP=/^(rect|polygon|polyline|line|path)$/i;
 function wallSvg(d,w){const ps=placeable(d);return w.m==null?mapSvg(d):ps[w.m]}
 function drawWalls(d,walls){
-  placeable(d).forEach(v=>v.querySelectorAll(':scope>g.qw').forEach(g=>g.remove()));
+  placeable(d).forEach(v=>turnG(v).querySelectorAll(':scope>g.qw').forEach(g=>g.remove()));
   const by=new Map();(walls||[]).forEach((w,i)=>{const sv=wallSvg(d,w);if(!sv)return;if(!by.has(sv))by.set(sv,[]);by.get(sv).push([w,i])});
   by.forEach((L,sv)=>{const g=d.createElementNS(SVGNS,'g');g.setAttribute('class','qw');
     // covers go right after the last drawn shape, so room labels and icons stay on top
-    const kids=[...sv.children].filter(e=>SHP.test(e.tagName)&&!e.closest('.qu,.qw,.qprev'));const last=kids[kids.length-1];
-    if(last)last.after(g);else sv.append(g);
+    const kids=[...turnG(sv).children].filter(e=>SHP.test(e.tagName)&&!e.closest('.qu,.qw,.qprev'));const last=kids[kids.length-1];
+    if(last)last.after(g);else turnG(sv).append(g);
     const sw=(()=>{const a=kids.filter(e=>/ink/.test(e.getAttribute('stroke')||'')).map(e=>+e.getAttribute('stroke-width')).filter(v=>v>0).sort((a,b)=>a-b);return a.length?a[Math.floor(a.length/2)]:0.8})();
     L.forEach(([w,i])=>{const l=d.createElementNS(SVGNS,'line');let x1=w.x1,y1=w.y1,x2=w.x2,y2=w.y2;if(w.a==='del'){const L0=Math.hypot(x2-x1,y2-y1)||1,k=Math.min(.45,(w.s||sw)*.6/L0),dx=(x2-x1)*k,dy=(y2-y1)*k;x1+=dx;y1+=dy;x2-=dx;y2-=dy}const at={x1,y1,x2,y2,'data-qw':i,'stroke-linecap':w.a==='del'?'butt':'round'};
       if(w.a==='del'){at.stroke=w.c||'var(--bldg)';at['stroke-width']=((w.s||sw)*2.2).toFixed(2)}else{at.stroke='var(--ink)';at['stroke-width']=(w.s||sw).toFixed(2)}
       for(const k in at)l.setAttribute(k,at[k]);g.append(l)})});
 }
 // every straight wall piece in a drawing, split where other lines meet it
-function wallSegs(sv){const inv=sv.getCTM().inverse();const out=[];
+function wallSegs(sv){const tg=turnG(sv),inv=(tg===sv?sv:tg).getCTM().inverse();const out=[];
   sv.querySelectorAll('rect,polygon,polyline,line').forEach(e=>{if(e.closest('.qu,.qw,.qprev,.qleg,text'))return;const st=(e.getAttribute('stroke')||getComputedStyle(e).stroke||'none').toLowerCase();
     if(st==='none'||/^#fff|white|rgb\(255, ?255, ?255\)/.test(st))return;const sw=+e.getAttribute('stroke-width')||1;
     let m;try{m=inv.multiply(e.getCTM())}catch{return}const T=(x,y)=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f];let P=[],closed=true;const t=e.tagName.toLowerCase();
@@ -686,7 +689,7 @@ function armWall(fr,id){
   if(S.qu!=='wall')return;
   ps.forEach(v=>v.classList.add('qplace'));d._wa=null;
   const r1=v=>Math.round(v*10)/10;
-  const prev=(sv,a,b,col,dash)=>{let g=sv.querySelector(':scope>g.qwp');if(!g){g=d.createElementNS(SVGNS,'g');g.setAttribute('class','qwp');g.setAttribute('pointer-events','none');sv.append(g)}g.replaceChildren();const fs=fsOf(sv);
+  const prev=(sv,a,b,col,dash)=>{const tg=turnG(sv);let g=tg.querySelector(':scope>g.qwp');if(!g){g=d.createElementNS(SVGNS,'g');g.setAttribute('class','qwp');g.setAttribute('pointer-events','none');tg.append(g)}g.replaceChildren();const fs=fsOf(sv);
     if(b){const l=d.createElementNS(SVGNS,'line');const at={x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:col,'stroke-width':(fs*.28).toFixed(2),'stroke-linecap':'round'};if(dash)at['stroke-dasharray']=(fs*.4).toFixed(2);for(const k in at)l.setAttribute(k,at[k]);g.append(l)}
     [a,b].forEach(p=>{if(!p)return;const c=d.createElementNS(SVGNS,'circle');const at={cx:p[0],cy:p[1],r:(fs*.35).toFixed(2),fill:col,stroke:'#fff','stroke-width':(fs*.08).toFixed(2)};for(const k in at)c.setAttribute(k,at[k]);g.append(c)})};
   const clear=()=>{d.querySelectorAll('.qpop,g.qwp').forEach(x=>x.remove());d._wa=null};
@@ -695,7 +698,7 @@ function armWall(fr,id){
   const save=async(walls,msg)=>{clear();const p=S.plans.find(x=>x.id===id);if(!p)return;const q=structuredClone(p.quick||{});q.walls=walls;if(await saveF(id,{quick:q}))toast(msg)};
   d._qw=e=>{const sv=e.currentTarget;if(e.target.closest&&(e.target.closest('.b3d')||e.target.closest('.qpop')))return;e.preventDefault();e.stopPropagation();
     const p=S.plans.find(x=>x.id===id);if(!p)return;const W=structuredClone((p.quick||{}).walls||[]);
-    const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const at=pt.matrixTransform(sv.getScreenCTM().inverse());const P=[at.x,at.y];const fs=fsOf(sv),tol=fs*.75;
+    const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const at=pt.matrixTransform(turnG(sv).getScreenCTM().inverse());const P=[at.x,at.y];const fs=fsOf(sv),tol=fs*.75;
     const mi=placeable(d).indexOf(sv),isMain=sv===mapSvg(d);const where=w=>{if(!isMain){w.m=mi;w.w=(sv.getAttribute('aria-label')||'').slice(0,60)}return w};
     // tapped a line already changed here: undo it
     let hi=null,hd=tol*.8;W.forEach((w,i)=>{if(wallSvg(d,w)!==sv)return;const [dd]=segDist(P,{a:[w.x1,w.y1],b:[w.x2,w.y2]});if(dd<hd){hd=dd;hi=i}});
@@ -789,7 +792,7 @@ function hydOff(doc){if(!doc)return;
 const ROADRX=/\b(St|Ave|Rd|Ct|Cir|Way|Dr|Pl|Ln|Blvd|Hwy|Highway|Loop|Ter|Pkwy|Street|Avenue|Road|Fwy)\b|^I-\d/;
 function snapAng(a){for(const k of [-180,-90,0,90,180])if(Math.abs(a-k)<6&&a!==k)return Math.abs(k)===180?0:k;return null}
 function roadSnap(doc){if(!doc)return;
-  doc.querySelectorAll('svg text[transform]').forEach(t=>{const tr=t.getAttribute('transform'),m=/^\s*rotate\(\s*([-\d.]+)/.exec(tr);if(!m||!ROADRX.test((t.textContent||'').trim()))return;const k=snapAng(+m[1]);if(k===null)return;t.setAttribute('transform',tr.replace(m[1],String(k)))});
+  doc.querySelectorAll('svg text[transform]').forEach(t=>{if(t.closest('g.turn'))return;const tr=t.getAttribute('transform'),m=/^\s*rotate\(\s*([-\d.]+)/.exec(tr);if(!m||!ROADRX.test((t.textContent||'').trim()))return;const k=snapAng(+m[1]);if(k===null)return;t.setAttribute('transform',tr.replace(m[1],String(k)))});
   const sc=[...doc.querySelectorAll('script')].find(x=>x.textContent.includes('const D='));if(!sc)return;const s=sc.textContent;
   const o=s.replace(/(<text\b[^>]*?transform=\\"rotate\()([-\d.]+)([^>]*>)([^<]{2,40})</g,(all,a,n,b,t)=>{if(!ROADRX.test(t.trim()))return all;const k=snapAng(+n);return k===null?all:a+k+b+t+'<'});
   if(o!==s)sc.textContent=o}
@@ -835,7 +838,7 @@ function icons3d(doc,units,walls){const all=(units||[]).filter(u=>u.i);if(!all.l
   // Brady 12-22: unit numbers and unit lines drawn on a floor layout also show on that floor in 3D (copies of what drawUnits/drawWalls drew)
   if(D.svg){const ps=placeable(doc),ms=mapSvg(doc),words=t=>(t||'').toLowerCase().match(/[a-z0-9]+/g)||[];let keyW=null;
     const sim=(a,b)=>{if(!a.length||!b.length)return 0;const m={};a.forEach(w=>m[w]=(m[w]||0)+1);let c=0;b.forEach(w=>{if(m[w]>0){m[w]--;c++}});return 2*c/(a.length+b.length)};
-    ps.forEach(sv=>{if(sv===ms)return;const els=[...sv.querySelectorAll(':scope>g.qu>text[data-qu]'),...sv.querySelectorAll(':scope>g.qw>line')];if(!els.length)return;
+    ps.forEach(sv=>{if(sv===ms)return;const els=[...turnG(sv).querySelectorAll(':scope>g.qu>text[data-qu]'),...turnG(sv).querySelectorAll(':scope>g.qw>line')];if(!els.length)return;
       if(!keyW){keyW={};Object.keys(D.svg).forEach(k=>{if(k==='map')return;try{const x=new DOMParser().parseFromString(D.svg[k],'image/svg+xml');keyW[k]=words([...x.querySelectorAll('text')].map(t=>t.textContent).join(' '))}catch{}})}
       const w=words([...sv.querySelectorAll('text')].filter(t=>!t.closest('g.qu,g.qleg,g.qw')).map(t=>t.textContent).join(' '));let best=0,ks=[];
       Object.entries(keyW).forEach(([k,kw])=>{const v=sim(w,kw);if(v>best+.001){best=v;ks=[k]}else if(Math.abs(v-best)<=.001)ks.push(k)});if(best<.6)return;
@@ -1203,7 +1206,7 @@ function armPlace(fr,id){
     const hit=e.target.closest&&e.target.closest('[data-qu]');let idx=hit?+hit.getAttribute('data-qu'):null;
     // a tap on a unit number or placed icon in Icons mode: pointer capture makes the click land on the svg (Brady 12-22: edit them with the icon button)
     if(idx==null&&d._tapQu&&Date.now()-d._tapQu.t<800)idx=d._tapQu.idx;d._tapQu=null;
-    const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const at=pt.matrixTransform(sv.getScreenCTM().inverse());
+    const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const at=pt.matrixTransform(turnG(sv).getScreenCTM().inverse());
     const mi=placeable(d).indexOf(sv);const isMain=sv===mapSvg(d);
     d.querySelectorAll('.qpop,g.qprev').forEach(x=>x.remove());
     const p=S.plans.find(x=>x.id===id);if(!p)return;
@@ -1220,15 +1223,15 @@ function armPlace(fr,id){
     const cls=()=>{box.remove();d.querySelectorAll('g.qprev').forEach(x=>x.remove());if(cur&&rz.el){if(rz.t0)rz.el.setAttribute('transform',rz.t0);else rz.el.removeAttribute('transform')}};
     // rotate / resize an icon before saving (Brady 12-11)
     const rz={r:cur?(cur.r||0):0,z:cur?(cur.z||1):1,f:null,el:null,t0:null};
-    if(cur){rz.el=sv.querySelector('[data-qu="'+idx+'"]');rz.t0=rz.el?rz.el.getAttribute('transform'):null;rz.f=()=>{if(rz.el)rz.el.setAttribute('transform',`translate(${cur.x} ${cur.y}) rotate(${rz.r}) scale(${rz.z}) translate(${-cur.x} ${-cur.y})`)}}
+    if(cur){rz.el=sv.querySelector('[data-qu="'+idx+'"]');rz.t0=rz.el?rz.el.getAttribute('transform'):null;rz.f=()=>{if(rz.el)rz.el.setAttribute('transform',`translate(${cur.x} ${cur.y}) rotate(${rz.r-turnA(sv)}) scale(${rz.z}) translate(${-cur.x} ${-cur.y})`)}}
     [['rl',()=>rz.r=(rz.r-15)%360],['rr',()=>rz.r=(rz.r+15)%360],['zm',()=>rz.z=Math.max(.5,Math.round((rz.z-.25)*100)/100)],['zp',()=>rz.z=Math.min(3,Math.round((rz.z+.25)*100)/100)]].forEach(([k,f])=>{const b=box.querySelector('[data-'+k+']');if(b)b.onclick=ev=>{ev.preventDefault();f();if(rz.f)rz.f()}});
     if(!cur){const fs=fsOf(sv);const pv=d.createElementNS(SVGNS,'g');pv.setAttribute('class','qprev');pv.setAttribute('style','cursor:grab;touch-action:none');
-      const pos=()=>pv.setAttribute('transform','translate('+at.x+' '+at.y+') rotate('+rz.r+') scale('+rz.z+')');rz.f=pos;
+      const pos=()=>pv.setAttribute('transform','translate('+at.x+' '+at.y+') rotate('+(rz.r-turnA(sv))+') scale('+rz.z+')');rz.f=pos;
       const paint=()=>{pv.replaceChildren();const c=d.createElementNS(SVGNS,'circle');const ca={r:(fs*1.25).toFixed(2),fill:'rgba(31,95,191,.18)',stroke:'#1f5fbf','stroke-width':(fs*.14).toFixed(2),'stroke-dasharray':(fs*.35).toFixed(2)};for(const k in ca)c.setAttribute(k,ca[k]);pv.append(c);
         if(icon)iconInto(d,pv,sel.value,0,0,fs);else{const tx=d.createElementNS(SVGNS,'text');const ta={'text-anchor':'middle','dominant-baseline':'middle','font-size':fs.toFixed(2),'font-weight':'700',fill:'#111',stroke:'#fff','stroke-width':(fs*.25).toFixed(2),'paint-order':'stroke'};for(const k in ta)tx.setAttribute(k,ta[k]);tx.textContent=inp.value.trim()||'#';pv.append(tx)}};
-      paint();pos();sv.append(pv);if(sel)sel.addEventListener('change',paint);if(!icon)inp.addEventListener('input',paint);
+      paint();pos();turnG(sv).append(pv);if(sel)sel.addEventListener('change',paint);if(!icon)inp.addEventListener('input',paint);
       pv.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();try{pv.setPointerCapture(ev.pointerId)}catch{}pv.style.cursor='grabbing';
-        const mvF=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;const a2=q.matrixTransform(sv.getScreenCTM().inverse());at.x=a2.x;at.y=a2.y;pos()};
+        const mvF=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;const a2=q.matrixTransform(turnG(sv).getScreenCTM().inverse());at.x=a2.x;at.y=a2.y;pos()};
         const up=()=>{pv.removeEventListener('pointermove',mvF);pv.removeEventListener('pointerup',up);pv.removeEventListener('pointercancel',up);pv.style.cursor='grab';d._pvT=Date.now()};
         pv.addEventListener('pointermove',mvF);pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up)})}
     const done=async(units,msg)=>{cls();const q=structuredClone(p.quick||{});q.units=units;if(await saveF(id,{quick:q}))toast(msg)};
