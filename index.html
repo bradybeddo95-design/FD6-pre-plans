@@ -1011,18 +1011,21 @@ function trimDoc(doc){
   try{noBasement(doc)}catch{}
   try{sizeStrip(doc)}catch{}
   try{cityStrip(doc)}catch{}}
-/* Demo (Brady 12-28), on only for addresses with ?demo=map: the site map comes right after the address on phones and on the
-   printed page 1; the description and building summary follow it. Waiting for Brady's OK before it applies to every plan. */
-const MAPUP=/[?&]demo=map\b/.test(location.search);
+/* Brady 12-28, every plan on every screen, also while editing: red banner, then the main map, then the strip with occupancy,
+   construction, size and sprinklers. Phones also get a shorter banner. Printed page 1 must always hold all three: paginate()
+   shrinks a large map until the strip fits. Set MAPUP=false to go back to the old order. */
+const MAPUP=true;
 if(MAPUP){document.documentElement.classList.add('mapup');const st=document.createElement('style');st.textContent='@media(max-width:600px){html.mapup.onplan header.top .brand{display:none}html.mapup.onplan header.top{padding-top:calc(6px + env(safe-area-inset-top,0px))!important;min-height:0}html.mapup.onplan .phead{margin:0!important;position:absolute;right:24px;z-index:2;top:auto}html.mapup.onplan .phead>div>div{margin:0!important}html.mapup.onplan .phead .pill{display:none}html.mapup.onplan #main{padding-top:4px!important}html.mapup.onplan .jbar .jb{min-height:44px;padding-top:4px;padding-bottom:4px}}';document.head.append(st);
   const on=()=>document.documentElement.classList.toggle('onplan',/^#(plan|td)-/.test(location.hash));on();addEventListener('hashchange',on)}
-function mapUp(doc,done){const h=doc.querySelector('header.top'),mp=doc.querySelector('main .mapfig'),qk=doc.querySelector('main .quick');if(!h||!mp||!qk||mp.parentElement!==qk.parentElement)return;
+function mapUp(doc,done,te){const h=doc.querySelector('header.top'),mp=doc.querySelector('main .mapfig')||doc.querySelector('main>.planbox'),qk=doc.querySelector('main .quick');if(!h||!mp||!qk||mp.parentElement!==qk.parentElement)return;
+  mp.parentElement.classList.add('mu');mp.classList.add('mu-m');
+  {const s0=doc.createElement('style');s0.textContent='@media screen{.mu{display:flex;flex-direction:column}.mu>*{min-width:0}.mu>.mu-m{order:-3;margin-top:0!important}.mu>.quick{order:-1;margin-top:14px}}';doc.head.append(s0)}
+  if(te)return;   // text editing: same order, every line stays visible
   const p=[...h.querySelectorAll('p')].find(x=>!x.classList.contains('fedit')),t=p?p.textContent.trim():'',nm=(x=>x.length>60?'':x)(t.split(/[:.]\s|[:.]$/)[0]);
   const el=(tag,c,x)=>{const e=doc.createElement(tag);e.className=c;e.textContent=x;return e};
   if(p){p.classList.add('mu-p');if(nm)p.before(el('p','mu-n',nm));if(t.length>nm.length+2)mp.after(el('p','mu-d',t))}
   h.append(el('p','mu-w',(done?'':'Not field-verified. ')+'Not an official Fire District 6 plan.'));
-  mp.parentElement.classList.add('mu');mp.classList.add('mu-m');
-  const st=doc.createElement('style');st.textContent='.mu-n,.mu-d,.mu-w{display:none}@media screen and (max-width:600px){header.top{padding:10px 62px 8px 14px!important}header.top h1{font-size:26px!important;margin:0}header.top .mu-p,header.top .test,header.top .unoff,header.top .fedit{display:none!important}header.top .mu-n{display:block;margin:2px 0 0;font-size:15px;line-height:1.25}header.top .mu-w{display:block;margin:4px -50px 0 0;font-size:12px;line-height:1.3;font-weight:700;color:#c8102e}.mu{display:flex;flex-direction:column;padding-top:6px!important}.mu>*{min-width:0}.mu>.mu-m{order:-3;margin:0!important}.mu>.mu-d{order:-2;display:block;margin:10px 0 0}.mu>.quick{order:-1}}';doc.head.append(st)}
+  const st=doc.createElement('style');st.textContent='.mu-n,.mu-d,.mu-w{display:none}@media screen and (max-width:600px){header.top{padding:10px 62px 8px 14px!important}header.top h1{font-size:26px!important;margin:0}header.top .mu-p,header.top .test,header.top .unoff,header.top .fedit{display:none!important}header.top .mu-n{display:block;margin:2px 0 0;font-size:15px;line-height:1.25}header.top .mu-w{display:block;margin:4px -50px 0 0;font-size:12px;line-height:1.3;font-weight:700;color:#c8102e}.mu{padding-top:6px!important}.mu>.mu-m{margin:0!important}.mu>.mu-d{order:-2;display:block;margin:10px 0 0}}';doc.head.append(st)}
 function applyQuick(html,q,done){
   const {doc}=parsePlan(html);q=q||{};
   trimDoc(doc);
@@ -1050,7 +1053,7 @@ function applyQuick(html,q,done){
     if(!ul){ul=doc.createElement('ul');(h&&h.nextSibling?h.parentNode.insertBefore(ul,h.nextSibling):sec.append(ul))}
     const li=doc.createElement('li');li.className='fe fnote';const b=doc.createElement('b');b.textContent=n.label+': ';li.append(b,n.text+' ');const g=fby(doc,n);if(g)li.append(g);ul.append(li)});
   {const le=lastEdit(q),h=doc.querySelector('header.top');if(le&&h){const s=doc.createElement('p');s.className='fedit';s.style.cssText='font-size:13px;opacity:.75;margin:4px 0 0';s.textContent='Field edits: last by '+le.who+' · '+fdate(le.date);h.append(s)}}
-  if(MAPUP&&!S.te)try{mapUp(doc,done)}catch(e){console.warn(e)}
+  if(MAPUP)try{mapUp(doc,done,S.te)}catch(e){console.warn(e)}
   secOrder(doc);try{moves3d(doc,q.moves)}catch(e){console.warn(e)}try{icons3d(doc,q.units,q.walls)}catch(e){console.warn(e)}
   return '<!DOCTYPE html>'+doc.documentElement.outerHTML;
 }
@@ -1164,10 +1167,10 @@ function printExtras(html,p){const doc=new DOMParser().parseFromString(html,'tex
   if(MAPUP)try{mapUpPrint(doc)}catch(e){console.warn(e)}
   (doc.querySelector('main')||doc.body).append(pv);
   return '<!DOCTYPE html>'+doc.documentElement.outerHTML}
-function mapUpPrint(doc){const h=doc.querySelector('header.top'),mp=doc.querySelector('main .mapfig'),qk=doc.querySelector('main .quick'),x=doc.querySelector('.p3d');if(!h||!mp||!qk)return;
-  doc.querySelectorAll('.mu-n,.mu-d,.mu-w').forEach(e=>e.remove());mp.after(qk);[...mp.parentElement.children].forEach(e=>{if(e.classList.contains('pbreak'))e.classList.add('mu3')});mp.classList.remove('pg1map');mp.classList.add('mu1');qk.classList.add('mu2');
+function mapUpPrint(doc){const h=doc.querySelector('header.top'),mp=doc.querySelector('main .mapfig')||doc.querySelector('main>.planbox'),qk=doc.querySelector('main .quick'),x=doc.querySelector('.p3d');if(!h||!mp||!qk)return;
+  doc.querySelectorAll('.mu-n,.mu-d,.mu-w').forEach(e=>e.remove());mp.parentElement.classList.remove('mu');mp.after(qk);[...mp.parentElement.children].forEach(e=>{if(e.classList.contains('pbreak'))e.classList.add('mu3')});mp.classList.remove('pg1map');mp.classList.add('mu1');qk.classList.add('mu2');
   if(x){const L=h.querySelector('.fd6logo');if(L)L.remove();const a=doc.createElement('a');a.className='muq';a.href=x.querySelector('a').href;const sv=x.querySelector('svg');if(sv)a.append(sv);const s=doc.createElement('span');s.textContent='Scan for 3D';a.append(s);h.append(a);x.remove()}
-  const st=doc.createElement('style');st.textContent='header.top{position:relative;padding-right:112px!important}.muq{position:absolute;right:10px;top:8px;width:84px;text-align:center;background:#fff;border-radius:6px;padding:4px;color:#111;text-decoration:none;font:700 11px/1.2 Barlow,system-ui,sans-serif}.muq svg{width:76px;height:76px;display:block}@media print{header.top{min-height:104px;padding-right:112px!important}.mu1 svg{max-height:6.2in!important;width:100%}.mu1{break-after:avoid;margin-top:6px}}';doc.head.append(st)}
+  const st=doc.createElement('style');st.textContent='header.top{position:relative;padding-right:112px!important}.muq{position:absolute;right:10px;top:8px;width:84px;text-align:center;background:#fff;border-radius:6px;padding:4px;color:#111;text-decoration:none;font:700 11px/1.2 Barlow,system-ui,sans-serif}.muq svg{width:76px;height:76px;display:block}@media print{header.top{min-height:104px;padding-right:112px!important}.mu1 svg:not(li svg){max-height:6.2in!important;width:100%}.mu1{break-after:avoid;margin-top:6px}}';doc.head.append(st)}
 // Full name for sign-offs (Brady 12-11): asked once, kept on this device
 function fullName(){return new Promise(res=>{const saved=localStorage.getItem('d6fullname');if(saved){res(saved);return}
   const d=$('#dlg');d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="fnt"><div class="card"><h2 id="fnt">Your full name for sign-offs</h2><form id="fnf"><label for="fnx">First and last name</label><input id="fnx" required autocomplete="name" value="${esc(S.me||'')}" style="width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px"><p class="acts"><button class="btn pri">Save</button><button type="button" class="btn" id="fnc">Cancel</button></p></form></div></div>`;
@@ -1208,6 +1211,8 @@ function paginate(f){
   d.head.append(st);d.documentElement.classList.add('pp');
   const run=()=>{d.querySelectorAll('.pgb').forEach(x=>x.remove());f.style.height=(d.documentElement.scrollHeight+4)+'px';
     const PH=10.2*96;const sy=d.documentElement.scrollTop||0;
+    {const q=d.querySelector('.mu2'),m=[...d.querySelectorAll('.mu1 svg')].filter(x=>!x.closest('li')).sort((a,b)=>b.getBoundingClientRect().height-a.getBoundingClientRect().height)[0];
+      if(q&&m)for(let i=0;i<6;i++){const o=q.getBoundingClientRect().bottom+sy-(PH-6);if(o<=0)break;m.style.setProperty('max-height',Math.max(150,m.getBoundingClientRect().height-o-1)+'px','important')}}
     const SEL='.top,.quick,.planbox,.mapfig,.fig,figure,.cap,tr,li,p,h2,h3,.note,.fn,section';const NO='.planbox,.mapfig,.fig,figure,.quick,.top,li,tr,p';
     const u=[...d.querySelectorAll(SEL)].filter(e=>e.tagName!=='SECTION'||e.getBoundingClientRect().height<=PH).filter(e=>!(e.parentElement&&e.parentElement.closest(NO))&&!(e.tagName!=='SECTION'&&e.closest('section')&&e.closest('section').getBoundingClientRect().height<=PH)&&!e.closest('#v3d')&&e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return{e,t:r.top+sy,b:r.bottom+sy,h:/^H[23]$/.test(e.tagName)||e.classList.contains('cap')}}).sort((a,b)=>a.t-b.t||a.b-b.b);
     const brk=[];let ps=u.length?Math.min(0,u[0].t):0;
