@@ -652,7 +652,7 @@ function itemPop(d,sv,G,ev,id,ps){d.querySelectorAll('.qpop,g.qprev').forEach(x=
   const prev=()=>G.forEach(g=>g.w.setAttribute('transform',mvT({dx:g.dx,dy:g.dy,r,z,cx,cy})));
   const box=d.createElement('div');box.className='qpop';
   box.innerHTML='<span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left 5°">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right 5°">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span><button class="ok">Save</button><button data-del>Delete</button>'+(G.some(g=>old.some(x=>x.k===g.k))?'<button data-pb>Put back</button>':'')+'<button data-x>Cancel</button>'+(S.qu==='icon'&&ev.clientX!=null?'<button data-add>New icon here</button>':'');
-  const W=d.documentElement.clientWidth;box.style.left=Math.max(4,Math.min(ev.pageX-20,W-330))+'px';box.style.top=(ev.pageY+14)+'px';d.body.append(box);
+  const W=d.documentElement.clientWidth;box.style.left=Math.max(4,Math.min(ev.pageX-20,W-330))+'px';box.style.top=popTop(ev,G[0].w)+'px';d.body.append(box);
   const cls=()=>{box.remove();G.forEach(g=>{if(g.tf)g.w.setAttribute('transform',g.tf);else g.w.removeAttribute('transform')})};
   [['rl',()=>r=(r-5)%360],['rr',()=>r=(r+5)%360],['zm',()=>z=Math.max(.5,Math.round((z-.25)*100)/100)],['zp',()=>z=Math.min(3,Math.round((z+.25)*100)/100)]].forEach(([k,f])=>{box.querySelector('[data-'+k+']').onclick=e=>{e.preventDefault();f();prev()}});
   box.querySelector('[data-x]').onclick=cls;
@@ -663,11 +663,34 @@ function itemPop(d,sv,G,ev,id,ps){d.querySelectorAll('.qpop,g.qprev').forEach(x=
     if(await saveF(id,{quick:q}))toast(back?'Put back':del?'Deleted':'Saved')};
   box.querySelector('.ok').onclick=()=>save(false);box.querySelector('[data-del]').onclick=()=>save(false,true);{const ad=box.querySelector('[data-add]');if(ad)ad.onclick=e=>{e.preventDefault();cls();d._pvT=0;sv.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:ev.clientX,clientY:ev.clientY,view:d.defaultView}))}}const pb=box.querySelector('[data-pb]');if(pb)pb.onclick=()=>save(true)}
 // drag a hand-placed icon or unit number to a new spot (a tap still opens its popup)
-function dragUnit(d,sv,gu,e,id){const idx=+gu.getAttribute('data-qu');e.preventDefault();e.stopPropagation();
+// Finger moves on a phone or tablet (Brady 12-28 15:04 PT): a round magnifier clear of the finger shows the item right where it will land, and a faint copy stays at the old spot. A mouse drag is unchanged.
+function dragLens(d,sv,els,e,ghost){const nil={at(){},end(){}};if(e.pointerType!=='touch'||!els.length)return nil;let L=null,gh=[],raf=0,cl=[],sc,W,ratio=1,vis=0,wrap,last=null;const D=140,w=d.defaultView;
+  const mid=()=>{const r=els[0].getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,Math.max(r.width,r.height)]};
+  const start=()=>{
+    if(ghost)gh=els.map(x=>{const c=x.cloneNode(true);c.style.opacity='.3';c.style.pointerEvents='none';x.before(c);return c});
+    const c=sv.cloneNode(true),A=[...sv.querySelectorAll('*')],B=[...c.querySelectorAll('*')];cl=els.map(x=>B[A.indexOf(x)]);
+    c.querySelectorAll('.b3d').forEach(x=>x.remove());wrap=d.createElementNS(SVGNS,'g');wrap.append(...c.childNodes);c.append(wrap);
+    c.removeAttribute('class');c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('viewBox',[-D/2,-D/2,D,D].join(' '));c.setAttribute('style','display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;background:#fff');
+    L=d.createElement('div');L.className='qlens';L.setAttribute('aria-hidden','true');L.style.cssText='position:fixed;left:0;top:0;width:'+D+'px;height:'+D+'px;box-sizing:border-box;border:3px solid #0a7d32;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4);z-index:2650;pointer-events:none';
+    L.append(c);const t=d.createElement('div');t.style.cssText='position:absolute;inset:0;background:linear-gradient(#0a7d32,#0a7d32) 50% 0/2px 12px no-repeat,linear-gradient(#0a7d32,#0a7d32) 50% 100%/2px 12px no-repeat,linear-gradient(#0a7d32,#0a7d32) 0 50%/12px 2px no-repeat,linear-gradient(#0a7d32,#0a7d32) 100% 50%/12px 2px no-repeat';L.append(t);
+    d.body.append(L);const r0=L.getBoundingClientRect();W=r0.width||D;L.style.left='100px';ratio=(L.getBoundingClientRect().left-r0.left)/100||1;
+    // first visible line of the plan under the fixed bars at the top of the app
+    try{const f=w.frameElement,P=f.ownerDocument,fr=f.getBoundingClientRect(),x=Math.min(P.defaultView.innerWidth-5,Math.max(5,fr.left+fr.width/2));let y=0;while(y<P.defaultView.innerHeight/2&&P.elementFromPoint(x,y)!==f)y+=8;vis=y-fr.top}catch{vis=0}
+    sc=Math.max(1.4,Math.min(2.2,D*.8/(mid()[2]||1)))};
+  const paint=()=>{raf=0;if(!L)return;els.forEach((x,i)=>{const t=x.getAttribute('transform');if(!cl[i])return;if(t)cl[i].setAttribute('transform',t);else cl[i].removeAttribute('transform')});
+    const m=sv.getScreenCTM(),[cx,cy]=mid();wrap.setAttribute('transform','matrix('+[m.a*sc,m.b*sc,m.c*sc,m.d*sc,(m.e-cx)*sc,(m.f-cy)*sc].join(' ')+')');
+    const X=last[0],Y=last[1],vw=d.documentElement.clientWidth;let l=X-W/2,t=Y-50-W;
+    if(t<vis+4){l=X>vw/2?X-45-W:X+45;t=Math.max(vis+4,Y-W/2-20)}
+    l=Math.max(4,Math.min(vw-W-4,l));L.style.left=l/ratio+'px';L.style.top=t/ratio+'px'};
+  return {at(m){last=[m.clientX,m.clientY];if(!L)try{start()}catch(x){console.warn(x);if(L)L.remove();L=null;els=[];this.at=()=>{};return}if(!raf)raf=w.requestAnimationFrame(paint)},
+    end(){if(raf)w.cancelAnimationFrame(raf);raf=0;gh.forEach(x=>x.remove());gh=[];if(L)L.remove();L=null}}}
+// keep the turn / resize box off the item it belongs to
+const popTop=(ev,el)=>{let y=ev.pageY+14;try{const r=el.getBoundingClientRect(),b=ev.pageY-ev.clientY+r.bottom+8;if(ev.clientY!=null&&b>y&&b<y+90)y=b}catch{}return y};
+function dragUnit(d,sv,gu,e,id){const ln=dragLens(d,sv,[gu],e,true);const idx=+gu.getAttribute('data-qu');e.preventDefault();e.stopPropagation();
   const P=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;return q.matrixTransform(turnG(sv).getScreenCTM().inverse())};
   const a=P(e),sx=e.clientX,sy=e.clientY,t0=gu.getAttribute('transform')||'';let ddx=0,ddy=0,moved=false;try{sv.setPointerCapture(e.pointerId)}catch{}
-  const mv=m=>{m.preventDefault();if(!moved&&Math.hypot(m.clientX-sx,m.clientY-sy)<5)return;moved=true;const b=P(m);ddx=b.x-a.x;ddy=b.y-a.y;gu.setAttribute('transform',`translate(${ddx} ${ddy}) `+t0)};
-  const up=async()=>{sv.removeEventListener('pointermove',mv);sv.removeEventListener('pointerup',up);sv.removeEventListener('pointercancel',up);if(!moved){if(Date.now()-(d._lp||0)>1200)d._tapQu={idx,t:Date.now()};return}d._pvT=Date.now();
+  const mv=m=>{m.preventDefault();if(!moved&&Math.hypot(m.clientX-sx,m.clientY-sy)<5)return;moved=true;const b=P(m);ddx=b.x-a.x;ddy=b.y-a.y;gu.setAttribute('transform',`translate(${ddx} ${ddy}) `+t0);ln.at(m)};
+  const up=async()=>{ln.end();sv.removeEventListener('pointermove',mv);sv.removeEventListener('pointerup',up);sv.removeEventListener('pointercancel',up);if(!moved){if(Date.now()-(d._lp||0)>1200)d._tapQu={idx,t:Date.now()};return}d._pvT=Date.now();
     const p=S.plans.find(x=>x.id===id);if(!p)return;const q=structuredClone(p.quick||{});const u=q.units||[];if(!u[idx])return;
     u[idx].x=Math.round((u[idx].x+ddx)*10)/10;u[idx].y=Math.round((u[idx].y+ddy)*10)/10;Object.assign(u[idx],stamp());if(await saveF(id,{quick:q}))toast('Moved')};
   sv.addEventListener('pointermove',mv);sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up)}
@@ -701,10 +724,10 @@ function armMove(fr,id){
         if(Math.max(tb.width,tb.height)>lim)return;if(Math.hypot(tb.x+tb.width/2-cx,tb.y+tb.height/2-cy)<=r+Math.max(tb.width,tb.height)/2&&!grp.includes(t))grp.push(t)})}
     const G=grp.map(el=>{let w=el.parentNode;if(!(w.classList&&w.classList.contains('qmv'))){w=d.createElementNS(SVGNS,'g');w.setAttribute('class','qmv');el.before(w);w.append(el)}
       const tf=w.getAttribute('transform')||'',t0=tf.match(/-?[\d.]+/g)||[0,0],rest=tf.replace(/^\s*translate\([^)]*\)/,'');return {el,w,tf,rest,k:items.get(el),ox:+t0[0],oy:+t0[1],dx:+t0[0],dy:+t0[1]}});
-    const a=P(sv,e);let ddx=0,ddy=0,sx=e.clientX,sy=e.clientY,lx=e.clientX,ly=e.clientY,px=e.pageX,py=e.pageY;try{d.getSelection().removeAllRanges()}catch{}
+    const ln=dragLens(d,sv,G.map(g=>g.w),e,true),a=P(sv,e);let ddx=0,ddy=0,sx=e.clientX,sy=e.clientY,lx=e.clientX,ly=e.clientY,px=e.pageX,py=e.pageY;try{d.getSelection().removeAllRanges()}catch{}
     try{sv.setPointerCapture(e.pointerId)}catch{}
-    const mv=m=>{m.preventDefault();lx=m.clientX;ly=m.clientY;px=m.pageX;py=m.pageY;if(S.qu==='icon'&&Math.hypot(lx-sx,ly-sy)<5)return;const b=P(sv,m);ddx=b.x-a.x;ddy=b.y-a.y;G.forEach(g=>{g.dx=Math.round((g.ox+ddx)*10)/10;g.dy=Math.round((g.oy+ddy)*10)/10;g.w.setAttribute('transform',`translate(${g.dx} ${g.dy})`+g.rest)})};
-    const up=async()=>{sv.removeEventListener('pointermove',mv);sv.removeEventListener('pointerup',up);sv.removeEventListener('pointercancel',up);d._pvT=Date.now();
+    const mv=m=>{m.preventDefault();lx=m.clientX;ly=m.clientY;px=m.pageX;py=m.pageY;if(S.qu==='icon'&&Math.hypot(lx-sx,ly-sy)<5)return;const b=P(sv,m);ddx=b.x-a.x;ddy=b.y-a.y;G.forEach(g=>{g.dx=Math.round((g.ox+ddx)*10)/10;g.dy=Math.round((g.oy+ddy)*10)/10;g.w.setAttribute('transform',`translate(${g.dx} ${g.dy})`+g.rest)});ln.at(m)};
+    const up=async()=>{ln.end();sv.removeEventListener('pointermove',mv);sv.removeEventListener('pointerup',up);sv.removeEventListener('pointercancel',up);d._pvT=Date.now();
       if(Math.hypot(ddx,ddy)<.05){if(Date.now()-(d._lp||0)<1200)return;if(S.qu==='icon'&&Math.hypot(lx-sx,ly-sy)<5)itemPop(d,sv,G,{pageX:px,pageY:py,clientX:lx,clientY:ly},id,ps);return}const p=S.plans.find(x=>x.id===id);if(!p)return;const q=structuredClone(p.quick||{});q.moves=q.moves||[];
       const isMain=sv===mapSvg(d),mi=ps.indexOf(sv);
       G.forEach(g=>{const o=q.moves.find(x=>x.k===g.k&&(isMain?x.m==null:x.m===mi));
@@ -1244,13 +1267,15 @@ function qzArm(fr,id){
   // Brady 12-21 22:59 PT: open + rotate the main map for viewing too
   if(S.te===id&&!S.qe){if(d._qzClose)d._qzClose(true);S.qz=null;return}
   if(!S.qe&&S.qz&&S.qz.id===id&&S.qz.edit){if(d._qzClose)d._qzClose(true);S.qz=null}
-  const viewOnly=false;
   if(!d.getElementById('qzcss')){const st=d.createElement('style');st.id='qzcss';st.textContent='.qzbtn{display:block;margin:4px 0 4px auto;font:700 15px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:2px solid #0a7d32;background:#fff;color:#0a7d32;cursor:pointer}.qzbg{position:fixed;inset:0;z-index:2490;background:#fff;touch-action:none;overscroll-behavior:none}.qzbg,.qzbg *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}svg.qzon{position:fixed!important;z-index:2495!important;max-width:none!important;max-height:none!important;margin:0!important;outline:none!important;touch-action:none!important;background:#fff}.qzb{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2510;display:flex;gap:6px}.qzb button{min-width:48px;height:48px;border:1px solid #999;border-radius:24px;background:#fff;color:#111;font:700 20px system-ui,sans-serif;padding:0 14px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}.qzb button.qzd{background:#0a7d32;color:#fff;border-color:#0a7d32;font-size:16px}.qpop{z-index:2600!important}.qzbtn.qzsm{font:600 11px system-ui,sans-serif;padding:2px 7px;border-width:1px;border-radius:6px;margin:2px 0 2px auto;opacity:.85}';d.head.append(st)}
   const ps=placeable(d),main=mapSvg(d);
-  // Brady 12-24: in Quick edit every floor layout gets the same open-to-zoom button
-  ps.filter(sv=>sv===main||S.qe).forEach(sv=>{const b=d.createElement('button');b.type='button';b.className=sv===main?'qzbtn':'qzbtn qzsm';b.textContent=sv===main?(S.qe?'⤢ Open map to zoom':'⤢ Open map'):'⤢ Zoom';b.title='Open layout to zoom';
-    b.onclick=e=>{e.preventDefault();e.stopPropagation();qzOpen(fr,id,sv)};sv.before(b);
-    if(viewOnly&&sv===main&&!sv._qzTap){sv._qzTap=1;sv.style.cursor='zoom-in';sv.addEventListener('click',e=>{if(sv.classList.contains('qzon')||S.qe&&S.qu||S.te===id)return;e.preventDefault();qzOpen(fr,id,sv)})}});
+  // Brady 12-28 15:01 PT: no Open map button; a tap on the map, a floor layout or a roof drawing opens it. In Quick edit a tap adds an icon, so a small Zoom button stays there.
+  if(S.qe)ps.forEach(sv=>{const b=d.createElement('button');b.type='button';b.className='qzbtn qzsm';b.textContent='⤢ Zoom';b.title='Open full screen to zoom';
+    b.onclick=e=>{e.preventDefault();e.stopPropagation();qzOpen(fr,id,sv)};sv.before(b)});
+  ps.forEach(sv=>{if(sv._qzTap||!sv.closest('main')||sv.closest('button,a'))return;sv._qzTap=1;sv.addEventListener('click',e=>{
+    if(e.defaultPrevented||S.qe||S.te===id||e.target.closest('.b3d,.v3btn,a,button,[contenteditable="true"]'))return;
+    if(sv.classList.contains('qzon')){e.preventDefault();return}   // already open: keep the page's own viewer from opening under it
+    if(sv.getBoundingClientRect().width<=80)return;e.preventDefault();qzOpen(fr,id,sv)})});
   if(S.qz&&S.qz.id===id&&!d.querySelector('svg.qzon')){const sv=ps[S.qz.i];if(sv)qzOpen(fr,id,sv,S.qz)}
 }
 function qzOpen(fr,id,sv,keep){
@@ -1363,8 +1388,8 @@ function armPlace(fr,id){
     const box=d.createElement('div');box.className='qpop';const icon=cur?!!cur.i:(S.qu==='icon'&&!d._addUnit);d._addUnit=false;
     box.innerHTML=(icon?'<select aria-label="Icon">'+Object.entries(ICONS).sort((x,y)=>x[0]==='other'?1:y[0]==='other'?-1:x[1][0].localeCompare(y[1][0])).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select><input aria-label="Label (optional)" placeholder="Label (optional)"><span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left 5°">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right 5°">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span>':'<input aria-label="Unit number or text" placeholder="Unit #, range or text"><span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left 5°">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right 5°">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span>')+'<button class="ok">Save</button>'+(cur?'<button data-mv>Move</button><button data-rm>Remove</button>':'')+'<button data-x>Cancel</button>';
     const inp=box.querySelector('input'),sel=box.querySelector('select');inp.value=cur?(cur.t||''):'';if(sel)sel.value=cur&&cur.i?cur.i:(S.qi||'knox');
-    const W=d.documentElement.clientWidth;box.style.left=Math.max(4,Math.min(e.pageX-20,W-330))+'px';box.style.top=(e.pageY+14)+'px';
-    d.body.append(box);inp.focus();
+    const W=d.documentElement.clientWidth;box.style.left=Math.max(4,Math.min(e.pageX-20,W-330))+'px';box.style.top=popTop(e,cur?sv.querySelector('[data-qu="'+idx+'"]'):null)+'px';
+    d.body.append(box);if(!(icon&&matchMedia('(pointer:coarse)').matches))inp.focus();   // on a phone the keyboard would cover the turn and size buttons
     // Brady 12-11: a new spot shows a preview right away; drag it to adjust before Save
     const cls=()=>{box.remove();S.qadd=null;d.querySelectorAll('g.qprev').forEach(x=>x.remove());if(cur&&rz.el){if(rz.t0)rz.el.setAttribute('transform',rz.t0);else rz.el.removeAttribute('transform')}};
     // rotate / resize an icon before saving (Brady 12-11)
@@ -1376,9 +1401,9 @@ function armPlace(fr,id){
       const paint=()=>{pv.replaceChildren();const c=d.createElementNS(SVGNS,'circle');const ca={r:(fs*1.25).toFixed(2),fill:'rgba(31,95,191,.18)',stroke:'#1f5fbf','stroke-width':(fs*.14).toFixed(2),'stroke-dasharray':(fs*.35).toFixed(2)};for(const k in ca)c.setAttribute(k,ca[k]);pv.append(c);
         if(icon)iconInto(d,pv,sel.value,0,0,fs);else{const tx=d.createElementNS(SVGNS,'text');const ta={'text-anchor':'middle','dominant-baseline':'middle','font-size':fs.toFixed(2),'font-weight':'700',fill:'#111',stroke:'#fff','stroke-width':(fs*.25).toFixed(2),'paint-order':'stroke'};for(const k in ta)tx.setAttribute(k,ta[k]);tx.textContent=inp.value.trim()||'#';pv.append(tx)}};
       paint();pos();turnG(sv).append(pv);if(sel)sel.addEventListener('change',paint);if(!icon)inp.addEventListener('input',paint);
-      pv.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();try{pv.setPointerCapture(ev.pointerId)}catch{}pv.style.cursor='grabbing';
-        const mvF=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;const a2=q.matrixTransform(turnG(sv).getScreenCTM().inverse());at.x=a2.x;at.y=a2.y;pos()};
-        const up=()=>{pv.removeEventListener('pointermove',mvF);pv.removeEventListener('pointerup',up);pv.removeEventListener('pointercancel',up);pv.style.cursor='grab';d._pvT=Date.now()};
+      pv.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();try{pv.setPointerCapture(ev.pointerId)}catch{}pv.style.cursor='grabbing';const ln=dragLens(d,sv,[pv],ev,false);
+        const mvF=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;const a2=q.matrixTransform(turnG(sv).getScreenCTM().inverse());at.x=a2.x;at.y=a2.y;pos();ln.at(m)};
+        const up=()=>{ln.end();pv.removeEventListener('pointermove',mvF);pv.removeEventListener('pointerup',up);pv.removeEventListener('pointercancel',up);pv.style.cursor='grab';d._pvT=Date.now()};
         pv.addEventListener('pointermove',mvF);pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up)})}
     const done=async(units,msg)=>{cls();const q=structuredClone(p.quick||{});q.units=units;if(await saveF(id,{quick:q}))toast(msg)};
     const ok=()=>{const t=inp.value.trim();if(!t&&!icon){cls();return}const u=structuredClone((p.quick||{}).units||[]);const extra=icon?{i:sel.value,r:rz.r,z:rz.z,...stamp()}:{r:rz.r,z:rz.z,...stamp()};if(icon)S.qi=sel.value;
