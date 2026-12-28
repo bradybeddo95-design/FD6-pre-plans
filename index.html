@@ -1082,7 +1082,7 @@ async function renderPlan(){
   if(shown===sig&&m.querySelector('.phead')){const fr=$('#fr'),uj=JSON.stringify([(p.quick||{}).units||[],(p.quick||{}).walls||[],(p.quick||{}).moves||[]]);if(fr&&fr._u!==uj){fr._u=uj;try{drawUnits(fr.contentDocument,(p.quick||{}).units);drawWalls(fr.contentDocument,(p.quick||{}).walls);drawMoves(fr.contentDocument,(p.quick||{}).moves)}catch{}if(S.qe&&S.qu)armPlace(fr,p.id);if(S.qe&&S.planHtml[p.file])renderQE(p,S.planHtml[p.file])}return}
   {const f0=$('#fr');let d0=null;try{d0=f0&&f0.contentDocument}catch{}if(S.te===id&&S.qe&&d0&&d0._dirty&&f0._html){d0._dirty=false;shown='';saveEdit(f0,p,f0._html);return}}
   shown=sig;
-  const keepY=!S._noKeep&&S._lastPlan===id?scrollY:null;S._noKeep=false;S._lastPlan=id;
+  const keepY=!S._noKeep&&S._lastPlan===id?Math.max(0,scrollY+(S._keepDy||0)):null;S._noKeep=false;S._keepDy=0;S._lastPlan=id;if(keepY!=null)m.style.minHeight=m.offsetHeight+'px';let anc=null;if(keepY!=null)try{const f0=$('#fr'),d0=f0.contentDocument,ft=f0.getBoundingClientRect().top;[...d0.querySelectorAll('h2,h3,svg[aria-label]')].forEach(h=>{const t=ft+h.getBoundingClientRect().top;if(t>=0&&(!anc||t<anc.t))anc={tag:h.tagName,k:(h.getAttribute('aria-label')||h.textContent).trim().slice(0,60),t}})}catch{}
   const html=await getHtml(p);
   if(location.hash.slice(6)!==id)return;
   const pc=S.changes.filter(c=>c.plan===id&&c.status!=='done');
@@ -1092,14 +1092,14 @@ async function renderPlan(){
   </div>
   ${(p.quick||{}).rdel?`<div class="note" style="border-color:#c8102e"><b>Recommended for deletion:</b> ${esc(p.quick.rdel.why||'')} <span class="small mut">· ${esc(p.quick.rdel.who||'')} ${esc(p.quick.rdel.date||'')}</span></div>`:''}
   ${pc.length?`<div class="note"><b>${pc.length} change${pc.length>1?'s':''} waiting:</b> ${pc.map(c=>esc(c.text)).join(' · ')}</div>`:''}
-  ${S.te===id&&html?`<div class="tebar" role="region" aria-label="Quick edit"><div><b>Quick edit</b></div><div class="acts"><button class="btn" id="tfb" aria-label="Bold" style="font-weight:800;min-width:44px">B</button><button class="btn" id="tfr" aria-label="Red text" style="color:#c8102e;font-weight:700">Red</button><button class="btn" id="tex">Cancel</button><button class="btn pri" id="tes">Save text</button><button class="btn" id="qdone">Done</button></div></div><div class="tesp" style="height:70px"></div>`:''}
+  ${S.te===id&&html?`<div class="tebar" role="region" aria-label="Quick edit"><div><b>Quick edit</b></div><div class="acts"><button class="btn" id="tfb" aria-label="Bold" style="font-weight:800;min-width:44px">B</button><button class="btn" id="tfr" aria-label="Red text" style="color:#c8102e;font-weight:700">Red</button><button class="btn" id="tex">Cancel</button><button class="btn pri" id="tes">Save text</button><button class="btn" id="qdone">Done</button></div></div><div class="tesp" style="height:${TESP}px"></div>`:''}
   ${html?'<div class="jbar" id="jbar" role="navigation" aria-label="Jump to"></div><iframe class="frame" id="fr" title="Pre-fire plan"></iframe>':`<div class="card"><h3>${p.status==='cantbuild'?'Claude can’t build this plan':p.status==='requested'?'Waiting for Claude to build this plan':p.status==='building'?'Claude is building this plan':'No plan page yet'}</h3>${p.status==='building'||p.status==='cantbuild'?progBar(p):''}<p class="mut">${p.requestNotes?esc(p.requestNotes):'Tell Claude in the project to work the queue.'}</p><button class="btn sm" id="cp2">Send to Claude</button>${p.status!=='complete'&&S.admin===true?' <button class="btn sm" id="delr">Cancel request</button>':''}</div>`}
   ${FLOW.includes(p.status)||html?`<div class="pfoot">${p.completedAt&&p.status==='complete'?`<div class="small mut">Completed ${fmtD(p.completedAt)}</div>`:''}${FLOW.includes(p.status)?steps(p)+dissem(p):''}</div>`:''}
   <div class="acts pacts" style="margin-top:14px">${html?`<button class="btn ${S.qe?'pri':''}" id="qeb">${S.qe?'Close quick edit':'Quick edit'}</button>`:''}<button class="btn" id="chb">Request a change</button>${html?'<button class="btn" id="prb">Printable page</button>':''}${p.status==='complete'&&S.admin===true?'<button class="btn" id="reo">Reopen as draft</button>':''}</div>
   <div id="qe"></div>
   <div class="pmeta">${repOld(p)?'<div style="margin-top:4px">'+REPCK+'</div>':''}${p.updatedAt?`<div class="small mut" style="margin-top:4px">Last modified ${fmtDT(p.updatedAt)}${byWho(p)}</div>`:''}</div>`;
   const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
-  on('#qeb',()=>{S._noKeep=true;S.qe=!S.qe;S.qu=S.qe?'icon':false;S.te=S.qe?p.id:false;S.qadd=null;S.qtab=null;renderPlan().then(()=>{const b=$('#qeb');if(b)setTimeout(()=>b.scrollIntoView({block:'start',behavior:'smooth'}),400)})});
+  on('#qeb',()=>{S._keepDy=S.qe?0:TESP;S.qe=!S.qe;S.qu=S.qe?'icon':false;S.te=S.qe?p.id:false;S.qadd=null;S.qtab=null;renderPlan()});
   on('#chb',()=>openChange(p));
   on('#prb',()=>openPrint(p,html));
   const now=()=>new Date().toISOString();
@@ -1114,7 +1114,7 @@ async function renderPlan(){
   if(html){
     const fr=$('#fr');
     fr._u=JSON.stringify([(p.quick||{}).units||[],(p.quick||{}).walls||[],(p.quick||{}).moves||[]]);
-    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);d.addEventListener('keydown',undoKey);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(keepY!=null){d._armQu=S.qu;d._armW=S.qu}if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);jumpBar(fr);armPinch(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body);if(keepY!=null){scrollTo(0,keepY);requestAnimationFrame(()=>scrollTo(0,keepY))}}catch{fr.style.height='85vh'}};
+    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);d.addEventListener('keydown',undoKey);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(keepY!=null){d._armQu=S.qu;d._armW=S.qu}if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);jumpBar(fr);armPinch(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body);if(keepY!=null){const fix=()=>{scrollTo(0,keepY);if(anc)try{const h=[...d.querySelectorAll(anc.tag)].find(x=>(x.getAttribute('aria-label')||x.textContent).trim().slice(0,60)===anc.k);if(h)scrollBy(0,fr.getBoundingClientRect().top+h.getBoundingClientRect().top-anc.t)}catch{}};fix();requestAnimationFrame(()=>{fix();m.style.minHeight=''})}}catch{fr.style.height='85vh';m.style.minHeight=''}};
     fr._html=html;fr.srcdoc=applyQuick(html,p.quick,p.status==='complete');
     {const pz=()=>{try{return fr.contentWindow.__pz}catch{return null}};const lab=()=>{const z=pz(),el=$('#pzr');if(el)el.textContent=Math.round((z?z.get():1)*100)+'%'};
       on('#pzo',()=>{const z=pz();if(z){z.set(z.get()/1.25);lab()}});on('#pzi',()=>{const z=pz();if(z){z.set(z.get()*1.25);lab()}});on('#pzr',()=>{const z=pz();if(z){z.set(1);lab()}});
@@ -1122,7 +1122,7 @@ async function renderPlan(){
     if(S.qe)renderQE(p,html);
     on('#tex',()=>{try{$('#fr').contentDocument._dirty=false}catch{}S.te=p.id;S.qe=true;if(!S.qu)S.qu='icon';shown='';renderPlan()});
     ['#tfb','#tfr'].forEach(k=>{const b=$(k);if(!b)return;b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault());let tt=0;b.addEventListener('touchend',e=>{e.preventDefault();tt=Date.now();fmtText($('#fr'),k==='#tfb'?'b':'r')},{passive:false});b.onclick=()=>{if(Date.now()-tt<800)return;fmtText($('#fr'),k==='#tfb'?'b':'r')}});
-    on('#tes',()=>saveEdit(fr,p,html));on('#qdone',async()=>{const f0=$('#fr');let d0=null;try{d0=f0&&f0.contentDocument}catch{}if(d0&&d0._dirty&&f0._html){d0._dirty=false;await saveEdit(f0,p,f0._html)}S.qe=false;S.qu=false;S.te=false;S.qadd=null;shown='';renderPlan()});
+    on('#tes',()=>saveEdit(fr,p,html));on('#qdone',async()=>{const f0=$('#fr');let d0=null;try{d0=f0&&f0.contentDocument}catch{}if(d0&&d0._dirty&&f0._html){d0._dirty=false;await saveEdit(f0,p,f0._html)}S._keepDy=-TESP;S.qe=false;S.qu=false;S.te=false;S.qadd=null;shown='';renderPlan()});
   }
 }
 function armEdit(fr,p,html){const d=fr.contentDocument;if(!d)return;d._dirty=false;d.addEventListener('input',()=>{d._dirty=true});d.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.ectl'))d._dirty=true},true);d.addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('.edr'))d._dirty=true},true);
@@ -1761,6 +1761,7 @@ function jumpBar(fr){const bar=$('#jbar');if(!bar)return;let d;try{d=fr.contentD
 render();
 }
 
+const TESP=70;   // height of the spacer under the fixed Quick edit bar
 function frFull(f,on){if(on&&!f.classList.contains('full'))window.__keepY=scrollY;f.classList.toggle('full',on);document.documentElement.style.overflow=on?'hidden':'';if(!on&&window.__keepY!=null){const y=window.__keepY;window.__keepY=null;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));setTimeout(()=>scrollTo(0,y),120)}}
 window.addEventListener('message',e=>{const f=document.getElementById('fr');if(!f||e.source!==f.contentWindow||!e.data||typeof e.data.prefire3d!=='boolean')return;frFull(f,e.data.prefire3d)});
 
