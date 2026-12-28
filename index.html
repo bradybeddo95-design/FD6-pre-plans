@@ -1097,7 +1097,7 @@ async function renderPlan(){
   ${FLOW.includes(p.status)||html?`<div class="pfoot">${p.completedAt&&p.status==='complete'?`<div class="small mut">Completed ${fmtD(p.completedAt)}</div>`:''}${FLOW.includes(p.status)?steps(p)+dissem(p):''}</div>`:''}
   <div class="acts pacts" style="margin-top:14px">${html?`<button class="btn ${S.qe?'pri':''}" id="qeb">${S.qe?'Close quick edit':'Quick edit'}</button>`:''}<button class="btn" id="chb">Request a change</button>${html?'<button class="btn" id="prb">Printable page</button>':''}${p.status==='complete'&&S.admin===true?'<button class="btn" id="reo">Reopen as draft</button>':''}</div>
   <div id="qe"></div>
-  <div class="pmeta">${repOld(p)?'<div style="margin-top:4px">'+REPCK+'</div>':''}${p.updatedAt?`<div class="small mut" style="margin-top:4px">Last modified ${fmtDT(p.updatedAt)}${byWho(p)}</div>`:''}</div>`;
+  <div class="pmeta">${p.updatedAt?`<div class="small mut" style="margin-top:4px">Last modified ${fmtDT(p.updatedAt)}${byWho(p)}</div>`:''}</div>`;
   const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
   on('#qeb',()=>{S._keepDy=S.qe?0:TESP;S.qe=!S.qe;S.qu=S.qe?'icon':false;S.te=S.qe?p.id:false;S.qadd=null;S.qtab=null;renderPlan()});
   on('#chb',()=>openChange(p));
