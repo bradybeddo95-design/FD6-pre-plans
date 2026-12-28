@@ -117,7 +117,7 @@ details>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
 header.top .hsub{font-size:13px;font-weight:600;opacity:.85;letter-spacing:.02em;margin-top:1px}
 
 /* Brady 12-18: Quick edit buttons use the softer plan-banner red */
-#qe .qtabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:-4px -4px 14px;padding:6px 4px;background:var(--card,light-dark(#fff,#1d2127))}#qe .qtab.qundo{border-style:dashed}.qtab:disabled{opacity:.4;cursor:default}.qtab{font:600 15px/1.2 inherit;font-family:inherit;padding:10px 6px;border-radius:10px;border:1px solid light-dark(#e2a9b0,#7a3a43);background:light-dark(#fff,#24282f);color:light-dark(#a3202f,#ff8f99);cursor:pointer}#qe .qtab[aria-selected=true]{background:light-dark(#f9e6e6,#3a1d21);font-weight:800;box-shadow:inset 0 -3px 0 light-dark(#a3202f,#ff8f99)}#qe .qsec>*:first-child+*{margin-top:0}
+#qe .qtabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:-4px -4px 14px;padding:6px 4px;background:var(--card,light-dark(#fff,#1d2127))}#qe .qtab.qundo{border-style:dashed}.qtab:disabled{opacity:.4;cursor:default}.qtab{font:600 15px/1.2 inherit;font-family:inherit;padding:10px 6px;border-radius:10px;border:1px solid light-dark(#e2a9b0,#7a3a43);background:light-dark(#fff,#24282f);color:light-dark(#a3202f,#ff8f99);cursor:pointer}#qe .qtab:not(.qfind){font-size:13px;padding:7px 4px;font-weight:600}.qtabs{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))!important}.qtab.qfind{grid-column:1/-1;font-size:19px;font-weight:800;padding:14px 10px;background:light-dark(#b8323f,#c94a57);color:#fff;border-color:transparent;box-shadow:0 2px 6px rgba(0,0,0,.18)}.qtab.qfind[aria-selected=true]{background:light-dark(#8f1f2b,#a83440);color:#fff;box-shadow:inset 0 -4px 0 rgba(255,255,255,.55)}.qtab[aria-selected=true]{background:light-dark(#f9e6e6,#3a1d21);font-weight:800;box-shadow:inset 0 -3px 0 light-dark(#a3202f,#ff8f99)}#qe .qsec>*:first-child+*{margin-top:0}
 #qe .btn.pri{background:light-dark(#f9e6e6,#3a1d21);border-color:light-dark(#e2a9b0,#7a3a43);color:light-dark(#a3202f,#ff8f99)}#qe .btn.pri:hover{background:light-dark(#f3d3d6,#4a252b)}.sortr{display:flex;gap:8px;align-items:center}.sortr .btn[aria-pressed=true]{background:var(--hdr);border-color:var(--hdr);color:#fff}.rwhy{margin:3px 0}
 
 .top{padding-top:calc(18px + env(safe-area-inset-top,0px))}.lseg .lt{min-width:0;overflow-wrap:anywhere}@media(max-width:640px){.lseg button{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:8px 12px;min-height:64px}.lseg .lc{min-width:0}}
@@ -191,7 +191,7 @@ async function undoQuick(){const id=location.hash.startsWith('#plan-')?location.
   if(!n){toast('Not undone: someone else changed it since');undoBtn();return}
   S._undoing=true;try{if(await saveF(id,{quick:q}))toast(skip?'Undone (part was changed by someone else)':'Undone')}finally{S._undoing=false;undoBtn()}}
 function undoBtn(){const b=document.getElementById('qundo');if(!b)return;const id=location.hash.slice(6),st=S.undo&&S.undo[id];b.disabled=!(st&&st.length)}
-function undoKey(e){if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||(e.key||'').toLowerCase()!=='z')return;if(!S.qe||S.te)return;
+function undoKey(e){if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||(e.key||'').toLowerCase()!=='z')return;if(!S.qe)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(input|textarea|select)$/i.test(t.tagName||'')))return;e.preventDefault();undoQuick()}
 document.addEventListener('keydown',undoKey);
 async function saveF(id,data){undoPush(id,data);try{const ref=S.db.collection('field').doc(id);const cur=S.field[id]||{};const p=S.plans.find(x=>x.id===id)||{};await ref.set({quick:p.quick||null,dissem:p.dissem||null,...cur,...data,updatedAt:new Date().toISOString(),...(S.uid?{updatedBy:S.uid}:{})});return true}catch(e){toast('Not saved: '+(e.code||e.message));return false}}
@@ -649,23 +649,23 @@ function itemPop(d,sv,G,ev,id,ps){d.querySelectorAll('.qpop,g.qprev').forEach(x=
   const okc=o0.cx!=null&&!(o0.cx===0&&o0.cy===0&&(c0[0]||c0[1]));const cx=okc?o0.cx:Math.round(c0[0]*10)/10,cy=okc?o0.cy:Math.round(c0[1]*10)/10;let r=o0.r||0,z=o0.z||1;
   const prev=()=>G.forEach(g=>g.w.setAttribute('transform',mvT({dx:g.dx,dy:g.dy,r,z,cx,cy})));
   const box=d.createElement('div');box.className='qpop';
-  box.innerHTML='<span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span><button class="ok">Save</button><button data-del>Delete</button>'+(G.some(g=>old.some(x=>x.k===g.k))?'<button data-pb>Put back</button>':'')+'<button data-x>Cancel</button>';
+  box.innerHTML='<span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left 5°">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right 5°">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span><button class="ok">Save</button><button data-del>Delete</button>'+(G.some(g=>old.some(x=>x.k===g.k))?'<button data-pb>Put back</button>':'')+'<button data-x>Cancel</button>'+(S.qu==='icon'&&ev.clientX!=null?'<button data-add>New icon here</button>':'');
   const W=d.documentElement.clientWidth;box.style.left=Math.max(4,Math.min(ev.pageX-20,W-330))+'px';box.style.top=(ev.pageY+14)+'px';d.body.append(box);
   const cls=()=>{box.remove();G.forEach(g=>{if(g.tf)g.w.setAttribute('transform',g.tf);else g.w.removeAttribute('transform')})};
-  [['rl',()=>r=(r-15)%360],['rr',()=>r=(r+15)%360],['zm',()=>z=Math.max(.5,Math.round((z-.25)*100)/100)],['zp',()=>z=Math.min(3,Math.round((z+.25)*100)/100)]].forEach(([k,f])=>{box.querySelector('[data-'+k+']').onclick=e=>{e.preventDefault();f();prev()}});
+  [['rl',()=>r=(r-5)%360],['rr',()=>r=(r+5)%360],['zm',()=>z=Math.max(.5,Math.round((z-.25)*100)/100)],['zp',()=>z=Math.min(3,Math.round((z+.25)*100)/100)]].forEach(([k,f])=>{box.querySelector('[data-'+k+']').onclick=e=>{e.preventDefault();f();prev()}});
   box.querySelector('[data-x]').onclick=cls;
   const save=async(back,del)=>{box.remove();const q=structuredClone(p.quick||{});q.moves=q.moves||[];
     G.forEach(g=>{const i=q.moves.findIndex(x=>x.k===g.k&&same(x));if(back||(!del&&!g.dx&&!g.dy&&!r&&z===1)){if(i>=0)q.moves.splice(i,1);return}
       const n={...(isMain?{}:{m:mi,w:(sv.getAttribute('aria-label')||'').slice(0,60)}),k:g.k,dx:g.dx,dy:g.dy,...(r||z!==1?{r,z,cx,cy}:{}),...(del?{del:true}:{}),...stamp()};if(i>=0)q.moves[i]=n;else q.moves.push(n)});
     if(back)G.forEach(g=>{g.w.removeAttribute('transform');g.w.removeAttribute('display')});if(del)G.forEach(g=>g.w.setAttribute('display','none'));
     if(await saveF(id,{quick:q}))toast(back?'Put back':del?'Deleted':'Saved')};
-  box.querySelector('.ok').onclick=()=>save(false);box.querySelector('[data-del]').onclick=()=>save(false,true);const pb=box.querySelector('[data-pb]');if(pb)pb.onclick=()=>save(true)}
+  box.querySelector('.ok').onclick=()=>save(false);box.querySelector('[data-del]').onclick=()=>save(false,true);{const ad=box.querySelector('[data-add]');if(ad)ad.onclick=e=>{e.preventDefault();cls();d._pvT=0;sv.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:ev.clientX,clientY:ev.clientY,view:d.defaultView}))}}const pb=box.querySelector('[data-pb]');if(pb)pb.onclick=()=>save(true)}
 // drag a hand-placed icon or unit number to a new spot (a tap still opens its popup)
 function dragUnit(d,sv,gu,e,id){const idx=+gu.getAttribute('data-qu');e.preventDefault();e.stopPropagation();
   const P=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;return q.matrixTransform(turnG(sv).getScreenCTM().inverse())};
   const a=P(e),sx=e.clientX,sy=e.clientY,t0=gu.getAttribute('transform')||'';let ddx=0,ddy=0,moved=false;try{sv.setPointerCapture(e.pointerId)}catch{}
   const mv=m=>{m.preventDefault();if(!moved&&Math.hypot(m.clientX-sx,m.clientY-sy)<5)return;moved=true;const b=P(m);ddx=b.x-a.x;ddy=b.y-a.y;gu.setAttribute('transform',`translate(${ddx} ${ddy}) `+t0)};
-  const up=async()=>{sv.removeEventListener('pointermove',mv);sv.removeEventListener('pointerup',up);sv.removeEventListener('pointercancel',up);if(!moved){d._tapQu={idx,t:Date.now()};return}d._pvT=Date.now();
+  const up=async()=>{sv.removeEventListener('pointermove',mv);sv.removeEventListener('pointerup',up);sv.removeEventListener('pointercancel',up);if(!moved){if(Date.now()-(d._lp||0)>1200)d._tapQu={idx,t:Date.now()};return}d._pvT=Date.now();
     const p=S.plans.find(x=>x.id===id);if(!p)return;const q=structuredClone(p.quick||{});const u=q.units||[];if(!u[idx])return;
     u[idx].x=Math.round((u[idx].x+ddx)*10)/10;u[idx].y=Math.round((u[idx].y+ddy)*10)/10;Object.assign(u[idx],stamp());if(await saveF(id,{quick:q}))toast('Moved')};
   sv.addEventListener('pointermove',mv);sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up)}
@@ -681,6 +681,7 @@ function armMove(fr,id){
   d.body.classList.add('qmoving');
   const P=(sv,e)=>{const q=sv.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(turnG(sv).getScreenCTM().inverse())};
   d._mvh=e=>{const sv=e.currentTarget;if(e.target.closest&&(e.target.closest('.b3d')||e.target.closest('g.qprev')))return;
+    if(S.qadd&&S.qu==='icon')return; // Brady 12-28: placing a picked icon adds it at the tap (with its preview), never grabs a nearby item
     {const gu=e.target.closest&&e.target.closest('g.qu [data-qu]');if(gu){if(S.qu==='icon')dragUnit(d,sv,gu,e,id);return}}
     const vb=sv.viewBox.baseVal,lim=Math.max(vb.width,vb.height)*.08;let c=e.target,best=null;
     while(c&&c!==sv){const tg=(c.tagName||'').toLowerCase();if(tg==='tspan'||tg==='textpath'||(c.classList&&c.classList.contains('qmv'))){c=c.parentNode;continue}if(c.classList&&c.classList.contains('turn'))break;if(c.closest&&c.closest('g.qu,g.qw'))return;
@@ -702,7 +703,7 @@ function armMove(fr,id){
     try{sv.setPointerCapture(e.pointerId)}catch{}
     const mv=m=>{m.preventDefault();lx=m.clientX;ly=m.clientY;px=m.pageX;py=m.pageY;if(S.qu==='icon'&&Math.hypot(lx-sx,ly-sy)<5)return;const b=P(sv,m);ddx=b.x-a.x;ddy=b.y-a.y;G.forEach(g=>{g.dx=Math.round((g.ox+ddx)*10)/10;g.dy=Math.round((g.oy+ddy)*10)/10;g.w.setAttribute('transform',`translate(${g.dx} ${g.dy})`+g.rest)})};
     const up=async()=>{sv.removeEventListener('pointermove',mv);sv.removeEventListener('pointerup',up);sv.removeEventListener('pointercancel',up);d._pvT=Date.now();
-      if(Math.hypot(ddx,ddy)<.05){if(S.qu==='icon'&&Math.hypot(lx-sx,ly-sy)<5)itemPop(d,sv,G,{pageX:px,pageY:py},id,ps);return}const p=S.plans.find(x=>x.id===id);if(!p)return;const q=structuredClone(p.quick||{});q.moves=q.moves||[];
+      if(Math.hypot(ddx,ddy)<.05){if(Date.now()-(d._lp||0)<1200)return;if(S.qu==='icon'&&Math.hypot(lx-sx,ly-sy)<5)itemPop(d,sv,G,{pageX:px,pageY:py,clientX:lx,clientY:ly},id,ps);return}const p=S.plans.find(x=>x.id===id);if(!p)return;const q=structuredClone(p.quick||{});q.moves=q.moves||[];
       const isMain=sv===mapSvg(d),mi=ps.indexOf(sv);
       G.forEach(g=>{const o=q.moves.find(x=>x.k===g.k&&(isMain?x.m==null:x.m===mi));
         if(o){o.dx=g.dx;o.dy=g.dy;Object.assign(o,stamp())}else q.moves.push({...(isMain?{}:{m:mi,w:(sv.getAttribute('aria-label')||'').slice(0,60)}),k:g.k,dx:g.dx,dy:g.dy,...stamp()})});
@@ -777,7 +778,7 @@ function armWall(fr,id){
   const pop=(e,html,on)=>{d.querySelectorAll('.qpop').forEach(x=>x.remove());const box=d.createElement('div');box.className='qpop';box.innerHTML=html;const W=d.documentElement.clientWidth;box.style.left=Math.max(4,Math.min(e.pageX-20,W-330))+'px';box.style.top=(e.pageY+14)+'px';d.body.append(box);
     box.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();on(b.dataset.k)})};
   const save=async(walls,msg)=>{clear();const p=S.plans.find(x=>x.id===id);if(!p)return;const q=structuredClone(p.quick||{});q.walls=walls;if(await saveF(id,{quick:q}))toast(msg)};
-  d._qw=e=>{const sv=e.currentTarget;if(e.target.closest&&(e.target.closest('.b3d')||e.target.closest('.qpop')))return;e.preventDefault();e.stopPropagation();
+  d._qw=e=>{const sv=e.currentTarget;if(e.target.closest&&(e.target.closest('.b3d')||e.target.closest('.qpop')))return;if(Date.now()-(d._lp||0)<1200){e.preventDefault();e.stopPropagation();return}e.preventDefault();e.stopPropagation();
     const p=S.plans.find(x=>x.id===id);if(!p)return;const W=structuredClone((p.quick||{}).walls||[]);
     const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const at=pt.matrixTransform(turnG(sv).getScreenCTM().inverse());const P=[at.x,at.y];const fs=fsOf(sv),tol=fs*.75;
     const mi=placeable(d).indexOf(sv),isMain=sv===mapSvg(d);const where=w=>{if(!isMain){w.m=mi;w.w=(sv.getAttribute('aria-label')||'').slice(0,60)}return w};
@@ -1088,14 +1089,14 @@ async function renderPlan(){
   </div>
   ${(p.quick||{}).rdel?`<div class="note" style="border-color:#c8102e"><b>Recommended for deletion:</b> ${esc(p.quick.rdel.why||'')} <span class="small mut">· ${esc(p.quick.rdel.who||'')} ${esc(p.quick.rdel.date||'')}</span></div>`:''}
   ${pc.length?`<div class="note"><b>${pc.length} change${pc.length>1?'s':''} waiting:</b> ${pc.map(c=>esc(c.text)).join(' · ')}</div>`:''}
-  ${S.te===id&&html?`<div class="tebar" role="region" aria-label="Text editing"><div><b>Editing text</b></div><div class="acts"><button class="btn" id="tfb" aria-label="Bold" style="font-weight:800;min-width:44px">B</button><button class="btn" id="tfr" aria-label="Red text" style="color:#c8102e;font-weight:700">Red</button><button class="btn" id="tex">Cancel</button><button class="btn pri" id="tes">Save text</button></div></div><div class="tesp" style="height:70px"></div>`:''}
+  ${S.te===id&&html?`<div class="tebar" role="region" aria-label="Quick edit"><div><b>Quick edit</b></div><div class="acts"><button class="btn" id="tfb" aria-label="Bold" style="font-weight:800;min-width:44px">B</button><button class="btn" id="tfr" aria-label="Red text" style="color:#c8102e;font-weight:700">Red</button><button class="btn" id="tex">Cancel</button><button class="btn pri" id="tes">Save text</button><button class="btn" id="qdone">Done</button></div></div><div class="tesp" style="height:70px"></div>`:''}
   ${html?'<div class="jbar" id="jbar" role="navigation" aria-label="Jump to"></div><iframe class="frame" id="fr" title="Pre-fire plan"></iframe>':`<div class="card"><h3>${p.status==='cantbuild'?'Claude can’t build this plan':p.status==='requested'?'Waiting for Claude to build this plan':p.status==='building'?'Claude is building this plan':'No plan page yet'}</h3>${p.status==='building'||p.status==='cantbuild'?progBar(p):''}<p class="mut">${p.requestNotes?esc(p.requestNotes):'Tell Claude in the project to work the queue.'}</p><button class="btn sm" id="cp2">Send to Claude</button>${p.status!=='complete'&&S.admin===true?' <button class="btn sm" id="delr">Cancel request</button>':''}</div>`}
   ${FLOW.includes(p.status)||html?`<div class="pfoot">${p.completedAt&&p.status==='complete'?`<div class="small mut">Completed ${fmtD(p.completedAt)}</div>`:''}${FLOW.includes(p.status)?steps(p)+dissem(p):''}</div>`:''}
   <div class="acts pacts" style="margin-top:14px">${html?`<button class="btn ${S.qe?'pri':''}" id="qeb">${S.qe?'Close quick edit':'Quick edit'}</button>`:''}<button class="btn" id="chb">Request a change</button>${html?'<button class="btn" id="prb">Printable page</button>':''}${p.status==='complete'&&S.admin===true?'<button class="btn" id="reo">Reopen as draft</button>':''}</div>
   <div id="qe"></div>
   <div class="pmeta">${repOld(p)?'<div style="margin-top:4px">'+REPCK+'</div>':''}${p.updatedAt?`<div class="small mut" style="margin-top:4px">Last modified ${fmtDT(p.updatedAt)}${byWho(p)}</div>`:''}</div>`;
   const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
-  on('#qeb',()=>{S._noKeep=true;S.qe=!S.qe;S.qu=false;S.te=false;S.qtab=null;renderPlan().then(()=>{const b=$('#qeb');if(b)setTimeout(()=>b.scrollIntoView({block:'start',behavior:'smooth'}),400)})});
+  on('#qeb',()=>{S._noKeep=true;S.qe=!S.qe;S.qu=S.qe?'icon':false;S.te=S.qe?p.id:false;S.qadd=null;S.qtab=null;renderPlan().then(()=>{const b=$('#qeb');if(b)setTimeout(()=>b.scrollIntoView({block:'start',behavior:'smooth'}),400)})});
   on('#chb',()=>openChange(p));
   on('#prb',()=>openPrint(p,html));
   const now=()=>new Date().toISOString();
@@ -1112,13 +1113,13 @@ async function renderPlan(){
     fr._u=JSON.stringify([(p.quick||{}).units||[],(p.quick||{}).walls||[],(p.quick||{}).moves||[]]);
     fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);d.addEventListener('keydown',undoKey);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(keepY!=null){d._armQu=S.qu;d._armW=S.qu}if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);jumpBar(fr);armPinch(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body);if(keepY!=null){scrollTo(0,keepY);requestAnimationFrame(()=>scrollTo(0,keepY))}}catch{fr.style.height='85vh'}};
     fr.srcdoc=applyQuick(html,p.quick,p.status==='complete');
-    {const pz=()=>{try{return fr.contentWindow.__pz}catch{return null}};const lab=()=>{const z=pz();$('#pzr').textContent=Math.round((z?z.get():1)*100)+'%'};
+    {const pz=()=>{try{return fr.contentWindow.__pz}catch{return null}};const lab=()=>{const z=pz(),el=$('#pzr');if(el)el.textContent=Math.round((z?z.get():1)*100)+'%'};
       on('#pzo',()=>{const z=pz();if(z){z.set(z.get()/1.25);lab()}});on('#pzi',()=>{const z=pz();if(z){z.set(z.get()*1.25);lab()}});on('#pzr',()=>{const z=pz();if(z){z.set(1);lab()}});
       fr.addEventListener('load',()=>{try{fr.contentWindow.addEventListener('touchend',lab);fr.contentWindow.addEventListener('wheel',()=>setTimeout(lab,0))}catch{}})}
     if(S.qe)renderQE(p,html);
-    on('#tex',()=>{S.te=false;S.qe=true;shown='';renderPlan()});
+    on('#tex',()=>{S.te=p.id;S.qe=true;if(!S.qu)S.qu='icon';shown='';renderPlan()});
     ['#tfb','#tfr'].forEach(k=>{const b=$(k);if(!b)return;b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault());let tt=0;b.addEventListener('touchend',e=>{e.preventDefault();tt=Date.now();fmtText($('#fr'),k==='#tfb'?'b':'r')},{passive:false});b.onclick=()=>{if(Date.now()-tt<800)return;fmtText($('#fr'),k==='#tfb'?'b':'r')}});
-    on('#tes',()=>saveEdit(fr,p,html));
+    on('#tes',()=>saveEdit(fr,p,html));on('#qdone',()=>{S.qe=false;S.qu=false;S.te=false;S.qadd=null;shown='';renderPlan()});
   }
 }
 function armEdit(fr,p,html){const d=fr.contentDocument;if(!d)return;
@@ -1149,7 +1150,7 @@ async function saveEdit(fr,p,html){const d=fr.contentDocument;if(!d)return;
   // edits to lines the plan no longer has (rebuilt) are dropped; keep only real changes
   const ol=Object.keys(o).length;const was0=JSON.stringify((old&&old.o)||{});
   q.text={e,a};if(ol)q.text.o=o;if(!e.length&&!a.length&&!ol)delete q.text;
-  if(await saveF(p.id,{quick:q})){S.te=false;S.qe=true;shown='';toast((e.length+a.length||ol||was0!=='{}')?'Text saved':'No text changes');renderPlan()}
+  if(await saveF(p.id,{quick:q})){S.te=p.id;S.qe=true;if(!S.qu)S.qu='icon';shown='';toast((e.length+a.length||ol||was0!=='{}')?'Text saved':'No text changes');renderPlan()}
 }
 // Printable page extras (Brady 12-11): top = QR + link to the plan's own page (3D works there); bottom = provenance box
 let QRP=null;function loadQR(){return QRP||(QRP=new Promise(r=>{if(window.qrcode)return r(true);const s=document.createElement('script');s.src='qr.js';s.onload=()=>r(true);s.onerror=()=>r(false);document.head.append(s)}))}
@@ -1299,15 +1300,51 @@ function qzOpen(fr,id,sv,keep){
     d.documentElement.style.overflow=htmlOv;d._qzClose=null;if(!keepState){S.qz=null;frFull(fr,false)}}
   d._qzClose=k=>{close(k);if(k&&!S.qu)frFull(fr,false)};
 }
+// Right-click (computer) or press and hold (touch) on the map or a layout in Quick edit opens a menu (Brady 12-28 21:47)
+function armCtx(fr,id){let d;try{d=fr.contentDocument}catch{return}if(!d)return;const ps=placeable(d);
+  if(d._ctx){ps.forEach(v=>{v.removeEventListener('contextmenu',d._ctx.cm,true);v.removeEventListener('pointerdown',d._ctx.pd,true)});d._ctx=null}
+  if(!S.qe)return;
+  if(!d.getElementById('qctxcss')){const st=d.createElement('style');st.id='qctxcss';st.textContent='.qpop.qctx{flex-direction:column;align-items:stretch;gap:4px;min-width:190px;padding:6px}.qpop.qctx button{display:block;width:100%;text-align:left;font:600 15px system-ui,sans-serif;padding:9px 12px;border:0;border-radius:6px;background:#f4f5f6;color:#111;cursor:pointer}.qpop.qctx button:hover{background:#e6f2ea}.qpop.qctx button.dz{color:#b00}.qpop.qctx b{font:700 12px system-ui,sans-serif;color:#555;padding:2px 4px;text-transform:uppercase;letter-spacing:.04em}.qdonebar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:2700;display:flex;gap:8px;background:#fff;border:2px solid #0a7d32;border-radius:10px;padding:8px 10px;box-shadow:0 4px 16px rgba(0,0,0,.25);font:600 15px system-ui,sans-serif;align-items:center}.qdonebar button{font:700 15px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:1px solid #0a7d32;background:#0a7d32;color:#fff}';d.head.append(st)}
+  const tap=(sv,x,y,el)=>{d._lp=0;d._pvT=0;(el||sv).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y,view:d.defaultView}))};
+  const lineMode=(how,sv,x,y)=>{S.qu='wall';S.qw=how;armPlace(fr,id);d.querySelectorAll('.qdonebar').forEach(b=>b.remove());const bar=d.createElement('div');bar.className='qdonebar';bar.innerHTML='<span>'+(how==='erase'?'Tap a line to erase':'Tap to draw lines')+'</span><button type="button">Done</button>';d.body.append(bar);
+    bar.querySelector('button').onclick=()=>{bar.remove();S.qu='icon';S.qw=null;armPlace(fr,id)};if(how==='draw')tap(sv,x,y)};
+  const pick=(sv,e)=>{const vb=sv.viewBox.baseVal,lim=Math.max(vb.width,vb.height)*.08;let c=e.target,best=null;
+    const walk=c=>{let b=null;while(c&&c!==sv){const tg=(c.tagName||'').toLowerCase();if(tg==='tspan'||(c.classList&&c.classList.contains('qmv'))){c=c.parentNode;continue}if(c.classList&&c.classList.contains('turn'))break;if(c.closest&&c.closest('g.qu,g.qw,g.qprev,.b3d,.qleg'))return null;let bb;try{bb=c.getBBox()}catch{bb=null}if(!bb||Math.max(bb.width,bb.height)>(tg==='text'?1e9:lim))break;b=c;c=c.parentNode}return b};
+    best=walk(c);if(!best){const nb=nearItem(sv,e,lim);if(nb&&!nb.unit)best=walk(nb.el);else if(nb&&nb.unit)return {unit:nb.el}}return best?{el:best}:null};
+  const open=(sv,e)=>{d.querySelectorAll('.qpop,g.qprev').forEach(x=>x.remove());const p=S.plans.find(x=>x.id===id);if(!p)return;
+    const gu=e.target.closest&&e.target.closest('g.qu [data-qu]');const hit=gu?{unit:gu}:pick(sv,e);
+    const box=d.createElement('div');box.className='qpop qctx';const B=(k,t,dz)=>'<button type="button" data-c="'+k+'"'+(dz?' class="dz"':'')+'>'+t+'</button>';
+    let h='';if(hit&&hit.unit)h+='<b>This item</b>'+B('uedit','Edit, turn or resize')+B('udel','Delete',1);
+    else if(hit&&hit.el)h+='<b>This item</b>'+B('iturn','Turn or resize')+B('idel','Delete',1);
+    h+='<b>Add here</b>'+B('icon','Icon')+B('unit','Unit # or text')+'<b>Lines</b>'+B('draw','Draw a line')+B('erase','Erase a line')+B('x','Cancel');
+    box.innerHTML=h;const W=d.documentElement.clientWidth;box.style.left=Math.max(4,Math.min(e.pageX-10,W-210))+'px';box.style.top=(e.pageY+8)+'px';d.body.append(box);
+    const X=e.clientX,Y=e.clientY;
+    box.querySelectorAll('button').forEach(b=>b.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();const k=b.dataset.c;box.remove();
+      if(k==='icon'){S.qadd=S.qi||'knox';tap(sv,X,Y)}
+      else if(k==='unit'){d._addUnit=true;const q0=S.qu;S.qu='icon';tap(sv,X,Y);S.qu=q0}
+      else if(k==='draw'||k==='erase')lineMode(k,sv,X,Y);
+      else if(k==='uedit'){d._tapQu={idx:+hit.unit.getAttribute('data-qu'),t:Date.now()};tap(sv,X,Y,hit.unit)}
+      else if(k==='udel'){const q=structuredClone(p.quick||{});q.units=(q.units||[]).filter((_,i)=>i!==+hit.unit.getAttribute('data-qu'));if(await saveF(id,{quick:q}))toast('Deleted')}
+      else if(k==='iturn'||k==='idel'){const el=hit.el,items=mvItems(sv),key=items.get(el);if(!key)return;let w=el.parentNode;if(!(w.classList&&w.classList.contains('qmv'))){w=d.createElementNS(SVGNS,'g');w.setAttribute('class','qmv');el.before(w);w.append(el)}
+        const tf=w.getAttribute('transform')||'',t0=tf.match(/-?[\d.]+/g)||[0,0],rest=tf.replace(/^\s*translate\([^)]*\)/,'');const G=[{el,w,tf,rest,k:key,ox:+t0[0],oy:+t0[1],dx:+t0[0],dy:+t0[1]}];
+        itemPop(d,sv,G,{pageX:e.pageX,pageY:e.pageY},id,ps);if(k==='idel'){const dl=d.querySelector('.qpop [data-del]');if(dl)dl.click()}}
+    });
+    setTimeout(()=>{const off=ev=>{if(!box.isConnected||box.contains(ev.target)){if(!box.isConnected)d.removeEventListener('pointerdown',off,true);return}box.remove();d.removeEventListener('pointerdown',off,true)};d.addEventListener('pointerdown',off,true)},0)};
+  const cm=e=>{if(e.target.closest&&(e.target.closest('.b3d')||e.target.closest('.qpop')))return;e.preventDefault();e.stopPropagation();d._lp=Date.now();open(e.currentTarget,e)};
+  const pd=e=>{if(e.pointerType==='mouse')return;if(e.target.closest&&(e.target.closest('.b3d')||e.target.closest('.qpop')))return;const sv=e.currentTarget,x=e.clientX,y=e.clientY;let t=setTimeout(()=>{t=null;d._lp=Date.now();
+      open(sv,{target:e.target,clientX:x,clientY:y,pageX:e.pageX,pageY:e.pageY})},550);
+    const stop=m=>{if(m&&m.type==='pointermove'&&Math.hypot(m.clientX-x,m.clientY-y)<8)return;if(t){clearTimeout(t);t=null}sv.removeEventListener('pointermove',stop);sv.removeEventListener('pointerup',stop);sv.removeEventListener('pointercancel',stop)};
+    sv.addEventListener('pointermove',stop);sv.addEventListener('pointerup',stop);sv.addEventListener('pointercancel',stop)};
+  d._ctx={cm,pd};ps.forEach(v=>{v.addEventListener('contextmenu',cm,true);v.addEventListener('pointerdown',pd,true)})}
 function armPlace(fr,id){
   let d;try{d=fr.contentDocument}catch{return}if(!d)return;const ps=placeable(d);if(!ps.length)return;
   if(d._qh){ps.forEach(v=>v.removeEventListener('click',d._qh,true));d._qh=null}d.querySelectorAll('.qpop').forEach(x=>x.remove());ps.forEach(v=>v.classList.remove('qplace'));
-  qzArm(fr,id);armMove(fr,id);if(!S.qu||S.qu==='wall'||S.qu==='move'){armWall(fr,id);if(S.qu==='move')ps.forEach(v=>v.classList.add('qplace'));return}armWall(fr,id);
+  qzArm(fr,id);armMove(fr,id);try{armCtx(fr,id)}catch(e){console.warn(e)}if(!S.qu||S.qu==='wall'||S.qu==='move'){armWall(fr,id);if(S.qu==='move')ps.forEach(v=>v.classList.add('qplace'));return}armWall(fr,id);
   ps.forEach(v=>v.classList.add('qplace'));
   d._qh=e=>{
     const sv=e.currentTarget;
     if(e.target.closest&&e.target.closest('.b3d'))return;
-    if((e.target.closest&&e.target.closest('.qprev'))||Date.now()-(d._pvT||0)<400){e.preventDefault();e.stopPropagation();return}
+    if((e.target.closest&&e.target.closest('.qprev'))||Date.now()-(d._pvT||0)<400||Date.now()-(d._lp||0)<1200){e.preventDefault();e.stopPropagation();return}
     e.preventDefault();e.stopPropagation();
     const hit=e.target.closest&&e.target.closest('[data-qu]');let idx=hit?+hit.getAttribute('data-qu'):null;
     // a tap on a unit number or placed icon in Icons mode: pointer capture makes the click land on the svg (Brady 12-22: edit them with the icon button)
@@ -1320,17 +1357,17 @@ function armPlace(fr,id){
       u[k].x=Math.round(at.x*10)/10;u[k].y=Math.round(at.y*10)/10;if(isMain){delete u[k].m;delete u[k].w}else{u[k].m=mi;u[k].w=(sv.getAttribute('aria-label')||'').slice(0,60)}
       const q=structuredClone(p.quick||{});q.units=u;saveF(id,{quick:q}).then(ok=>{if(ok)toast('Moved')});return}
     const cur=idx!=null?((p.quick||{}).units||[])[idx]:null;
-    const box=d.createElement('div');box.className='qpop';const icon=cur?!!cur.i:S.qu==='icon';
-    box.innerHTML=(icon?'<select aria-label="Icon">'+Object.entries(ICONS).sort((x,y)=>x[0]==='other'?1:y[0]==='other'?-1:x[1][0].localeCompare(y[1][0])).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select><input aria-label="Label (optional)" placeholder="Label (optional)"><span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span>':'<input aria-label="Unit number" placeholder="Unit # or range"><span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span>')+'<button class="ok">Save</button>'+(cur?'<button data-mv>Move</button><button data-rm>Remove</button>':'')+'<button data-x>Cancel</button>';
+    const box=d.createElement('div');box.className='qpop';const icon=cur?!!cur.i:(S.qu==='icon'&&!d._addUnit);d._addUnit=false;
+    box.innerHTML=(icon?'<select aria-label="Icon">'+Object.entries(ICONS).sort((x,y)=>x[0]==='other'?1:y[0]==='other'?-1:x[1][0].localeCompare(y[1][0])).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select><input aria-label="Label (optional)" placeholder="Label (optional)"><span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left 5°">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right 5°">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span>':'<input aria-label="Unit number or text" placeholder="Unit #, range or text"><span class="qrz"><button data-rl aria-label="Rotate left" title="Rotate left 5°">⟲</button><button data-rr aria-label="Rotate right" title="Rotate right 5°">⟳</button><button data-zm aria-label="Smaller" title="Smaller">−</button><button data-zp aria-label="Bigger" title="Bigger">+</button></span>')+'<button class="ok">Save</button>'+(cur?'<button data-mv>Move</button><button data-rm>Remove</button>':'')+'<button data-x>Cancel</button>';
     const inp=box.querySelector('input'),sel=box.querySelector('select');inp.value=cur?(cur.t||''):'';if(sel)sel.value=cur&&cur.i?cur.i:(S.qi||'knox');
     const W=d.documentElement.clientWidth;box.style.left=Math.max(4,Math.min(e.pageX-20,W-330))+'px';box.style.top=(e.pageY+14)+'px';
     d.body.append(box);inp.focus();
     // Brady 12-11: a new spot shows a preview right away; drag it to adjust before Save
-    const cls=()=>{box.remove();d.querySelectorAll('g.qprev').forEach(x=>x.remove());if(cur&&rz.el){if(rz.t0)rz.el.setAttribute('transform',rz.t0);else rz.el.removeAttribute('transform')}};
+    const cls=()=>{box.remove();S.qadd=null;d.querySelectorAll('g.qprev').forEach(x=>x.remove());if(cur&&rz.el){if(rz.t0)rz.el.setAttribute('transform',rz.t0);else rz.el.removeAttribute('transform')}};
     // rotate / resize an icon before saving (Brady 12-11)
     const rz={r:cur?(cur.r||0):0,z:cur?(cur.z||1):1,f:null,el:null,t0:null};
     if(cur){rz.el=sv.querySelector('[data-qu="'+idx+'"]');rz.t0=rz.el?rz.el.getAttribute('transform'):null;rz.f=()=>{if(rz.el)rz.el.setAttribute('transform',`translate(${cur.x} ${cur.y}) rotate(${rz.r-turnA(sv)}) scale(${rz.z}) translate(${-cur.x} ${-cur.y})`)}}
-    [['rl',()=>rz.r=(rz.r-15)%360],['rr',()=>rz.r=(rz.r+15)%360],['zm',()=>rz.z=Math.max(.5,Math.round((rz.z-.25)*100)/100)],['zp',()=>rz.z=Math.min(3,Math.round((rz.z+.25)*100)/100)]].forEach(([k,f])=>{const b=box.querySelector('[data-'+k+']');if(b)b.onclick=ev=>{ev.preventDefault();f();if(rz.f)rz.f()}});
+    [['rl',()=>rz.r=(rz.r-5)%360],['rr',()=>rz.r=(rz.r+5)%360],['zm',()=>rz.z=Math.max(.5,Math.round((rz.z-.25)*100)/100)],['zp',()=>rz.z=Math.min(3,Math.round((rz.z+.25)*100)/100)]].forEach(([k,f])=>{const b=box.querySelector('[data-'+k+']');if(b)b.onclick=ev=>{ev.preventDefault();f();if(rz.f)rz.f()}});
     if(!cur){const fs=fsOf(sv);const pv=d.createElementNS(SVGNS,'g');pv.setAttribute('class','qprev');pv.setAttribute('style','cursor:grab;touch-action:none');
       const pos=()=>pv.setAttribute('transform','translate('+at.x+' '+at.y+') rotate('+(rz.r-turnA(sv))+') scale('+rz.z+')');rz.f=pos;
       const paint=()=>{pv.replaceChildren();const c=d.createElementNS(SVGNS,'circle');const ca={r:(fs*1.25).toFixed(2),fill:'rgba(31,95,191,.18)',stroke:'#1f5fbf','stroke-width':(fs*.14).toFixed(2),'stroke-dasharray':(fs*.35).toFixed(2)};for(const k in ca)c.setAttribute(k,ca[k]);pv.append(c);
@@ -1342,7 +1379,7 @@ function armPlace(fr,id){
         pv.addEventListener('pointermove',mvF);pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up)})}
     const done=async(units,msg)=>{cls();const q=structuredClone(p.quick||{});q.units=units;if(await saveF(id,{quick:q}))toast(msg)};
     const ok=()=>{const t=inp.value.trim();if(!t&&!icon){cls();return}const u=structuredClone((p.quick||{}).units||[]);const extra=icon?{i:sel.value,r:rz.r,z:rz.z,...stamp()}:{r:rz.r,z:rz.z,...stamp()};if(icon)S.qi=sel.value;
-      if(cur)u[idx]={...u[idx],t,...extra};else{const n={x:Math.round(at.x*10)/10,y:Math.round(at.y*10)/10,t,...extra};if(!isMain){n.m=mi;n.w=(sv.getAttribute('aria-label')||'').slice(0,60)}u.push(n)}done(u,icon?(cur?'Icon changed':'Icon placed'):(cur?'Unit number changed':'Unit number added'))};
+      if(cur)u[idx]={...u[idx],t,...extra};else{const n={x:Math.round(at.x*10)/10,y:Math.round(at.y*10)/10,t,...extra};if(!isMain){n.m=mi;n.w=(sv.getAttribute('aria-label')||'').slice(0,60)}u.push(n);if(icon)S.qadd=null}done(u,icon?(cur?'Icon changed':'Icon placed'):(cur?'Unit number changed':'Unit number added'))};
     box.querySelector('.ok').onclick=ok;inp.onkeydown=k=>{if(k.key==='Enter')ok();if(k.key==='Escape')cls()};
     box.querySelector('[data-x]').onclick=cls;
     const mv=box.querySelector('[data-mv]');if(mv)mv.onclick=()=>{box.remove();d._mv=idx;toast('Tap the new spot on the map')};
@@ -1355,12 +1392,13 @@ function armPlace(fr,id){
 const QE_TAB={'Find out':'Find out','Edit text':'Text','Upload a photo or drawing':'Photo','Add field information':'Field info','Add unit number':'Unit #','Icon management':'Icons','Unit lines':'Lines','Recommend delete':'Delete?'};
 function qeTabs(box){const sec=box.querySelector('section.qe');if(!sec)return;const groups=[];let g=null;
   [...sec.children].forEach(c=>{if(c.tagName==='H3'){g={t:c.textContent.trim(),d:document.createElement('div')};g.d.className='qsec';groups.push(g);c.style.display='none'}if(g)g.d.append(c)});
-  if(!groups.length)return;if(!groups.some(x=>x.t===S.qtab))S.qtab=null;
+  if(!groups.length)return;if(!groups.some(x=>x.t===S.qtab&&!QE_HIDE.has(x.t)))S.qtab=null;
   const bar=document.createElement('div');bar.className='qtabs';bar.setAttribute('role','tablist');
-  groups.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='qtab';b.setAttribute('role','tab');b.textContent=QE_TAB[x.t]||x.t;b.title=x.t;const on=()=>{S.qtab=x.t;groups.forEach(y=>{y.d.hidden=y!==x;y.b.setAttribute('aria-selected',y===x)})};x.b=b;b.onclick=()=>{on();qeStart(box,x.t)};bar.append(b);sec.append(x.d)});
+  groups.forEach(x=>{if(QE_HIDE.has(x.t)){x.b=document.createElement('button');x.d.hidden=true;sec.append(x.d);return}const b=document.createElement('button');b.type='button';b.className='qtab';b.setAttribute('role','tab');b.textContent=QE_TAB[x.t]||x.t;b.title=x.t;if(x.t==='Find out')b.classList.add('qfind');const on=()=>{S.qtab=x.t;groups.forEach(y=>{y.d.hidden=y!==x;y.b.setAttribute('aria-selected',y===x)})};x.b=b;b.onclick=()=>{on();qeStart(box,x.t)};bar.append(b);sec.append(x.d)});
   {const u=document.createElement('button');u.type='button';u.id='qundo';u.className='qtab qundo';u.textContent='↶ Undo';u.title='Undo (Ctrl+Z / ⌘Z)';u.onclick=e=>{e.stopPropagation();undoQuick()};bar.append(u)}
-  sec.prepend(bar);undoBtn();const cur=groups.find(x=>x.t===S.qtab);groups.forEach(y=>{y.d.hidden=y!==cur;y.b.setAttribute('aria-selected',y===cur)});
+  sec.prepend(bar);undoBtn();const cur=groups.find(x=>x.t===S.qtab&&!QE_HIDE.has(x.t));groups.forEach(y=>{y.d.hidden=y!==cur;y.b.setAttribute('aria-selected',y===cur)});
   sec.addEventListener('click',()=>setTimeout(()=>qeVis(box),0));qeVis(box)}
+const QE_HIDE=new Set(['Edit text','Add unit number','Icon management','Unit lines']);
 // Two-step Quick edit (Brady 12-21): tapping a tab starts its mode; the separate start buttons are hidden
 const QE_START={'Edit text':'#etb','Add unit number':'#qub','Icon management':'#qib','Unit lines':'#qwd','Recommend delete':'#qrd'};
 const qeOn=t=>t==='Add unit number'?S.qu==='unit':t==='Icon management'?(S.qu==='icon'||S.qu==='move'):t==='Unit lines'?S.qu==='wall':false;
@@ -1379,9 +1417,6 @@ function renderQE(p,html){
   const vv=verifies.map((c,i)=>{const x=q.verify.find(v=>v.i===i);return `<div class="vrow"><div class="ctx">${esc(c)} ${x?`<span class="ftag">${x.s==='fix'?'field: '+esc(x.t):'field verified'}</span>`:'<span class="vtag">verify</span>'}</div><div class="acts"><button class="btn sm" data-vok="${i}">Confirmed as shown</button><input type="text" data-vt="${i}" placeholder="Or type the correction" style="flex:1 1 200px;min-height:36px" value="${x&&x.s==='fix'?esc(x.t):''}"><button class="btn sm" data-vfx="${i}">Save correction</button>${x?`<button class="btn sm" data-vrs="${i}">Reset</button>`:''}</div></div>`}).join('');
   const fx=fxPanel(p,html);if(S.qtab==null&&fx.n&&!S.qu)S.qtab='Find out';
   box.innerHTML=`<section class="card qe">${fx.h}<h3 style="font-size:22px;margin-bottom:8px">Edit text</h3><div class="acts"><button class="btn sm pri" id="etb">Edit text on the plan</button>${q.text?'<button class="btn sm" id="etr">Undo all text edits</button>':''}</div>
-  <h3 style="font-size:22px;margin-top:14px">Upload a photo or drawing</h3><div style="height:8px"></div>
-  <div class="acts"><select id="phc" aria-label="What it shows" style="flex:0 1 12em"><option>Roof construction</option><option>Unit numbers</option><option>Floor plan / drawing</option><option>Riser / FDC / utilities</option><option>Access / Knox</option><option>Hazard</option><option>Other</option></select><label class="btn sm pri" style="cursor:pointer">Take photo<input type="file" id="phcam" accept="image/*" capture="environment" hidden></label><label class="btn sm" style="cursor:pointer">Upload picture<input type="file" id="phup" accept="image/*" multiple hidden></label></div>
-  <div id="phr"></div>
   <h3 style="font-size:22px;margin-top:18px">Add field information</h3><form id="nf2" class="acts"><select id="nl" style="flex:0 1 13em" aria-label="Type"><option>Gate code</option><option>Alarm company</option><option>Key holder / contact</option><option>Hazard</option><option>Access note</option><option>Note</option></select><input type="text" id="nt2" required placeholder="Details" style="flex:1 1 220px"><button class="btn pri sm">Add</button></form>
   ${q.notes.map((n,i)=>`<div class="qrow"><div class="lab">${esc(n.label)}</div><div>${esc(n.text)}</div><button class="btn sm" data-nd="${i}">Remove</button></div>`).join('')}
   <h3 style="font-size:22px;margin-top:18px">Add unit number</h3><div style="height:8px"></div>
@@ -1429,9 +1464,8 @@ function renderQE(p,html){
     try{const img=await shrink(f);const r=await sm('You are helping a fire department update a pre-fire plan for '+(p.name||p.address)+'. A crew took this picture on scene. '+(ASK[cat]||ASK.Other)+(note?' The crew says what they want from this picture (follow it if it is about the plan): "'+note.slice(0,600)+'".':'')+' Write only facts you can see, as one to four short plain lines, no preamble. If something can\'t be read, say "Not readable". If the picture doesn\'t show this, say what it does show in one line.',{images:[img],modelTier:'default',onText:({text})=>{ta.value=text}});ta.value=(r.text||'').trim();st.textContent='Check and edit, then save. The picture is not kept.'}
     catch(e){st.textContent=e&&e.code==='not_granted'?'Reading pictures was not allowed.':e&&e.code==='rate_limited'?'Too many requests. Try again in a minute.':'Type what the picture shows, then save.';if(!ta.value)ta.placeholder='Type what the picture shows'}};
   const pics=fs=>{[...fs].forEach(readPic)};
-  (S.phc||[]).forEach(c=>$('#phr').append(c));
-  $('#phcam').onchange=e=>{pics(e.target.files);e.target.value=''};$('#phup').onchange=e=>{pics(e.target.files);e.target.value=''};
-  const setMode=(m,ic)=>{S.qu=S.qu===m&&!ic?false:m;{const a=$('#qwd'),b=$('#qwe');if(a)a.textContent='Draw a line';if(b)b.textContent='Erase a line'}if(ic)S.qi=ic;const a=$('#qub'),b=$('#qib');if(a){a.textContent=S.qu==='unit'?'Done placing':'Place on map';a.classList.add('pri')}if(b){b.textContent=S.qu==='icon'?'Done':'Icon management';b.classList.add('pri')}const fr=$('#fr');if(fr){armPlace(fr,p.id);if(S.qu)fr.scrollIntoView({block:'start',behavior:'smooth'})}if(S.qu==='icon')toast(ic?'Tap the map where the '+ICONS[ic][0]+' goes':'Drag to move, tap to turn or resize, tap an empty spot to add')};
+  // photo upload removed (Brady 12-28)
+  const setMode=(m,ic)=>{S.qu=S.qu===m&&!ic?false:m;S.qadd=ic&&S.qu==='icon'?ic:null;{const a=$('#qwd'),b=$('#qwe');if(a)a.textContent='Draw a line';if(b)b.textContent='Erase a line'}if(ic)S.qi=ic;const a=$('#qub'),b=$('#qib');if(a){a.textContent=S.qu==='unit'?'Done placing':'Place on map';a.classList.add('pri')}if(b){b.textContent=S.qu==='icon'?'Done':'Icon management';b.classList.add('pri')}const fr=$('#fr');if(fr){armPlace(fr,p.id);if(S.qu)fr.scrollIntoView({block:'start',behavior:'smooth'})}if(S.qu==='icon')toast(ic?'Tap the map where the '+ICONS[ic][0]+' goes':'Drag to move, tap to turn or resize, tap an empty spot to add')};
   $('#qub').onclick=()=>setMode('unit');$('#qib').onclick=()=>setMode(S.qu==='move'?'move':'icon');
   {const mb=$('#qmb');if(mb)mb.onclick=()=>{S.qu=S.qu==='move'?false:'move';mb.textContent=S.qu==='move'?'Done moving':'Move items on the map';{const x=$('#qub'),y=$('#qib'),w1=$('#qwd'),w2=$('#qwe');if(x)x.textContent='Place on map';if(y)y.textContent='Icon management';if(w1)w1.textContent='Draw a line';if(w2)w2.textContent='Erase a line'}const fr=$('#fr');if(fr){armPlace(fr,p.id);if(S.qu)fr.scrollIntoView({block:'start',behavior:'smooth'})}if(S.qu)toast('Drag an icon or label to its right spot')};}
   box.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{q.moves=(q.moves||[]).filter((_,i)=>i!==+b.dataset.md);commit('Put back')});
