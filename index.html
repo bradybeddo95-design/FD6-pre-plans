@@ -239,7 +239,7 @@ function render(){
 
 function repOld(p){if(!S.ex)return false;const ids=[p.parcel,...(Array.isArray(p.parcels)?p.parcels:[])].filter(Boolean).map(String);if(ids.some(i=>S.ex[i]))return true;try{if(PAR&&PAR.n&&PAR.info)return lotsOf(p.id).some(i=>PAR.info[i]&&S.ex[String(PAR.info[i][0])])}catch{}return false}
 const REPCK='<span class="repck" title="Replaces an old D6 pre-plan">✓ Replaces old D6 plan</span>';
-function row(p,find){return `<a class="item" href="#plan-${esc(p.id)}"><div><b>${esc(p.address)}${p.city?', '+esc(p.city):''}</b><div class="sub">${[p.name,p.occupancy].filter(Boolean).map(esc).join(' · ')}</div>${riskTag(riskOf(p))}${find?`<div class="small fxn">${esc(find)}</div>`:''}${repOld(p)?REPCK:''}${p.updatedAt?`<div class="sub small">Modified ${fmtD(p.updatedAt)}${byWho(p)}</div>`:''}</div><div><span class="pill s-${esc(p.status)}">${esc(ST[p.status]||p.status)}</span></div></a>`}
+function row(p,find){return `<a class="item" href="#plan-${esc(p.id)}"><div><b>${esc(p.address)}${p.city?', '+esc(p.city):''}</b><div class="sub">${[p.name,p.occupancy].filter(Boolean).map(esc).join(' · ')}</div>${riskTag(riskOf(p))}${find?`<div class="small fxn">${esc(find)}</div>`:''}${p.updatedAt?`<div class="sub small">Modified ${fmtD(p.updatedAt)}${byWho(p)}</div>`:''}</div><div><span class="pill s-${esc(p.status)}">${esc(ST[p.status]||p.status)}</span></div></a>`}
 
 function renderLibrary(){
   const m=$('#main');
