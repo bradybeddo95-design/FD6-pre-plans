@@ -91,6 +91,7 @@ textarea{min-height:90px;resize:vertical}
 .jbar .jb:active{background:light-dark(#f9e6e6,#3a1d21)}.frame{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:70vh;display:block}
 .frame.full{position:fixed;inset:0;width:100vw;height:100vh!important;height:100dvh!important;min-height:0;z-index:1000;border:0;border-radius:0}
 .qe{margin-bottom:16px}
+.fx{padding:10px 0;border-top:1px solid var(--line)}.fx .lab{display:block;font-weight:600;margin:0 0 4px}.fx input{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;box-sizing:border-box;font:inherit}.fx .acts{margin-top:8px}.fxh{font-weight:700;margin:14px 0 4px}.fxm{margin:0;padding-left:20px}.fxn{font-weight:600;margin-top:2px}.trip{margin:0;padding:14px 14px 8px;font-size:19px;background:light-dark(#e8eef4,#26303a);border-top:1px solid var(--line)}.trip:first-child{border-top:0}
 .qrow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .qrow:first-of-type{border-top:0}
 .qrow .lab{font-weight:600}.qrow.qi{grid-template-columns:minmax(0,1fr) auto!important}.qrow.qi .btn{width:auto}
@@ -105,7 +106,7 @@ details>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
 .nlist{max-height:60vh;overflow:auto;border-top:1px solid var(--line)}.nrow.exist{opacity:.8}.risk{display:inline-block;font-size:12px;font-weight:700;padding:0 6px;border-radius:3px;margin-right:4px}.r-High{background:#c8102e;color:#fff}.r-Medium{background:#e0a100;color:#111}.r-Low{background:var(--line);color:var(--ink)}.nrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line)}
 .chg:first-child{border-top:0}
 .prompt{white-space:pre-wrap;font-size:15px;line-height:1.55;max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
-.dlg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:16px;z-index:10}
+.dlg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:16px;z-index:70}
 .dlg .card{width:min(560px,100%);max-height:92vh;overflow:auto}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:20;font-weight:600;max-width:90vw}
 .rl{fill:none;stroke:var(--road);stroke-width:1px;opacity:.8}.mapwrap.sat .rl{opacity:.45}.lbll{font-weight:400}.d6{fill:none;stroke:var(--red);stroke-width:2.5px;stroke-dasharray:8 5}.rh,.ra{fill:none}.rh{stroke:var(--hwy)}.ra{stroke:var(--road)}.lbl{fill:var(--mut);stroke:light-dark(#fff,#232323)}.plbl{fill:light-dark(#111,#f2f2f2);stroke:light-dark(#fff,#1b1b1b);pointer-events:none}.stb{fill:light-dark(#222,#ddd)}.stt{fill:light-dark(#fff,#111)}.pinl{fill:var(--ink);stroke:light-dark(#fff,#232323)}
@@ -180,7 +181,7 @@ let timer=setTimeout(()=>{if(!S.loaded){banner('Saved plans can’t be reached y
 S.field={};S.rawPlans=[];
 function mergeF(){S.plans=S.rawPlans.map(p=>{const f=S.field[p.id];if(!f)return p;const o={...p};if(f.quick)o.quick=f.quick;if(f.dissem)o.dissem=f.dissem;if(f.updatedAt&&String(f.updatedAt)>String(p.updatedAt||'')){o.updatedAt=f.updatedAt;o.updatedBy=f.updatedBy}return o})}
 // Brady 12-23: Undo in Quick edit (button + Ctrl/Cmd+Z): each of this person's quick saves keeps the before/after of the keys it changed
-const UNDO_K=['units','moves','walls','text','notes','lines','rdel'];
+const UNDO_K=['units','moves','walls','text','notes','lines','rdel','facts'];
 function undoPush(id,data){if(S._undoing||!data||!data.quick)return;const p=S.plans.find(x=>x.id===id);const o=(p&&p.quick)||{},n=data.quick,ch={};
   UNDO_K.forEach(k=>{const a=JSON.stringify(o[k]??null),b=JSON.stringify(n[k]??null);if(a!==b)ch[k]=[o[k]===undefined?null:structuredClone(o[k]),b]});
   if(!Object.keys(ch).length)return;S.undo=S.undo||{};const st=S.undo[id]=S.undo[id]||[];st.push(ch);if(st.length>50)st.shift();undoBtn()}
@@ -236,7 +237,7 @@ function render(){
 
 function repOld(p){if(!S.ex)return false;const ids=[p.parcel,...(Array.isArray(p.parcels)?p.parcels:[])].filter(Boolean).map(String);if(ids.some(i=>S.ex[i]))return true;try{if(PAR&&PAR.n&&PAR.info)return lotsOf(p.id).some(i=>PAR.info[i]&&S.ex[String(PAR.info[i][0])])}catch{}return false}
 const REPCK='<span class="repck" title="Replaces an old D6 pre-plan">✓ Replaces old D6 plan</span>';
-function row(p){return `<a class="item" href="#plan-${esc(p.id)}"><div><b>${esc(p.address)}${p.city?', '+esc(p.city):''}</b><div class="sub">${[p.name,p.occupancy].filter(Boolean).map(esc).join(' · ')}</div>${riskTag(riskOf(p))}${repOld(p)?REPCK:''}${p.updatedAt?`<div class="sub small">Modified ${fmtD(p.updatedAt)}${byWho(p)}</div>`:''}</div><div><span class="pill s-${esc(p.status)}">${esc(ST[p.status]||p.status)}</span></div></a>`}
+function row(p,find){return `<a class="item" href="#plan-${esc(p.id)}"><div><b>${esc(p.address)}${p.city?', '+esc(p.city):''}</b><div class="sub">${[p.name,p.occupancy].filter(Boolean).map(esc).join(' · ')}</div>${riskTag(riskOf(p))}${find?`<div class="small fxn">${esc(find)}</div>`:''}${repOld(p)?REPCK:''}${p.updatedAt?`<div class="sub small">Modified ${fmtD(p.updatedAt)}${byWho(p)}</div>`:''}</div><div><span class="pill s-${esc(p.status)}">${esc(ST[p.status]||p.status)}</span></div></a>`}
 
 function renderLibrary(){
   const m=$('#main');
@@ -247,14 +248,14 @@ function renderLibrary(){
   const dc=S.dchk||[];if(dc.length)list=list.filter(p=>dc.every(k=>(p.dissem||{})[k]));
   const q=S.q.trim().toLowerCase();
   if(q)list=list.filter(p=>srchHit([p.name,p.address,p.city,p.occupancy,p.parcel,...(p.parcels||[]),p.requestNotes,...DIS.filter(([k])=>(p.dissem||{})[k]).map(([,l])=>l)].join(' '),q));
-  const sortBy=!S.risk?'addr':S.lsort||(S.filter==='review'?'risk':'addr'),rs=p=>{const r=riskOf(p);return r?r.s:-1};   // drafts to review open riskiest first
+  const ranked=S.risk||S.plans.some(p=>p.rk);let sortBy=!ranked?'addr':S.lsort||(S.filter==='review'?'risk':S.filter==='draft'?'trip':'addr');if(sortBy==='trip'&&S.filter!=='draft')sortBy='risk';const rs=p=>{const r=riskOf(p);return r?r.s:-1};   // drafts to review open riskiest first
   list.sort((a,b)=>(sortBy==='risk'?rs(b)-rs(a):0)||houseNo(a.address)-houseNo(b.address)||String(a.address).localeCompare(b.address));
-  const body=list.map(row).join('');
+  const body=sortBy==='trip'?fxList(list):list.map(p=>row(p)).join('');
   const msg=!S.loaded?'Loading plans…':!q&&S.filter!=='all'?'No plans at this step yet.':'No plans match.';
   m.innerHTML=`<div class="bar"><input type="search" id="q" placeholder="Search name, address, occupancy" value="${esc(S.q)}" aria-label="Search plans">
   
   
-  <div class="lseg" role="group" aria-label="Show" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['draft','Field checking',p=>p.status==='draft'||p.status==='fieldchecked'],['complete','Complete',p=>p.status==='complete'],['all','All',p=>true]].map(([f,l,fn])=>`<button data-f="${f}" aria-pressed="${S.filter===f}"><span class="lt">${l}</span><span class="lc">${S.plans.filter(fn).length}</span></button>`).join('')}</div>${S.risk?`<div class="sortr" role="group" aria-label="Sort"><span class="dttl">Sort</span>${[['risk','Highest risk'],['addr','Address']].map(([k,l])=>`<button class="btn sm" data-s="${k}" aria-pressed="${sortBy===k}">${l}</button>`).join('')}</div>`:''}</div>
+  <div class="lseg" role="group" aria-label="Show" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['draft','Field checking',p=>p.status==='draft'||p.status==='fieldchecked'],['complete','Complete',p=>p.status==='complete'],['all','All',p=>true]].map(([f,l,fn])=>`<button data-f="${f}" aria-pressed="${S.filter===f}"><span class="lt">${l}</span><span class="lc">${S.plans.filter(fn).length}</span></button>`).join('')}</div>${ranked?`<div class="sortr" role="group" aria-label="Sort"><span class="dttl">Sort</span>${[...(S.filter==='draft'?[['trip','Field-check list']]:[]),['risk','Highest risk'],['addr','Address']].map(([k,l])=>`<button class="btn sm" data-s="${k}" aria-pressed="${sortBy===k}">${l}</button>`).join('')}</div>`:''}</div>
   <div class="list">${body||`<div class="empty">${msg}</div>`}</div>`;
   m.querySelectorAll('[data-dk]').forEach(c=>c.onchange=()=>{S.dchk=[...m.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk);renderLibrary()});
   const qi=$('#q');qi.oninput=()=>{S.q=qi.value;renderLibrary()};
@@ -311,7 +312,7 @@ const tcAddr=a=>a.toLowerCase().split(' ').map(w=>DIRS.has(w.toUpperCase())?w.to
 const tcUse=u=>u==='APTS'?'Apartments':u.toLowerCase().replace(/(^|[\s(/-])\w/g,c=>c.toUpperCase());
 let NEED=null;
 /* Risk from the drafts (Brady 12-22): risk.json is written by prefire-plans/src/risk-rank.py from what each plan found. {plans:{id:{s:score,l:level,w:[reasons]}}} */
-const riskOf=p=>p&&S.risk&&S.risk[p.id]||null;
+const riskOf=p=>p&&(S.risk&&S.risk[p.id]||p.rk)||null;
 const riskTag=r=>r?`<div class="small mut rwhy"><span class="risk r-${esc(r.l)}">${esc(r.l)} risk</span>${(r.w||[]).length?' '+esc(r.w.join(', ')):''}</div>`:'';
 fetch('risk.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.plans){S.risk=d.plans;const v=view();if(v==='library'||v==='queue')render()}}).catch(()=>{});
 /* Risk ranking: occupancy life hazard first, then size, units and building age (older = less likely sprinklered). */
@@ -452,6 +453,86 @@ function openNew(pre={}){
 
 /* ---------- plan view ---------- */
 const keyOf=t=>t.replace(/\s+/g,' ').replace(/:\s*$/,'').trim();
+/* Key facts (Brady 12-28): a plan can't be marked Complete until each one is entered or marked not found. Answers live in
+   quick.facts {key:{t}|{nf:true}|{none:true}, who, date} and are written into the plan's own lines by fxApply. The label
+   patterns are also in prefire-plans/src/risk-rank.py (FACT), which lists these lines per plan for the field-check list. */
+const FX=[['spr','Sprinklers',null,'Whole building, part of it, or none?'],
+ ['fdc','FDC',/\bfdcs?\b|fire department connection/i,'Which side, how far from the door'],
+ ['riser','Sprinkler riser',/\briser|sprinkler (shutoff|valve|control)/i,'Which room and outside door'],
+ ['knox','Knox box',/\bknox/i,'Which wall or door, how high'],
+ ['facp','Fire alarm panel',/facp|annunc|alarm (panel|system)|fire alarm/i,'Where the panel or annunciator is'],
+ ['elec','Electric shutoff',/^electric|main electric/i,'Where the main disconnect is'],
+ ['gas','Gas shutoff',/^(natural )?gas( shutoff| meter| \/ propane| and propane)?$/i,'Which wall the meter is on'],
+ ['water','Water shutoff',/^(domestic )?water( shutoff| main| service)?$|water shutoff/i,'Which room or meter box']];
+const FX_NONE=new Set(['spr','fdc','riser','knox','facp','gas']);
+const fxLab=s=>String(s).split(/[:.]/)[0].trim();
+const fxBody=s=>{const i=String(s).indexOf(':');return i<0?String(s):String(s).slice(i+1)};
+const fxUnk=t=>/\bunknown\b|not shown|not on file/i.test(t)&&!/wet or dry|\btype\b|trigger|monitor/i.test(t);
+const fxSent=t=>String(t).split(/(?<=[.;])\s+/).filter(x=>x.trim());
+const fxOpen=(k,s)=>{const b=fxBody(s);return !b.trim()||fxSent(b).some(fxUnk)||(k==='facp'&&/^\s*(yes|addressable|zoned)[^.]*\.?\s*$/i.test(b))||(k==='knox'&&/^\W*none\W*verify/i.test(b))};
+const fxHits=(k,L)=>{const r=FX.find(x=>x[0]===k)[2];return r?L.filter(s=>r.test(fxLab(s))):[]};
+// L = the plan's lines as text, "Sprinklers: ..." from the top strip included. st: open | ok | na | map (icon placed) | ans
+function fxState(L,q){q=q||{};const F=q.facts||{},ic=new Set((q.units||[]).map(u=>u.i).filter(Boolean));
+  const sl=L.find(s=>/^Sprinklers:/.test(s))||'Sprinklers: Unknown',sp=F.spr?(F.spr.none?'None':F.spr.nf?'Unknown':F.spr.t):fxBody(sl).trim();
+  const dry=/^\W*(none|no|not sprinklered|unsprinklered)\b/i.test(sp)&&!/\byes\b|unknown|partial|\b[A-Z]: /i.test(sp),wet=!dry&&/\byes\b|full|nfpa 13|throughout|sprinklered/i.test(sp);
+  const out=FX.map(([k,label,,hint])=>({k,label,hint,a:F[k]||null,st:F[k]?'ans':k==='spr'?(/^\W*(unknown|not shown)|\b[A-Z]: ?(unknown|not shown)/i.test(sp)?'open':'ok'):(k==='fdc'||k==='riser')&&dry?'na':ic.has(k)?'map':(h=>!h.length||h.some(s=>fxOpen(k,s)))(fxHits(k,L))?'open':'ok'}));
+  out.wet=wet;return out}
+const fxLi=doc=>[...doc.querySelectorAll('li')].filter(li=>{const b=li.firstElementChild;return b&&b.tagName==='B'&&li.firstChild===b&&!li.closest('svg')&&li.style.display!=='none'});
+const fxCell=doc=>[...doc.querySelectorAll('.quick>div')].find(d=>((d.querySelector('.k')||{}).textContent||'').trim()==='Sprinklers');
+const fxT=e=>e.textContent.replace(/\s+/g,' ').trim();
+function fxLines(doc){const c=fxCell(doc);return [...(c?['Sprinklers: '+[...c.children].filter(x=>!x.classList.contains('k')).map(fxT).join(' ')]:[]),...fxLi(doc).map(fxT)]}
+const fxOf=(p,html)=>fxState(fxLines(parsePlan(applyQuick(html,p.quick)).doc),p.quick);
+const fxVal=f=>f.nf?`Not found on field check, ${fdate(f.date)}.`:f.none?`None, per field check ${fdate(f.date)}.`:String(f.t).trim().replace(/([^.!?])$/,'$1.');
+function fxApply(doc,q){const S0=fxState(fxLines(doc),q),F=q.facts||{};
+  const lock=e=>{e.dataset.ff='1'};
+  if(F.spr){const c=fxCell(doc);if(c){const r=[...c.children].filter(x=>!x.classList.contains('k')),v=F.spr;if(r[0]){r[0].textContent=v.nf?'Unknown':v.none?'None':v.t;lock(r[0])}r.slice(1).forEach(x=>{x.textContent='';lock(x)})}}
+  S0.forEach(({k,label,st})=>{if(k==='spr')return;const f=F[k];
+    const val=f?fxVal(f):st==='map'?'Shown on the plan.':st==='na'&&F.spr?'None (no sprinklers).':'';if(!val)return;
+    const rx=FX.find(x=>x[0]===k)[2],hs=fxLi(doc).filter(li=>rx.test(fxLab(fxT(li)))),op=hs.filter(li=>fxOpen(k,fxT(li)));if(!f&&!op.length)return;
+    const solo=li=>FX.filter(x=>x[2]&&x[2].test(fxLab(fxT(li)))).length===1,t=op.find(solo)||(op.length?null:hs.find(solo));
+    const put=(li,lab,keep)=>{li.textContent='';const b=doc.createElement('b');b.textContent=lab+':';li.append(b,' '+[val,...keep].join(' '));lock(li)};
+    if(t){const s=fxT(t).replace(/\bverify\b/gi,'');put(t,fxLab(s),op.length?fxSent(fxBody(s)).map(x=>x.trim().replace(/^[a-z]/,c=>c.toUpperCase())).filter(x=>!fxUnk(x)&&/\w/.test(x)):[])}
+    else{const want=noteSec({label,text:''}),h=[...doc.querySelectorAll('h2')].find(x=>x.textContent.trim()===want)||doc.querySelector('h2');if(h){const sec=h.closest('section')||h.parentElement;let ul=sec.querySelector('ul');if(!ul){ul=doc.createElement('ul');sec.append(ul)}const li=doc.createElement('li');put(li,label,[]);ul.append(li)}}
+    op.forEach(li=>{if(li!==t&&(solo(li)||FX.every(x=>!x[2]||!x[2].test(fxLab(fxT(li)))||F[x[0]]))){lock(li);li.style.display='none'}})})}
+async function fxSave(p,ch,msg){const pp=S.plans.find(x=>x.id===p.id)||p,q=structuredClone(pp.quick||{});q.facts={...(q.facts||{})};
+  Object.entries(ch).forEach(([k,v])=>{if(v)q.facts[k]={...v,...stamp()};else delete q.facts[k]});if(!Object.keys(q.facts).length)delete q.facts;
+  if(!await saveF(p.id,{quick:q}))return false;if(msg)toast(msg);return true}
+// Before Complete: every open fact gets an answer in one window
+function fxGate(p,html){return new Promise(res=>{const open=html?fxOf(p,html).filter(x=>x.st==='open'):[];if(!open.length){res(true);return}
+  const d=$('#dlg'),A={};d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="fgt"><div class="card"><h2 id="fgt">Before this plan is Complete</h2><form id="fgf">${open.map(x=>`<div class="fx" data-fk="${x.k}"><label class="lab" for="fg-${x.k}">${esc(x.label)}</label><input type="text" id="fg-${x.k}" placeholder="${esc(x.hint)}" autocomplete="off"><div class="acts"><button type="button" class="btn sm" data-fv="nf" aria-pressed="false">Not found</button>${FX_NONE.has(x.k)?'<button type="button" class="btn sm" data-fv="none" aria-pressed="false">None here</button>':''}</div></div>`).join('')}<p class="acts"><button class="btn pri" disabled>Save and mark Complete</button><button type="button" class="btn" id="fgc">Cancel</button></p></form></div></div>`;
+  const rows=[...d.querySelectorAll('[data-fk]')],go=d.querySelector('.btn.pri');
+  const upd=()=>{const dry=(A.spr||{}).none;rows.forEach(r=>{const k=r.dataset.fk;r.hidden=!!dry&&(k==='fdc'||k==='riser');r.querySelectorAll('[data-fv]').forEach(b=>{const on=!!(A[k]||{})[b.dataset.fv];b.setAttribute('aria-pressed',on);b.classList.toggle('pri',on)})});go.disabled=rows.some(r=>!r.hidden&&!A[r.dataset.fk])};
+  rows.forEach(r=>{const k=r.dataset.fk,i=r.querySelector('input');i.oninput=()=>{const t=i.value.trim();if(t)A[k]={t};else delete A[k];upd()};
+    r.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{const v=b.dataset.fv;if((A[k]||{})[v])delete A[k];else{A[k]={[v]:true};i.value=''}upd()})});
+  $('#fgc').onclick=()=>{d.innerHTML='';res(false)};
+  $('#fgf').onsubmit=async e=>{e.preventDefault();if(go.disabled)return;go.disabled=true;const ch={};rows.forEach(r=>{if(!r.hidden)ch[r.dataset.fk]=A[r.dataset.fk]});
+    if(await fxSave(p,ch)){d.innerHTML='';res(true)}else go.disabled=false};rows[0].querySelector('input').focus()})}
+// Quick edit > Find out: what the plan still doesn't know, as a list to look for at the building
+function fxPanel(p,html){const {doc}=parsePlan(applyQuick(html,p.quick)),st=fxState(fxLines(doc),p.quick),open=st.filter(x=>x.st==='open'),ans=st.filter(x=>x.st==='ans');
+  const more=fxLi(doc).map(fxT).filter(s=>fxUnk(fxBody(s))&&!FX.some(x=>x[2]&&x[2].test(fxLab(s))));
+  if(!open.length&&!ans.length&&!more.length)return{n:0,h:''};
+  return{n:open.length,h:`<h3 style="font-size:22px;margin-top:14px">Find out</h3>${open.length?'<p class="fxh">Look for these at the building</p>':''}${open.map(x=>`<div class="fx" data-fk="${x.k}"><label class="lab" for="fx-${x.k}">${esc(x.label)}</label><input type="text" id="fx-${x.k}" placeholder="${esc(x.hint)}" autocomplete="off"><div class="acts"><button class="btn sm pri" data-fs>Save</button><button class="btn sm" data-fv="nf">Not found</button>${FX_NONE.has(x.k)?'<button class="btn sm" data-fv="none">None here</button>':''}${ICONS[x.k]?`<button class="btn sm" data-lp="${x.k}">Place on map</button>`:''}</div></div>`).join('')}
+  ${ans.map(x=>`<div class="qrow qi"><div><span class="lab">${esc(x.label)}</span> ${esc(x.a.nf?'Not found':x.a.none?'None here':x.a.t)} <span class="small mut">· ${esc([x.a.who,fdate(x.a.date)].filter(Boolean).join(' '))}</span></div><button class="btn sm" data-fc="${x.k}">Change</button></div>`).join('')}
+  ${more.length?`<p class="fxh">Also unknown on this plan</p><ul class="fxm">${more.map(s=>`<li>${esc(s.replace(/\s*\bverify\b/gi,''))}</li>`).join('')}</ul>`:''}`}}
+function fxBind(box,p){box.querySelectorAll('.fx').forEach(r=>{const k=r.dataset.fk,i=r.querySelector('input'),sv=()=>{const t=i.value.trim();if(!t){toast('Type what you found first');i.focus();return}fxSave(p,{[k]:{t}},'Added to the plan')};
+    r.querySelector('[data-fs]').onclick=sv;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sv()}};
+    r.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>fxSave(p,{[k]:{[b.dataset.fv]:true}},b.dataset.fv==='nf'?'Marked not found':'Marked none here'))});
+  box.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>fxSave(p,{[b.dataset.fc]:null}))}
+/* Field-check list (Brady 12-28): plans in Field Checking, riskiest first, with the plans close by grouped into the same trip.
+   First tier: high risk, sprinklered, FDC still unknown. Uses the plan lines in risk.json (f), plus quick edits made since. */
+function fxQuickLines(L,q){q=q||{};const strip=h=>String(h||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),E={};((q.text||{}).e||[]).forEach(e=>E[e.k]=e);
+  const out=[];L.forEach(s=>{const e=E[keyOf(s).slice(0,160)];if(!e)out.push(s);else if(!e.del)out.push(strip(e.h))});
+  ((q.text||{}).a||[]).forEach(a=>out.push(strip(a.h)));(q.notes||[]).forEach(n=>out.push(n.label+': '+n.text));
+  const ov={};(q.lines||[]).forEach(l=>ov[l.k]=l.t);return out.map(s=>{const k=s.split(':')[0].trim();return k in ov?k+': '+ov[k]:s})}
+const fxCard=p=>{const r=riskOf(p);return r&&r.f?fxState(fxQuickLines(r.f,p.quick),p.quick):null};
+const milesTo=(a,b)=>Math.hypot((a.lat-b.lat)*69.05,(a.lon-b.lon)*69.17*Math.cos(a.lat*Math.PI/180));
+function fxTrips(list){const X=list.map(p=>{const r=riskOf(p)||{s:0,l:''},f=fxCard(p),need=f?f.filter(x=>x.st==='open'):null,hot=r.l==='High'&&f&&f.wet&&f.some(x=>x.k==='fdc'&&x.st==='open');return{p,need,hot,pr:(hot?3000:r.l==='High'?2000:r.l==='Medium'?1000:0)+r.s}}).sort((a,b)=>b.pr-a.pr||houseNo(a.p.address)-houseNo(b.p.address));
+  const left=new Set(X),out=[];for(const a of X){if(!left.has(a))continue;left.delete(a);const g=[a];
+    if(a.p.lat&&a.p.lon){const near=[...left].filter(b=>b.p.lat&&b.p.lon).map(b=>[milesTo(a.p,b.p),b]).filter(x=>x[0]<=.5).sort((x,y)=>x[0]-y[0]).slice(0,7).map(x=>x[1]);
+      let cur=a;while(near.length){near.sort((x,y)=>milesTo(cur.p,x.p)-milesTo(cur.p,y.p));cur=near.shift();left.delete(cur);g.push(cur)}}
+    out.push(g)}return out}
+function fxList(list){return fxTrips(list).map((g,i)=>{const hi=g.filter(x=>(riskOf(x.p)||{}).l==='High').length;
+  return `<h3 class="trip">${i+1}. Around ${esc(g[0].p.address)} <span class="small mut">${g.length} plan${g.length>1?'s':''}${hi?` · ${hi} high risk`:''}</span></h3>`+g.map(x=>row(x.p,x.need?(x.need.length?'Find out: '+x.need.map(n=>n.label).join(', '):'Key facts are all in'):'')).join('')}).join('')}
 function parsePlan(html){
   const doc=new DOMParser().parseFromString(html,'text/html');
   const lines=[];doc.querySelectorAll('li').forEach(li=>{const b=li.firstElementChild;if(b&&b.tagName==='B'&&li.firstChild===b){const k=keyOf(b.textContent);let t='';let n=b.nextSibling;while(n){t+=n.textContent;n=n.nextSibling}lines.push({k,t:t.replace(/\s+/g,' ').trim()})}});
@@ -761,7 +842,7 @@ function cleanH(h,doc){const t=(doc||document).createElement('template');t.inner
   walk(t.content);const d=document.createElement('div');d.append(t.content.cloneNode(true));return d.innerHTML.replace(/&nbsp;/g,' ').replace(/\u200b/g,'').replace(/\s+/g,' ').trim().replace(/^(<br>\s*)+|(\s*<br>)+$/g,'').trim()}
 function tagEd(doc){const seen={};edEls(doc).forEach(e=>{let k=keyOf(e.textContent).slice(0,160);if(seen[k]!=null){seen[k]++;k+='#'+seen[k]}else seen[k]=0;e.dataset.ek=k});edLists(doc).forEach((l,i)=>l.dataset.eu=i)}
 function fby(doc,x){return null}
-function lastEdit(q){let best=null;const t=q.text||{};[...(q.notes||[]),...(q.lines||[]),...(q.verify||[]),...(t.e||[]),...(t.a||[])].forEach(x=>{if(x&&x.who&&x.date&&(!best||String(x.date)>=String(best.date)))best=x});return best}
+function lastEdit(q){let best=null;const t=q.text||{};[...(q.notes||[]),...(q.lines||[]),...(q.verify||[]),...(t.e||[]),...(t.a||[]),...Object.values(q.facts||{})].forEach(x=>{if(x&&x.who&&x.date&&(!best||String(x.date)>=String(best.date)))best=x});return best}
 function fbyOld(doc,x){const s=doc.createElement('small');s.className='fby';s.textContent=[x.who,fdate(x.date)].filter(Boolean).join(' · ');return s.textContent?s:null}
 const NOTE_SEC=[[/roof|truss|joist|rafter|purlin|deck/i,'Construction and roof'],[/alarm|facp|annunciator|panel/i,'Alarm investigation'],[/riser|fdc|sprinkler|standpipe|hydrant|pdv|valve/i,'Fire attack'],[/gas|electric|shutoff|meter|utilit|water main|transformer/i,'Utilities'],[/unit|suite|apartment|floor plan|layout|stair|room/i,'Search'],[/knox|gate|door|key|lock|access|entry|contact/i,'Access and entry'],[/hazard/i,'Hazards']];
 const LABEL_SEC={'Roof construction':'Construction and roof','Unit numbers':'Search','Floor plan / drawing':'Search','Riser / FDC / utilities':'Fire attack','Access / Knox':'Access and entry','Hazard':'Hazards','Gate code':'Access and entry','Alarm company':'Alarm investigation','Key holder / contact':'Access and entry','Access note':'Access and entry','Knox box':'Access and entry','Gate access':'Access and entry'};
@@ -930,6 +1011,18 @@ function trimDoc(doc){
   try{noBasement(doc)}catch{}
   try{sizeStrip(doc)}catch{}
   try{cityStrip(doc)}catch{}}
+/* Demo (Brady 12-28), on only for addresses with ?demo=map: the site map comes right after the address on phones and on the
+   printed page 1; the description and building summary follow it. Waiting for Brady's OK before it applies to every plan. */
+const MAPUP=/[?&]demo=map\b/.test(location.search);
+if(MAPUP){document.documentElement.classList.add('mapup');const st=document.createElement('style');st.textContent='@media(max-width:600px){html.mapup.onplan header.top .brand{display:none}html.mapup.onplan header.top{padding-top:calc(6px + env(safe-area-inset-top,0px))!important;min-height:0}html.mapup.onplan .phead{margin:0!important;position:absolute;right:24px;z-index:2;top:auto}html.mapup.onplan .phead>div>div{margin:0!important}html.mapup.onplan .phead .pill{display:none}html.mapup.onplan #main{padding-top:4px!important}html.mapup.onplan .jbar .jb{min-height:44px;padding-top:4px;padding-bottom:4px}}';document.head.append(st);
+  const on=()=>document.documentElement.classList.toggle('onplan',/^#(plan|td)-/.test(location.hash));on();addEventListener('hashchange',on)}
+function mapUp(doc,done){const h=doc.querySelector('header.top'),mp=doc.querySelector('main .mapfig'),qk=doc.querySelector('main .quick');if(!h||!mp||!qk||mp.parentElement!==qk.parentElement)return;
+  const p=[...h.querySelectorAll('p')].find(x=>!x.classList.contains('fedit')),t=p?p.textContent.trim():'',nm=(x=>x.length>60?'':x)(t.split(/[:.]\s|[:.]$/)[0]);
+  const el=(tag,c,x)=>{const e=doc.createElement(tag);e.className=c;e.textContent=x;return e};
+  if(p){p.classList.add('mu-p');if(nm)p.before(el('p','mu-n',nm));if(t.length>nm.length+2)mp.after(el('p','mu-d',t))}
+  h.append(el('p','mu-w',(done?'':'Not field-verified. ')+'Not an official Fire District 6 plan.'));
+  mp.parentElement.classList.add('mu');mp.classList.add('mu-m');
+  const st=doc.createElement('style');st.textContent='.mu-n,.mu-d,.mu-w{display:none}@media screen and (max-width:600px){header.top{padding:10px 62px 8px 14px!important}header.top h1{font-size:26px!important;margin:0}header.top .mu-p,header.top .test,header.top .unoff,header.top .fedit{display:none!important}header.top .mu-n{display:block;margin:2px 0 0;font-size:15px;line-height:1.25}header.top .mu-w{display:block;margin:4px -50px 0 0;font-size:12px;line-height:1.3;font-weight:700;color:#c8102e}.mu{display:flex;flex-direction:column;padding-top:6px!important}.mu>*{min-width:0}.mu>.mu-m{order:-3;margin:0!important}.mu>.mu-d{order:-2;display:block;margin:10px 0 0}.mu>.quick{order:-1}}';doc.head.append(st)}
 function applyQuick(html,q,done){
   const {doc}=parsePlan(html);q=q||{};
   trimDoc(doc);
@@ -945,6 +1038,7 @@ function applyQuick(html,q,done){
   doc.querySelectorAll('li').forEach(li=>{const b=li.firstElementChild;if(!(b&&b.tagName==='B'&&li.firstChild===b))return;const k=keyOf(b.textContent);if(!(k in ov))return;while(b.nextSibling)b.nextSibling.remove();li.append(' '+ov[k]);li.classList.add('fe');const g=fby(doc,ol[k]);if(g)li.append(' ',g)});
   // Brady 12-12: verify notes shown again (small); a past field correction (old Verify items tool) still replaces its tag with plain text
   const vs=[...doc.querySelectorAll('.v')];vs.forEach((v,i)=>{const x=(q.verify||[]).find(y=>y.i===i);if(x&&x.s==='fix'&&x.t)v.replaceWith(String(x.t))});
+  try{fxApply(doc,q)}catch(e){console.warn(e)}
   noVerify(doc);
   try{minPanel(doc)}catch{}
   try{nightSvg(doc)}catch{}
@@ -956,6 +1050,7 @@ function applyQuick(html,q,done){
     if(!ul){ul=doc.createElement('ul');(h&&h.nextSibling?h.parentNode.insertBefore(ul,h.nextSibling):sec.append(ul))}
     const li=doc.createElement('li');li.className='fe fnote';const b=doc.createElement('b');b.textContent=n.label+': ';li.append(b,n.text+' ');const g=fby(doc,n);if(g)li.append(g);ul.append(li)});
   {const le=lastEdit(q),h=doc.querySelector('header.top');if(le&&h){const s=doc.createElement('p');s.className='fedit';s.style.cssText='font-size:13px;opacity:.75;margin:4px 0 0';s.textContent='Field edits: last by '+le.who+' · '+fdate(le.date);h.append(s)}}
+  if(MAPUP&&!S.te)try{mapUp(doc,done)}catch(e){console.warn(e)}
   secOrder(doc);try{moves3d(doc,q.moves)}catch(e){console.warn(e)}try{icons3d(doc,q.units,q.walls)}catch(e){console.warn(e)}
   return '<!DOCTYPE html>'+doc.documentElement.outerHTML;
 }
@@ -1002,8 +1097,8 @@ async function renderPlan(){
   on('#prb',()=>openPrint(p,html));
   const now=()=>new Date().toISOString();
   on('#st1',()=>save(id,{status:'draft',draftAt:now()}).then(ok=>ok&&toast('Moved to field checking')));
-  on('#st2',async()=>{const nm=await fullName();if(nm===null)return;save(id,{status:'complete',fieldCheckedAt:now(),fieldCheckedByName:nm,completedAt:now()}).then(ok=>ok&&toast('Field checked: marked complete'))});
-  on('#st3',()=>save(id,{status:'complete',completedAt:now()}).then(ok=>ok&&toast('Added to the library')));
+  on('#st2',async()=>{if(!await fxGate(p,html))return;const nm=await fullName();if(nm===null)return;save(id,{status:'complete',fieldCheckedAt:now(),fieldCheckedByName:nm,completedAt:now()}).then(ok=>ok&&toast('Field checked: marked complete'))});
+  on('#st3',async()=>await fxGate(p,html)&&save(id,{status:'complete',completedAt:now()}).then(ok=>ok&&toast('Added to the library')));
   on('#stb',()=>save(id,{status:p.status==='complete'||p.status==='fieldchecked'?'draft':'review'}));
   document.querySelectorAll('[data-dis]').forEach(c=>c.onchange=()=>{const d={...(p.dissem||{})};const k=c.dataset.dis;if(c.checked)d[k]={at:now(),who:S.me||''};else{if(S.admin!==true){c.checked=true;return}delete d[k]}saveF(id,{dissem:d})});
   on('#reo',()=>save(id,{status:'fieldchecked'}));
@@ -1026,7 +1121,7 @@ async function renderPlan(){
 function armEdit(fr,p,html){const d=fr.contentDocument;if(!d)return;
   d.addEventListener('selectionchange',()=>{fmtKeep(d);fmtState(fr)});d.addEventListener('keyup',()=>fmtState(fr));
   const st=d.createElement('style');st.textContent='[data-ek]{outline:1px dashed #0a7d32;outline-offset:2px;border-radius:2px;position:relative}[data-ek]:focus{outline:2px solid #0a7d32;background:#fff}.ectl{font:600 13px system-ui,sans-serif;border:1px solid #0a7d32;background:#fff;color:#0a7d32;border-radius:4px;cursor:pointer;-webkit-user-select:none;user-select:none}.ex{position:absolute;right:-6px;top:-10px;width:24px;height:24px;padding:0;line-height:20px;background:#fff;color:#b00;border-color:#b00}.eadd{display:block;margin:6px 0 4px;padding:4px 10px;list-style:none}.edr{display:inline-block;width:24px;height:24px;line-height:22px;padding:0;margin:0 6px 0 0;text-align:center;vertical-align:middle;cursor:grab;touch-action:none;font-size:16px}.edragging{opacity:.65;background:#e8f5ec}.enew{min-height:1.5em;padding-right:26px;-webkit-user-select:text;user-select:text}[data-ek]{-webkit-user-select:text;user-select:text}';d.head.append(st);
-  d.querySelectorAll('[data-ek]').forEach(el=>{el.contentEditable='true';el.querySelectorAll('.v').forEach(v=>{v.contentEditable='false';v.title='Verify note (can\u2019t be removed)'});if((el.tagName==='LI'||el.tagName==='P')&&!el.querySelector('.v'))addX(d,el);if(el.tagName==='LI'&&el.parentNode&&el.parentNode.dataset&&el.parentNode.dataset.eu!=null)addDrag(d,el)});
+  d.querySelectorAll('[data-ek]:not([data-ff])').forEach(el=>{el.contentEditable='true';el.querySelectorAll('.v').forEach(v=>{v.contentEditable='false';v.title='Verify note (can\u2019t be removed)'});if((el.tagName==='LI'||el.tagName==='P')&&!el.querySelector('.v'))addX(d,el);if(el.tagName==='LI'&&el.parentNode&&el.parentNode.dataset&&el.parentNode.dataset.eu!=null)addDrag(d,el)});
   d.querySelectorAll('[data-eu]').forEach(l=>{const b=d.createElement('button');b.type='button';b.className='ectl eadd';b.contentEditable='false';b.textContent='+ Add line';b.onclick=()=>{const li=d.createElement('li');li.dataset.ek='n:'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);li.dataset.new='1';li.contentEditable='true';li.className='enew';li.append(d.createElement('br'));addX(d,li);l.insertBefore(li,b);addDrag(d,li);li.focus();try{const r=d.createRange();r.setStart(li,0);r.collapse(true);const s=d.getSelection();s.removeAllRanges();s.addRange(r)}catch{}li.scrollIntoView({block:'center'})};l.append(b)});
 }
 function addDrag(d,el){const h=d.createElement('span');h.className='ectl edr';h.contentEditable='false';h.textContent='\u283f';h.title='Drag to move';h.setAttribute('aria-label','Drag to move this line');
@@ -1041,7 +1136,7 @@ async function saveEdit(fr,p,html){const d=fr.contentDocument;if(!d)return;
   const base=parsePlan(html).doc;trimDoc(base);tagEd(base);const bh={};base.querySelectorAll('[data-ek]').forEach(e=>bh[e.dataset.ek]=cleanH(e.innerHTML));
   const q=structuredClone(p.quick||{});const old=q.text||{e:[],a:[]};const oldA={};(old.a||[]).forEach(x=>oldA['n:'+x.id]=x);
   const e=[],a=[];const present=new Set();
-  d.querySelectorAll('[data-ek]').forEach(el=>{const k=el.dataset.ek;present.add(k);const h=cleanH(el.innerHTML,d);
+  d.querySelectorAll('[data-ek]').forEach(el=>{const k=el.dataset.ek;present.add(k);if(el.dataset.ff){const w=(old.e||[]).find(x=>x.k===k);if(w)e.push(w);else if(oldA[k])a.push(oldA[k]);return}const h=cleanH(el.innerHTML,d);
     if(k.startsWith('n:')){if(!h)return;let prev=el.previousElementSibling;while(prev&&!prev.dataset.ek)prev=prev.previousElementSibling;const l=el.closest('[data-eu]');const wa=oldA[k];a.push({id:k.slice(2),a:prev?prev.dataset.ek:'',u:l?+l.dataset.eu:0,h,...(wa&&wa.h===h?{who:wa.who||'',date:wa.date||''}:stamp())})}
     else if(k in bh){const was=(old.e||[]).find(x=>x.k===k&&!x.del);const hv=keepV(bh[k],h);if(hv==null)return;if(!hv)e.push({k,del:true,...stamp()});else if(hv!==bh[k])e.push(was&&was.h===hv?was:{k,h:hv,...stamp()})}});
   Object.keys(bh).forEach(k=>{if(!present.has(k)&&!/class="v"/.test(bh[k]))e.push({k,del:true,...stamp()})});
@@ -1055,18 +1150,24 @@ async function saveEdit(fr,p,html){const d=fr.contentDocument;if(!d)return;
 }
 // Printable page extras (Brady 12-11): top = QR + link to the plan's own page (3D works there); bottom = provenance box
 let QRP=null;function loadQR(){return QRP||(QRP=new Promise(r=>{if(window.qrcode)return r(true);const s=document.createElement('script');s.src='qr.js';s.onload=()=>r(true);s.onerror=()=>r(false);document.head.append(s)}))}
-const APP_URL=location.origin+location.pathname.replace(/index\.html$/,'');
+const APP_URL=location.origin+location.pathname.replace(/index\.html$/,'');   // the GitHub builds swap in their own address
+const PLAN_URL='https://bradybeddo95-design.github.io/Prometheus/';
 function printExtras(html,p){const doc=new DOMParser().parseFromString(html,'text/html');
   const st=doc.createElement('style');st.textContent='.p3d{display:flex;gap:14px;align-items:center;border:2px solid #2c4a68;border-radius:8px;padding:8px 12px;margin:0 0 10px;break-inside:avoid;font:14px/1.35 Barlow,system-ui,sans-serif;color:#111;background:#fff}.p3d svg{width:96px;height:96px;flex:none}.p3d b{font-size:16px;display:block}.p3d a{color:#2c4a68;word-break:break-all}.prov{border:1px solid #888;border-radius:8px;padding:10px 14px;margin:18px 0 6px;break-inside:avoid;font:13px/1.4 Barlow,system-ui,sans-serif;color:#111;background:#fff}.prov h2{font-size:15px;margin:0 0 6px;color:#111}.prov dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0}.prov dt{font-weight:700}.prov dd{margin:0}@media print{.p3d{padding:6px 10px;margin:0 0 6px}.p3d svg{width:78px;height:78px}.pg1map svg{max-height:5.8in;width:100%}.pg1map{break-after:page}.pbreak{break-before:page}}';doc.head.append(st);
   {const mp=doc.querySelector('.mapfig')||doc.querySelector('.planbox');if(mp){mp.classList.add('pg1map');let n=mp.nextElementSibling;while(n&&!/^(SECTION|DIV)$/.test(n.tagName))n=n.nextElementSibling;if(n&&n.classList.contains('fig')&&!n.classList.contains('mapfig')){n.classList.add('pg1map');mp.classList.remove('pg1map');mp.style.breakAfter='avoid';n=n.nextElementSibling}if(n)n.classList.add('pbreak')}}
-  const link=p.id?APP_URL+'#td-'+p.id:'';
+  const link=p.id?PLAN_URL+'#td-'+p.id:'';   // Brady 12-28: printed codes open Prometheus, not the Claude app
   if(link){const top=doc.createElement('div');top.className='p3d';let qr='';try{if(window.qrcode){const q=qrcode(0,'M');q.addData(link);q.make();qr=q.createSvgTag({cellSize:3,margin:0,scalable:true})}}catch{}
     top.innerHTML=qr+'<div><b>3D view</b>Scan the code or open this link to go straight to the 3D model:<br><a></a></div>';top.querySelector('a').href=link;top.querySelector('a').textContent=link;doc.body.prepend(top)}
   const by=p.fieldCheckedByName||'';const fc=p.fieldCheckedAt?fmtD(p.fieldCheckedAt):'';
   const rows=[['Sources','Clark County permit drawings and GIS records; aerial and street imagery where drawings were incomplete.'],['Prepared','AI-assisted drafting for Clark County Fire District 6.'],['Reviewed and field-checked by',by||'______________________'],['Field-check date',fc||'____________'],['Plan status',ST[p.status]||p.status||''],['Version',p.updatedAt?fmtD(p.updatedAt):'']];
   const pv=doc.createElement('section');pv.className='prov';pv.innerHTML='<h2>Plan provenance</h2><dl></dl>';const dl=pv.querySelector('dl');rows.forEach(([k,v])=>{const a=doc.createElement('dt');a.textContent=k;const b=doc.createElement('dd');b.textContent=v;dl.append(a,b)});
+  if(MAPUP)try{mapUpPrint(doc)}catch(e){console.warn(e)}
   (doc.querySelector('main')||doc.body).append(pv);
   return '<!DOCTYPE html>'+doc.documentElement.outerHTML}
+function mapUpPrint(doc){const h=doc.querySelector('header.top'),mp=doc.querySelector('main .mapfig'),qk=doc.querySelector('main .quick'),x=doc.querySelector('.p3d');if(!h||!mp||!qk)return;
+  doc.querySelectorAll('.mu-n,.mu-d,.mu-w').forEach(e=>e.remove());mp.after(qk);[...mp.parentElement.children].forEach(e=>{if(e.classList.contains('pbreak'))e.classList.add('mu3')});mp.classList.remove('pg1map');mp.classList.add('mu1');qk.classList.add('mu2');
+  if(x){const L=h.querySelector('.fd6logo');if(L)L.remove();const a=doc.createElement('a');a.className='muq';a.href=x.querySelector('a').href;const sv=x.querySelector('svg');if(sv)a.append(sv);const s=doc.createElement('span');s.textContent='Scan for 3D';a.append(s);h.append(a);x.remove()}
+  const st=doc.createElement('style');st.textContent='header.top{position:relative;padding-right:112px!important}.muq{position:absolute;right:10px;top:8px;width:84px;text-align:center;background:#fff;border-radius:6px;padding:4px;color:#111;text-decoration:none;font:700 11px/1.2 Barlow,system-ui,sans-serif}.muq svg{width:76px;height:76px;display:block}@media print{header.top{min-height:104px;padding-right:112px!important}.mu1 svg{max-height:6.2in!important;width:100%}.mu1{break-after:avoid;margin-top:6px}}';doc.head.append(st)}
 // Full name for sign-offs (Brady 12-11): asked once, kept on this device
 function fullName(){return new Promise(res=>{const saved=localStorage.getItem('d6fullname');if(saved){res(saved);return}
   const d=$('#dlg');d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="fnt"><div class="card"><h2 id="fnt">Your full name for sign-offs</h2><form id="fnf"><label for="fnx">First and last name</label><input id="fnx" required autocomplete="name" value="${esc(S.me||'')}" style="width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px"><p class="acts"><button class="btn pri">Save</button><button type="button" class="btn" id="fnc">Cancel</button></p></form></div></div>`;
@@ -1246,7 +1347,7 @@ function armPlace(fr,id){
   if(d._armQu!==S.qu){d._armQu=S.qu;mapSvg(d).scrollIntoView({block:'center',behavior:'smooth'})}
 }
 // Quick edit tabs (Brady 12-18 20:48): a button bar at the top; only the picked section shows (S.qtab)
-const QE_TAB={'Edit text':'Text','Upload a photo or drawing':'Photo','Add field information':'Field info','Add unit number':'Unit #','Icon management':'Icons','Unit lines':'Lines','Recommend delete':'Delete?'};
+const QE_TAB={'Find out':'Find out','Edit text':'Text','Upload a photo or drawing':'Photo','Add field information':'Field info','Add unit number':'Unit #','Icon management':'Icons','Unit lines':'Lines','Recommend delete':'Delete?'};
 function qeTabs(box){const sec=box.querySelector('section.qe');if(!sec)return;const groups=[];let g=null;
   [...sec.children].forEach(c=>{if(c.tagName==='H3'){g={t:c.textContent.trim(),d:document.createElement('div')};g.d.className='qsec';groups.push(g);c.style.display='none'}if(g)g.d.append(c)});
   if(!groups.length)return;if(!groups.some(x=>x.t===S.qtab))S.qtab=null;
@@ -1271,7 +1372,8 @@ function renderQE(p,html){
   const keyLines=[...pinned.map(k=>lines.find(l=>l.k===k)||{k,t:'',missing:true}),...lines.filter(l=>!pinned.includes(l.k))];
   const lrow=(l,i)=>`<div class="qrow"><div class="lab">${esc(l.k)}${l.missing?' <span class="small mut">(new line)</span>':''}</div><input type="text" data-li="${i}" value="${esc(ov(l.k)??l.t)}" aria-label="${esc(l.k)}"><button class="btn sm" data-ls="${i}">Save</button>${ICON_OF(l.k)?`<button class="btn sm pri" data-lp="${ICON_OF(l.k)}">Place on map</button>`:''}</div>`;
   const vv=verifies.map((c,i)=>{const x=q.verify.find(v=>v.i===i);return `<div class="vrow"><div class="ctx">${esc(c)} ${x?`<span class="ftag">${x.s==='fix'?'field: '+esc(x.t):'field verified'}</span>`:'<span class="vtag">verify</span>'}</div><div class="acts"><button class="btn sm" data-vok="${i}">Confirmed as shown</button><input type="text" data-vt="${i}" placeholder="Or type the correction" style="flex:1 1 200px;min-height:36px" value="${x&&x.s==='fix'?esc(x.t):''}"><button class="btn sm" data-vfx="${i}">Save correction</button>${x?`<button class="btn sm" data-vrs="${i}">Reset</button>`:''}</div></div>`}).join('');
-  box.innerHTML=`<section class="card qe"><h3 style="font-size:22px;margin-bottom:8px">Edit text</h3><div class="acts"><button class="btn sm pri" id="etb">Edit text on the plan</button>${q.text?'<button class="btn sm" id="etr">Undo all text edits</button>':''}</div>
+  const fx=fxPanel(p,html);if(S.qtab==null&&fx.n&&!S.qu)S.qtab='Find out';
+  box.innerHTML=`<section class="card qe">${fx.h}<h3 style="font-size:22px;margin-bottom:8px">Edit text</h3><div class="acts"><button class="btn sm pri" id="etb">Edit text on the plan</button>${q.text?'<button class="btn sm" id="etr">Undo all text edits</button>':''}</div>
   <h3 style="font-size:22px;margin-top:14px">Upload a photo or drawing</h3><div style="height:8px"></div>
   <div class="acts"><select id="phc" aria-label="What it shows" style="flex:0 1 12em"><option>Roof construction</option><option>Unit numbers</option><option>Floor plan / drawing</option><option>Riser / FDC / utilities</option><option>Access / Knox</option><option>Hazard</option><option>Other</option></select><label class="btn sm pri" style="cursor:pointer">Take photo<input type="file" id="phcam" accept="image/*" capture="environment" hidden></label><label class="btn sm" style="cursor:pointer">Upload picture<input type="file" id="phup" accept="image/*" multiple hidden></label></div>
   <div id="phr"></div>
@@ -1291,7 +1393,7 @@ function renderQE(p,html){
   <div class="acts"><button class="btn sm pri" id="qrd">${q.rdel?'Edit reason':'Recommend delete'}</button></div>
   ${q.rdel?`<div class="qrow qi"><div><span class="lab">Recommended for deletion</span> ${esc(q.rdel.why||'')} <span class="small mut">· ${esc(q.rdel.who||'')} ${esc(q.rdel.date||'')}</span></div><button class="btn sm" id="qrdw">Withdraw</button></div>`:''}
 </section>`;
-  qeTabs(box);
+  qeTabs(box);fxBind(box,p);{const t=[...box.querySelectorAll('.qtab')].find(b=>b.title==='Find out');if(t&&fx.n)t.textContent='Find out ('+fx.n+')'}
   const commit=async msg=>{if(await saveF(p.id,{quick:q}))toast(msg)};
   {const b=box.querySelector('#qrd');if(b)b.onclick=async()=>{const v=await askDel(q.rdel&&q.rdel.why);if(!v)return;q.rdel={why:v,...stamp()};commit('Recommended for deletion')};const w=box.querySelector('#qrdw');if(w)w.onclick=()=>{delete q.rdel;commit('Recommendation withdrawn')};}
   {const b=box.querySelector('#etb');if(b)b.onclick=()=>{S._noKeep=true;S.te=p.id;S.qe=false;S.qu=false;shown='';renderPlan().then(()=>{const t=$('.tesp');if(t)t.scrollIntoView({block:'start'})})};const r=box.querySelector('#etr');if(r)r.onclick=()=>{delete q.text;commit('Text edits removed')};}
