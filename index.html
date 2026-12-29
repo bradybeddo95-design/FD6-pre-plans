@@ -625,7 +625,7 @@ function nearItem(sv,e,lim){let k=1;try{k=sv.getScreenCTM().a||1}catch{}const _r
   sv.querySelectorAll('circle,ellipse,path,rect,polygon,text,use').forEach(el=>{if(el.closest('g.qu,g.qw,g.qwp,g.qprev,.b3d,defs,clipPath,mask,pattern,.qleg'))return;
     const r=el.getBoundingClientRect(),m=Math.max(r.width,r.height)/k;if(!(m>0)||m>(el.tagName.toLowerCase()==='text'?1e9:lim))return;const v=dist(r);if(v<bd-.5){bd=v;best={el,unit:false}}});
   return best}
-function mvItems(sv){const out=new Map(),cnt={};sv.querySelectorAll('*').forEach(el=>{if(el.classList.contains('qmv')||el.classList.contains('turn'))return;
+function mvItems(sv){const out=new Map(),cnt={};sv.querySelectorAll('*').forEach(el=>{if(el.closest('g.uf'))return;if(el.classList.contains('qmv')||el.classList.contains('turn'))return;
   if(el.closest('g.qu,g.qw,g.qwp,g.qprev,.b3d,defs,clipPath,mask,pattern,title,desc')||(el.tagName.toLowerCase()!=='text'&&el.closest('text')))return;
   let k=mvKey(el);cnt[k]=(cnt[k]||0)+1;if(cnt[k]>1)k+='#'+cnt[k];out.set(el,k)});return out}
 function drawMoves(d,moves){placeable(d).forEach(sv=>sv.querySelectorAll('g.qmv').forEach(w=>{w.removeAttribute('transform');w.removeAttribute('display')}));(moves||[]).forEach(mv=>{const sv=mv.m==null?mapSvg(d):placeable(d)[mv.m];if(!sv)return;
@@ -1140,7 +1140,7 @@ async function renderPlan(){
   if(html){
     const fr=$('#fr');
     fr._u=JSON.stringify([(p.quick||{}).units||[],(p.quick||{}).walls||[],(p.quick||{}).moves||[]]);
-    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);d.addEventListener('keydown',undoKey);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(keepY!=null){d._armQu=S.qu;d._armW=S.qu}if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);jumpBar(fr);armPinch(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body);if(keepY!=null){const fix=()=>{scrollTo(0,keepY);if(anc)try{const h=[...d.querySelectorAll(anc.tag)].find(x=>(x.getAttribute('aria-label')||x.textContent).trim().slice(0,60)===anc.k);if(h)scrollBy(0,fr.getBoundingClientRect().top+h.getBoundingClientRect().top-anc.t)}catch{}};fix();requestAnimationFrame(()=>{fix();m.style.minHeight=''})}}catch{fr.style.height='85vh';m.style.minHeight=''}};
+    fr.onload=()=>{try{const d=fr.contentDocument;themeFrame(d);d.addEventListener('keydown',undoKey);if(S.open3d===id&&Date.now()-S.o3dT<20000){setTimeout(()=>{const b=d.querySelector('.b3d');if(b)b.dispatchEvent(new MouseEvent('click',{bubbles:true}))},300)}if(((p.quick||{}).units||[]).length)drawUnits(d,p.quick.units);if(keepY!=null){d._armQu=S.qu;d._armW=S.qu}if(S.qe&&S.qu)armPlace(fr,id);else qzArm(fr,id);if(S.te===id)armEdit(fr,p,html);try{unitFind(fr,id)}catch(e){console.warn(e)}jumpBar(fr);armPinch(fr);const fit=()=>{if(!fr.classList.contains('full'))fr.style.height=(d.documentElement.scrollHeight+4)+'px'};fit();new ResizeObserver(fit).observe(d.body);if(keepY!=null){const fix=()=>{scrollTo(0,keepY);if(anc)try{const h=[...d.querySelectorAll(anc.tag)].find(x=>(x.getAttribute('aria-label')||x.textContent).trim().slice(0,60)===anc.k);if(h)scrollBy(0,fr.getBoundingClientRect().top+h.getBoundingClientRect().top-anc.t)}catch{}};fix();requestAnimationFrame(()=>{fix();m.style.minHeight=''})}}catch{fr.style.height='85vh';m.style.minHeight=''}};
     fr._html=html;fr.srcdoc=applyQuick(html,p.quick,p.status==='complete');
     {const pz=()=>{try{return fr.contentWindow.__pz}catch{return null}};const lab=()=>{const z=pz(),el=$('#pzr');if(el)el.textContent=Math.round((z?z.get():1)*100)+'%'};
       on('#pzo',()=>{const z=pz();if(z){z.set(z.get()/1.25);lab()}});on('#pzi',()=>{const z=pz();if(z){z.set(z.get()*1.25);lab()}});on('#pzr',()=>{const z=pz();if(z){z.set(1);lab()}});
@@ -1287,14 +1287,14 @@ function qzOpen(fr,id,sv,keep){
   const prevStyle=sv.getAttribute('style'),htmlOv=d.documentElement.style.overflow;d.documentElement.style.overflow='hidden';
   const bg=d.createElement('div');bg.className='qzbg';
   const bar=d.createElement('div');bar.className='qzb';bar.innerHTML='<button type="button" data-z="-" aria-label="Zoom out">−</button><button type="button" data-z="+" aria-label="Zoom in">+</button><button type="button" data-z="l" aria-label="Rotate left">⟲</button><button type="button" data-z="r" aria-label="Rotate right">⟳</button><button type="button" data-z="f" aria-label="Fit and north up">⤢</button><button type="button" class="qzd" data-z="x">Close</button>';
-  d.body.append(bg,bar);sv.classList.add('qzon');
+  d.body.append(bg,bar);sv.classList.add('qzon');if(d._ufZ)d._ufZ(sv);
   const vb=sv.viewBox.baseVal,ar=(vb&&vb.width?vb.height/vb.width:1)||1;
   const W=()=>w.innerWidth,H=()=>w.innerHeight;
   const base=()=>{const bw=Math.min(W()-16,(H()-80)/ar);return [bw,bw*ar]};
   let s=1,x=0,y=0,rot=0;
   const ap=()=>{const [bw,bh]=base();sv.style.setProperty('width',(bw*s)+'px','important');sv.style.setProperty('height',(bh*s)+'px','important');sv.style.setProperty('left',x+'px','important');sv.style.setProperty('top',y+'px','important');
     sv.style.setProperty('transform-origin','50% 50%','important');sv.style.setProperty('transform',rot?'rotate('+rot+'deg)':'none','important');
-    S.qz={id,i:ps.indexOf(sv),s,x,y,rot,edit:!!S.qe}};
+    S.qz={id,i:ps.indexOf(sv),s,x,y,rot,edit:!!S.qe};if(d._ufR)d._ufR()};
   // map point under a screen point (base-box units, north-up) and back, with rotation about the box centre
   const toQ=(mx,my,P)=>{const [bw,bh]=base(),r=-P.rot*Math.PI/180,cx=P.x+bw*P.s/2,cy=P.y+bh*P.s/2,dx=mx-cx,dy=my-cy;
     return [(dx*Math.cos(r)-dy*Math.sin(r)+bw*P.s/2)/P.s,(dx*Math.sin(r)+dy*Math.cos(r)+bh*P.s/2)/P.s]};
@@ -1304,10 +1304,11 @@ function qzOpen(fr,id,sv,keep){
   const zm=(f,cx=W()/2,cy=H()/2)=>{const q=toQ(cx,cy,{s,x,y,rot});s=Math.max(.5,Math.min(16,s*f));pin(q,cx,cy)};
   const rt=da=>{const cx=W()/2,cy=H()/2,q=toQ(cx,cy,{s,x,y,rot});rot=((rot+da)%360+360)%360;pin(q,cx,cy)};
   if(keep){s=keep.s;x=keep.x;y=keep.y;rot=keep.rot||0;ap()}else fit();
+  d._qzTo=P=>{const [bw]=base(),f=bw/vb.width,X=P.map(p=>p[0]),Y=P.map(p=>p[1]),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),e=Math.max(...Y);s=Math.max(1,Math.min(8,Math.min(W(),H())*.3/(Math.max(b-a,e-c,1)*f)));pin([((a+b)/2-vb.x)*f,((c+e)/2-vb.y)*f],W()/2,H()/2)};   // unit search: bring the pick to the middle
   bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();const z=b.dataset.z;if(z==='+')zm(1.6);else if(z==='-')zm(1/1.6);else if(z==='l')rt(-45);else if(z==='r')rt(45);else if(z==='f')fit();else close()};
   // pan with one finger on empty map, pinch with two; a drag never counts as a tap
   const pts=new Map();let st=null,moved=0;
-  const isUi=t=>t.closest&&(t.closest('.qpop,.qzb,.qprev,g.qprev'));
+  const isUi=t=>t.closest&&(t.closest('.qpop,.qzb,.qprev,g.qprev,.ufb'));
   const down=e=>{if(isUi(e.target))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===1){st={x0:e.clientX,y0:e.clientY,x,y};moved=0}
     else if(pts.size===2){const [a,b]=[...pts.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;st={pinch:1,dist:Math.hypot(a.x-b.x,a.y-b.y)||1,ang:Math.atan2(b.y-a.y,b.x-a.x),q:toQ(mx,my,{s,x,y,rot}),s,rot};moved=1}};
@@ -1320,15 +1321,15 @@ function qzOpen(fr,id,sv,keep){
   const clk=e=>{if(d._qzT&&Date.now()-d._qzT<450&&!isUi(e.target)){e.preventDefault();e.stopPropagation();d._qzT=0}};
   // 3D from inside the opened map: close the map first so the 3D view isn't drawn under it (reported via the Prometheus thread 12-22)
   const c3d=e=>{if(e.target.closest&&e.target.closest('.b3d'))close()};d.addEventListener('click',c3d,true);
-  const wheel=e=>{e.preventDefault();zm(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0025)),e.clientX,e.clientY)};
+  const wheel=e=>{if(isUi(e.target))return;e.preventDefault();zm(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0025)),e.clientX,e.clientY)};
   const gst=e=>e.preventDefault();
   const rs=()=>ap();
   d.addEventListener('pointerdown',down);d.addEventListener('pointermove',move,{passive:false});d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
   d.addEventListener('click',clk,true);d.addEventListener('wheel',wheel,{passive:false});d.addEventListener('gesturestart',gst);d.addEventListener('gesturechange',gst);w.addEventListener('resize',rs);
   function close(keepState){d.removeEventListener('pointerdown',down);d.removeEventListener('pointermove',move);d.removeEventListener('pointerup',up);d.removeEventListener('pointercancel',up);
     d.removeEventListener('click',clk,true);d.removeEventListener('click',c3d,true);d.removeEventListener('wheel',wheel);d.removeEventListener('gesturestart',gst);d.removeEventListener('gesturechange',gst);w.removeEventListener('resize',rs);
-    bg.remove();bar.remove();sv.classList.remove('qzon');if(prevStyle==null)sv.removeAttribute('style');else sv.setAttribute('style',prevStyle);
-    d.documentElement.style.overflow=htmlOv;d._qzClose=null;if(!keepState){S.qz=null;frFull(fr,false)}}
+    bg.remove();bar.remove();sv.classList.remove('qzon');d._qzTo=null;if(prevStyle==null)sv.removeAttribute('style');else sv.setAttribute('style',prevStyle);
+    d.documentElement.style.overflow=htmlOv;d._qzClose=null;if(d._ufZ)d._ufZ(null);if(!keepState){S.qz=null;frFull(fr,false)}}
   d._qzClose=k=>{close(k);if(k&&!S.qu)frFull(fr,false)};
 }
 // Right-click (computer) or press and hold (touch) on the map or a layout in Quick edit opens a menu (Brady 12-28 21:47)
@@ -1779,6 +1780,127 @@ function armPinch(fr){if(PLAN_ONLY)return;let d;try{d=fr.contentDocument}catch{r
     root.style.zoom=z===1?'':z;fit();root.scrollLeft=(sl+fx)*r-fx;scrollBy(0,fy*(r-1))},{passive:false});
   d.addEventListener('touchend',e=>{if(e.touches.length<2)st=null},{passive:true})}
 // Jump bar (Brady 12-18 20:55): sticky buttons above the plan that scroll to its main sections, the site map, or open 3D
+// ---------- Unit search (Brady 12-28 PT): parks, apartments and condos with many unit or address numbers get a "Find a unit" box on the site map.
+// The pick is outlined on the map and in the 3D view until it is closed with ✕. Numbers come from the map, the floor layouts, the building list in the 3D data and quick edits.
+const UF_RES=/apartment|condo|town ?ho|duplex|triplex|plex\b|mobile home|manufactured|rv park|rv resort|floating home|moorage|assisted|independent living|senior (living|apart)|cottage|dormitor|R-[23]\b/i;
+const UF_SKIP=/['’′"×]|\b(stor(y|ies)|units?$|homes?|stalls?|doors?|spaces$|HR|FT|gal|lbs?|BR|BA|beds?|main|up|down|high|tall|sq|psi|gpm|ave|st|rd|dr|ct|cir|hwy|highway|way|loop|pl|ln|blvd|bays?|cars?|garages?)\b/i;
+const ufN=s=>String(s).toUpperCase().replace(/[\s\-.]+/g,'');
+function ufTok(s,loose){   // "Units 9–20" -> range, "3 · 4" -> 3 and 4, "77' × 73'" -> nothing
+  const out=[];s=String(s).replace(/\s+/g,' ').trim();if(!s||s.length>70)return out;
+  s.split(/\s*[·,;|&]\s*|\s+\/\s+|\/(?=\s*[A-Z#]?\d)|\s{2,}/).forEach(t=>{t=t.trim();const m0=t.match(/^((?:apartments?|apts?\.?|units?|spaces?|spc|lots?|suites?|no\.|bldgs?\.?|buildings?|homes?|#)\s*#?)\s*(.+)$/i);const pre=m0?m0[1]:'';if(m0)t=m0[2];
+    t=t.replace(/^#/,'').trim();let m=t.match(/^([A-Z]{0,2}-?)(\d{1,5})\s*(?:–|—|-|to|thru|through)\s*#?([A-Z]{0,2}-?)(\d{1,5})$/i);
+    if(m&&(!m[3]||m[3].toUpperCase()===m[1].toUpperCase())&&+m[4]>+m[2]&&+m[4]-+m[2]<400){out.push({t:m[1]+m[2]+'–'+m[1]+m[4],p:ufN(m[1]),a:+m[2],b2:+m[4],par:+m[2]>=1000&&(+m[4]-+m[2])%2===0});return}
+    m=t.match(/^([A-Z])\s*(?:–|—|-|to)\s*([A-Z])$/i);if(m&&m[2].toUpperCase()>m[1].toUpperCase()){for(let c=m[1].toUpperCase().charCodeAt(0);c<=m[2].toUpperCase().charCodeAt(0);c++)out.push({t:String.fromCharCode(c),l:1});return}
+    if(!pre&&UF_SKIP.test(t))return;
+    if(/^[A-Z]{0,2}-?\d{1,5}(-?[A-Z])?$/i.test(t)&&!/^[1-9]BR$/i.test(t))out.push({t});
+    else if(/^[A-Z]{1,2}$/.test(t)&&(loose||pre||t.length===1))out.push({t,l:1})});
+  return out}
+function ufIn(P,x,y){let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r}return r}
+function ufDist(P,x,y){if(ufIn(P,x,y))return 0;let m=1e18;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c[0]-a[0],dy=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1e-9)));m=Math.min(m,(x-a[0]-t*dx)**2+(y-a[1]-t*dy)**2)}return Math.sqrt(m)}
+function ufData(d){if(d._ufD!==undefined)return d._ufD;d._ufD=null;const sc=[...d.querySelectorAll('script')].find(x=>x.textContent.includes('const D='));if(!sc)return null;
+  const t=sc.textContent,i=t.indexOf('const D=')+8,j=t.indexOf(';\n',i);try{const D=JSON.parse(t.slice(i,j));if(D&&D.bl)d._ufD=D}catch{}return d._ufD}
+const ufOcc=d=>([...d.querySelectorAll('.quick > *')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).find(t=>/^occup/i.test(t))||'').replace(/^occupancy:?\s*/i,'');
+const ufPoly=b=>{const o=(b.fp&&b.fp[String(b.gf||1)])||b.poly;return o&&o.length>2?o:[[b.b[0],b.b[2]],[b.b[1],b.b[2]],[b.b[1],b.b[3]],[b.b[0],b.b[3]]]};
+function ufIndex(d){   // every findable number: {t text, a/b range, b building, x,y label spot on the map, f floor}
+  const D=ufData(d),sv=mapSvg(d);if(!D||!sv)return[];const B=D.bl.map(b=>({id:b.id,name:String(b.name||b.lab||'').trim(),lab:String(b.lab||'').trim(),P:ufPoly(b),b}));
+  const L=[],seen=new Map(),add=(k,b,x,y,f,src)=>{const key=ufN(k.t)+'|'+(b?b.id:Math.round(x/8)+','+Math.round(y/8)),o=seen.get(key);if(o){if(o.x==null&&x!=null){o.x=x;o.y=y}if(f&&!o.f)o.f=f;if(src==='map')o.src='map';return}const e={...k,b,x,y,f,src};seen.set(key,e);L.push(e)};
+  B.forEach(b=>{const tk=ufTok(b.lab,1);tk.forEach(k=>add({...k,bl:1},b,null,null,0,'lab'));
+    const m=b.name.match(/^\s*(?:units?|spaces?|homes?|lots?|building|bldg\.?)\s*#?\s*([\w\-–]+)\s*$/i)||b.name.match(/^(\d{2,5}(?:\s*[–-]\s*\d{2,5})?)\s+(?:N|S|E|W)/i);if(m)ufTok(m[1],1).forEach(k=>add({...k,bl:1},b,null,null,0,'lab'));
+    const u=b.name.match(/\bunits?\s+#?([A-Z]?\d+[A-Z]?\s*(?:–|-|to)\s*[A-Z]?\d+[A-Z]?|[A-Z]\s*(?:–|-|to)\s*[A-Z])\b/i);if(u)ufTok(u[1],1).forEach(k=>add(k,b,null,null,0,'lab'));
+    if(!tk.length&&!m&&/[A-Za-z]{4}/.test(b.lab||b.name)&&(b.lab||b.name).length<40&&!/carport|garage|canopy|shed/i.test(b.lab+b.name))add({t:b.lab&&b.lab.length>3?b.lab:b.name,w:1},b,null,null,0,'lab')});
+  const FR=[],big=/\b(RV|mobile|manufactured|moorage|floating)\b/i.test(ufOcc(d));let inv=null;try{inv=sv.getScreenCTM().inverse()}catch{}
+  if(inv)sv.querySelectorAll('text').forEach(e=>{if(e.closest('g.uf'))return;if(e.classList.contains('stn')&&!e.closest('g.qu'))return;const s=e.children.length?[...e.children].map(c=>c.textContent).join(' · '):e.textContent;const K=ufTok(s,!!e.closest('g.qu'));if(!K.length)return;
+    let x,y;try{const q=e.getBoundingClientRect();if(!q.width)return;const p=new d.defaultView.DOMPoint(q.left+q.width/2,q.top+q.height/2).matrixTransform(inv);x=p.x;y=p.y}catch{return}
+    let best=null,bd=1e9;B.forEach(b=>{const v=ufDist(b.P,x,y);if(v<bd){bd=v;best=b}});if(bd>12/(D.k||1)){best=null;if(!e.closest('g.qu')){K.forEach(k=>{if(/^[A-Z]?\d{1,3}[A-Z]?$/.test(k.t))FR.push([k,x,y])});return}}
+    K.forEach(k=>add(k,best,x,y,0,'map'))});
+  B.forEach(b=>(b.b.plans||[]).forEach(p=>{const s=D.svg&&D.svg[p.s];if(!s)return;const r=p.r||b.b.b,vb=p.vb;for(const m of s.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)){const K=ufTok(m[2].replace(/&amp;/g,'&'),0).filter(k=>!k.l&&(k.a!=null||/\d{2}/.test(k.t)));if(!K.length)continue;const x=+(m[1].match(/\bx="([^"]+)"/)||[])[1],y=+(m[1].match(/\by="([^"]+)"/)||[])[1],
+      px=r[0]+(x-vb[0])/vb[2]*(r[1]-r[0]),py=r[2]+(y-vb[1])/vb[3]*(r[3]-r[2]),ok=isFinite(px)&&isFinite(py)&&ufDist(b.P,px,py)<6;K.forEach(k=>add(k,b,ok?px:null,ok?py:null,(b.b.n||1)>1?p.f:0,'plan'))}}));
+  if(big&&FR.length>=8)FR.forEach(([k,x,y])=>add(k,null,x,y,0,'map'));
+  // map symbols (H hydrant, R riser, K Knox, compass letters) are not units: a lone letter counts only as a building's own label or in an A, B, C run
+  {const by=new Map();L.forEach(e=>{if(e.l&&e.b){if(!by.has(e.b))by.set(e.b,new Set());by.get(e.b).add(ufN(e.t))}});
+   const cov=new Map();L.forEach(e=>{if(e.a==null&&!e.w&&e.b){if(!cov.has(e.b))cov.set(e.b,new Set());cov.get(e.b).add(ufN(e.t))}});const wn={};L.forEach(e=>{if(e.w)wn[ufN(e.t)]=(wn[ufN(e.t)]||0)+1});
+   for(let i=L.length-1;i>=0;i--){const e=L[i];let bad=false;
+     if(e.l&&!e.bl&&e.src==='map'){const n=ufN(e.t);bad=!e.b||n.length>1||(n!=='A'&&!by.get(e.b).has(String.fromCharCode(n.charCodeAt(0)-1)))}
+     if(e.w&&(wn[ufN(e.t)]>1||/unknown/i.test(e.t)))bad=true;
+     if(e.a!=null&&e.b){const c=cov.get(e.b);let all=!!c;for(let v=e.a;all&&v<=e.b2;v+=e.par?2:1)all=c.has(e.p+v);bad=all}
+     if(bad)L.splice(i,1)}}
+  // the spot inside a building is marked only when the building shows several separate unit numbers; otherwise the whole building is the answer
+  {const sp=new Map();L.forEach(e=>{if(e.b&&e.x!=null&&!e.bl&&!e.w&&e.a==null){if(!sp.has(e.b))sp.set(e.b,new Set());sp.get(e.b).add(Math.round(e.x/3)+','+Math.round(e.y/3))}});L.forEach(e=>{if(e.b&&(e.bl||e.w||e.a!=null||!sp.has(e.b)||sp.get(e.b).size<2))e.x=e.y=null})}
+  L.forEach(e=>{if(e.x==null&&e.b){const P=e.b.P;let A=0,X=0,Y=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],k=a[0]*c[1]-c[0]*a[1];A+=k;X+=(a[0]+c[0])*k;Y+=(a[1]+c[1])*k}if(Math.abs(A)>1e-6){e.x=X/3/A;e.y=Y/3/A}else{e.x=P[0][0];e.y=P[0][1]}e.c=1}});
+  const nk=e=>[e.w?2:/^\d/.test(e.t)?0:1,(e.t.match(/^[A-Z]*/i)||[''])[0],+(e.t.match(/\d+/)||[0])[0],e.t];
+  return L.sort((p,q)=>{const a=nk(p),b=nk(q);for(let i=0;i<4;i++)if(a[i]!==b[i])return a[i]<b[i]?-1:1;return p.b&&q.b?p.b.name.localeCompare(q.b.name,'en',{numeric:true}):0})}
+
+function ufOn(d,L){const o=ufOcc(d);if(!UF_RES.test(o)||/^(storage|business|office|motel|hotel|mercantile|retail|church|school)\b/i.test(o)&&!(/rv (resort|park)/i.test(o)&&L.length>30))return false;
+  const u=L.filter(e=>!e.w&&!(e.b&&/garage|carport/i.test(e.b.name))),tg=new Set(u.map(e=>e.b?e.b.id:e.x+','+e.y)).size,sp=new Set(u.map(e=>Math.round(e.x)+','+Math.round(e.y))).size;return tg>=3&&u.length>=5||sp>=20}
+const ufWhat=e=>{const n=e.b?e.b.name.replace(/\s+/g,' '):'';if(e.w)return'';const own=ufN(n).replace(/^(SPACE|HOME|LOT|SLIP|BUILDING|BLDG|UNITS?)/,'')===ufN(e.t).replace('–','');return[own?(/^(space|home|lot|slip)\b/i.test(n)?n.split(' ')[0]:e.bl?'Building':''):e.bl&&ufN(n).startsWith(ufN(e.t))?'Building':n,e.f?'Floor '+e.f:''].filter(Boolean).join(' · ')};
+function ufFind(L,q){   // best matches first; a number inside a printed range (113–120) finds that building
+  const raw=q.trim();if(!raw)return L.map(e=>({e,s:0,t:e.t}));
+  const bq=/^\s*(bldg|building)\b/i.test(raw),n=ufN(raw.replace(/\b(apartments?|apts?|units?|spaces?|spc|lots?|slips?|homes?|rooms?|rm|no|bldg|building)\b\.?/gi,' ').replace(/#/g,' ')),m=n.match(/^([A-Z]{0,2})(\d{1,5})([A-Z]?)$/),W=raw.toLowerCase().split(/\s+/),out=[];if(!n)return L.map(e=>({e,s:0,t:e.t}));
+  const garage=e=>e.b&&/garage|carport|storage/i.test(e.b.name)?.5:0;
+  L.forEach(e=>{const t=ufN(e.t);let s=9,sh=e.t;
+    if(e.a!=null){if(m&&!m[3]&&+m[2]>=e.a&&+m[2]<=e.b2&&(!e.par||(+m[2]-e.a)%2===0)&&(!m[1]||m[1]===e.p)){s=m[1]||!e.p?0:1;sh=(e.p||'')+m[2]}else if(t.startsWith(n))s=3}
+    else if(t===n)s=bq?(e.bl?0:2):0;else if(m&&!m[1]&&/^[A-Z]/.test(t)&&t.replace(/^[A-Z]+/,'')===n)s=1;else if(t.startsWith(n))s=3;
+    if(s===9&&e.b&&!e.w&&W.length>1){const last=ufN(W[W.length-1].replace('#','')),rest=ufN(W.slice(0,-1).join('').replace(/\b(bldg|building|unit|apt)\b|#/gi,'')),lm=last.match(/^\d+$/),lab=ufN(e.b.lab||e.b.name);
+      if(rest&&(lab===rest||ufN(e.b.name).startsWith(rest)||ufN(e.b.name).replace(/^(BLDG|BUILDING)/,'').startsWith(rest))&&(t===last||e.a!=null&&lm&&+last>=e.a&&+last<=e.b2)){s=0;sh=e.a!=null?last:e.t}}
+    if(s===9&&e.b&&/[A-Z]{3}/.test(n)&&(e.w||e.bl)&&ufN(e.b.name+' '+e.t).includes(n))s=2;
+    if(s<9)out.push({e,s:s+garage(e),t:sh})});
+  return out.sort((a,b)=>a.s-b.s)}
+const UFC='#d6008f';
+function ufDraw(d,sv,k){   // outline on the map; sizes follow the zoom so the tag stays readable
+  sv.querySelectorAll('g.uf').forEach(g=>g.remove());if(!k)return;let z=1;try{const c=sv.getScreenCTM();z=Math.hypot(c.a,c.b)||1}catch{}
+  const el=(t,a,p)=>{const e=d.createElementNS(SVGNS,t);for(const i in a)e.setAttribute(i,a[i]);p.append(e);return e},g=el('g',{class:'uf','pointer-events':'none'},sv),e=k.e;let top=e.y;
+  if(e.b){const p=e.b.P.map(q=>q.join(',')).join(' ');el('polygon',{points:p,fill:'#ffe600','fill-opacity':'.38',stroke:'#fff','stroke-width':8/z,'stroke-linejoin':'round'},g);el('polygon',{points:p,fill:'none',stroke:UFC,'stroke-width':4.5/z,'stroke-linejoin':'round'},g);
+    const hs=e.b.P.map(q=>q[1]);if(e.c||(Math.max(...hs)-Math.min(...hs))*z<70)top=Math.min(...hs)}
+  if(!e.c){const r=Math.max(e.b?9/z:14,11/z);el('circle',{cx:e.x,cy:e.y,r,fill:e.b?'none':'#ffe600','fill-opacity':'.38',stroke:'#fff','stroke-width':7/z},g);el('circle',{cx:e.x,cy:e.y,r,fill:'none',stroke:UFC,'stroke-width':4/z},g);top=Math.min(top,e.y-r)}
+  const fs=17/z,vb=sv.viewBox.baseVal,tx=el('text',{'font-size':fs,'font-weight':800,'text-anchor':'middle','dominant-baseline':'central',fill:'#fff','font-family':'Barlow, system-ui, sans-serif'},g);tx.textContent=k.t;
+  let w=k.t.length*fs*.62;try{w=tx.getComputedTextLength()||w}catch{}w+=fs*1.1;const h=fs*1.6,gap=fs*.55;let y=top-gap-h/2;const dn=y-h/2<vb.y;if(dn)y=Math.max(e.y,e.b&&e.c!==undefined?Math.max(...e.b.P.map(q=>q[1])):e.y)+gap+h/2+(e.c?0:12/z);y=Math.max(vb.y+h/2+2/z,Math.min(vb.y+vb.height-h/2-2/z,y));
+  const x=Math.max(vb.x+w/2+2/z,Math.min(vb.x+vb.width-w/2-2/z,e.x));tx.setAttribute('x',x);tx.setAttribute('y',y);const r=el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:h/2,fill:UFC,stroke:'#fff','stroke-width':2/z},g);g.insertBefore(r,tx)}
+function uf3d(d,k){   // the same pick in the 3D view: see-through colored walls round the building, a post and a tag that show from any side
+  const w=d.defaultView,v=w&&w.__v3,D=ufData(d);if(!v||!D||!w.THREE)return;const T=w.THREE;let sc=null;for(const o of Object.values(v.B)){for(const q of Object.values(o)){const m=q&&q.isObject3D?q:Array.isArray(q)&&q[0]&&q[0].isObject3D?q[0]:null;if(m&&m.parent){sc=m;break}}if(sc)break}
+  if(!sc)return;while(sc.parent)sc=sc.parent;
+  if(d._uf3){const o=d._uf3;d._uf3=null;o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material){if(m.material.map)m.material.map.dispose();m.material.dispose()}});if(o.parent)o.parent.remove(o)}
+  if(!k)return;const KF=D.k||1,X=x=>(x-D.c[0])*KF,Z=z=>(z-D.c[1])*KF,e=k.e,g=new T.Group();
+  const nb=e.b||{b:D.bl.reduce((a,b)=>{const q=b=>Math.hypot((b.b[0]+b.b[1])/2-e.x,(b.b[2]+b.b[3])/2-e.y);return !a||q(b)<q(a)?b:a},null)},b=nb.b,o=v.B[b.id]||{},y0=typeof o.y0==='number'?o.y0:b.y0||0;
+  let hi=e.b?(b.fy&&b.fy.length?b.fy[b.fy.length-1]+(b.h||10):(b.n||1)*(b.h||10)):0;if(e.b&&Array.isArray(b.tris))for(let i=1;i<b.tris.length;i+=3)hi=Math.max(hi,b.tris[i]);const y1=y0+hi+(e.b?1.5:0);
+  const mat=(c,op,dt)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:op,side:T.DoubleSide,depthWrite:false,depthTest:dt});
+  if(e.b){const P=e.b.P,ar=P.reduce((s,a,i)=>{const c=P[(i+1)%P.length];return s+a[0]*c[1]-c[0]*a[1]},0)>0?1:-1,n=P.length,off=t=>P.map((p,i)=>{const a=P[(i+n-1)%n],c=P[(i+1)%n],u=(q,r)=>{const dx=r[0]-q[0],dy=r[1]-q[1],l=Math.hypot(dx,dy)||1;return[dy/l*ar,-dx/l*ar]},n1=u(a,p),n2=u(p,c),mx=n1[0]+n2[0],my=n1[1]+n2[1],q=Math.max(.5,(mx*mx+my*my)/2);return[p[0]+mx/q*t/KF,p[1]+my/q*t/KF]}),I=off(.8),O=off(5);
+    const wall=[],ring=[],base=y0-3;for(let i=0;i<n;i++){const j=(i+1)%n,a=I[i],c=I[j],s=O[i],t=O[j];wall.push(X(a[0]),base,Z(a[1]),X(c[0]),base,Z(c[1]),X(c[0]),y1,Z(c[1]),X(a[0]),base,Z(a[1]),X(c[0]),y1,Z(c[1]),X(a[0]),y1,Z(a[1]));
+      for(const [y,L] of [[y0+.6,ring],[y1,ring]])L.push(X(a[0]),y,Z(a[1]),X(c[0]),y,Z(c[1]),X(t[0]),y,Z(t[1]),X(a[0]),y,Z(a[1]),X(t[0]),y,Z(t[1]),X(s[0]),y,Z(s[1]))}
+    for(const [L,op,dt,ro] of [[wall,.42,true,7],[ring,.8,true,8]]){const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(L,3));const m=new T.Mesh(q,mat(0xd6008f,op,dt));m.renderOrder=ro;g.add(m)}}
+  const ph=Math.max(26,(D.r||600)*.045),post=new T.Mesh(new T.CylinderGeometry(.9,.9,ph,10),mat(0xd6008f,.95,false));post.position.set(X(e.x),y1+ph/2,Z(e.y));post.renderOrder=20;g.add(post);
+  if(!e.b){const m=new T.Mesh(new T.CylinderGeometry(14*KF,14*KF,4,28,1,true),mat(0xd6008f,.6,true));m.position.set(X(e.x),y0+2,Z(e.y));g.add(m)}
+  const cv=d.createElement('canvas'),c=cv.getContext('2d'),F='800 84px Barlow, Arial, sans-serif';c.font=F;const tw=Math.ceil(c.measureText(k.t).width)+80;cv.width=tw;cv.height=132;c.font=F;c.fillStyle='#d6008f';c.strokeStyle='#fff';c.lineWidth=8;const R=60;c.beginPath();c.moveTo(R+4,4);c.arcTo(tw-4,4,tw-4,128,R);c.arcTo(tw-4,128,4,128,R);c.arcTo(4,128,4,4,R);c.arcTo(4,4,tw-4,4,R);c.closePath();c.fill();c.stroke();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(k.t,tw/2,70);
+  const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false,transparent:true,sizeAttenuation:false}));const sh=.052;tag.scale.set(sh*tw/132,sh,1);tag.center.set(.5,0);tag.position.set(X(e.x),y1+ph,Z(e.y));tag.renderOrder=21;g.add(tag);
+  sc.add(g);d._uf3=g;
+  if(!k.seen){k.seen=1;const t=new T.Vector3(X(e.x),y0,Z(e.y)),off=v.cam.position.clone().sub(v.ctl.target),L=e.b?Math.max(b.b[1]-b.b[0],b.b[3]-b.b[2])*KF:40,want=Math.max(190,L*2.3)/Math.min(1,Math.max(.45,v.cam.aspect||1));off.setLength(Math.min(Math.max(off.length()*.2,want),v.ctl.maxDistance));v.ctl.target.copy(t);v.cam.position.copy(t).add(off);v.ctl.update()}}
+function unitFind(fr,id){   // the box above the site map
+  if(S.uf&&S.uf.id!==id)S.uf=null;let d;try{d=fr.contentDocument}catch{return}if(!d||!d.body||d.querySelector('.ufb'))return;const sv=mapSvg(d);if(!sv||!sv.closest('main'))return;let L=ufIndex(d);if(!ufOn(d,L))return;
+  const park=/mobile|manufactured|\bRV\b/i.test(ufOcc(d)),bl=!L.some(e=>/\d/.test(e.t)),word=park?'space':/moorage/i.test(ufOcc(d))?'slip':bl?'building':'unit';
+  const st=d.createElement('style');st.textContent='.ufb{position:relative;z-index:30;display:flex;gap:6px;margin:0 0 8px;font-family:Barlow,system-ui,sans-serif;text-align:left}.ufb.z{position:fixed;z-index:2505;left:10px;top:calc(12px + env(safe-area-inset-top));width:min(330px,calc(100vw - 440px));margin:0}@media(max-width:800px){.ufb.z{top:calc(66px + env(safe-area-inset-top));width:auto;right:10px}}.ufb .ufi{position:relative;flex:1;min-width:0}.ufb input{width:100%;box-sizing:border-box;height:46px;padding:0 46px 0 14px;border:2px solid #5a6b7b;border-radius:10px;background:var(--bg,#fff);color:var(--ink,#111);font:600 17px Barlow,system-ui,sans-serif;margin:0;-webkit-appearance:none;appearance:none}.ufb input:focus{outline:3px solid #d6008f66;border-color:#d6008f}.ufb.has input{border-color:#d6008f;background:#d6008f;color:#fff}.ufb button{font-family:inherit;cursor:pointer}.ufb .uft{position:absolute;right:2px;top:2px;width:44px;height:42px;border:0;background:none;color:inherit;font-size:20px;font-weight:700;line-height:1}.ufb.has .uft{color:#fff}.ufl{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:min(320px,46vh);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg,#fff);color:var(--ink,#111);border:1px solid #8a97a3;border-radius:10px;box-shadow:0 8px 24px #0005}.ufl[hidden]{display:none}.ufl button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 14px;border:0;border-bottom:1px solid #8a97a344;background:none;color:inherit;text-align:left;font-size:15px}.ufl button b{font-size:18px;white-space:nowrap}.ufl button:hover,.ufl button.on{background:#d6008f22}.ufl p{margin:0;padding:10px 14px;font-size:15px;line-height:1.35}.uf3{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);background:#d6008f;color:#fff;border:2px solid #fff;border-radius:24px;padding:0 4px 0 16px;font:700 16px Barlow,system-ui,sans-serif;box-shadow:0 3px 12px #0006}.uf3[hidden]{display:none}.uf3 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uf3 button{flex:none;width:44px;height:44px;border:0;background:none;color:#fff;font-size:20px;font-weight:700;cursor:pointer}@media print{.ufb,g.uf{display:none!important}}';d.head.append(st);
+  const box=d.createElement('div');box.className='ufb';box.setAttribute('role','search');box.innerHTML='<div class="ufi"><input type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="ufl"><button type="button" class="uft"></button><div class="ufl" id="ufl" role="listbox" hidden></div></div>';
+  sv.before(box);const inp=box.querySelector('input'),tg=box.querySelector('.uft'),ls=box.querySelector('.ufl');inp.placeholder='Find a '+word+(bl?'':park?' or home number':' or address number');inp.setAttribute('aria-label',inp.placeholder);
+  const v3=d.getElementById('v3d');let chip=null;if(v3){chip=d.createElement('div');chip.className='uf3';chip.hidden=true;chip.innerHTML='<span></span><button type="button" aria-label="Clear the highlight">✕</button>';v3.append(chip);chip.querySelector('button').onclick=e=>{e.stopPropagation();pick(null)}}
+  let hits=[],cur=-1,k=null,fresh=0;
+  const say=x=>{const w=ufWhat(x.e);return x.e.w||/^building/i.test(w)&&x.e.bl?(x.e.w?'':'Building ')+x.t:(/^\d{4,}$/.test(x.t)?'':word[0].toUpperCase()+word.slice(1)+' ')+x.t+(w&&!/^(space|home|slip|lot)$/i.test(w)?' · '+w:'')};
+  const state=()=>{box.classList.toggle('has',!!k);tg.textContent=k||inp.value?'✕':'▾';tg.setAttribute('aria-label',k||inp.value?'Clear':'Show all');if(chip){chip.hidden=!k;chip.firstChild.textContent=k?say(k):''}};
+  const hide=()=>{ls.hidden=true;inp.setAttribute('aria-expanded','false');cur=-1};
+  const show=(q,note)=>{if(!fresh){L=ufIndex(d);fresh=1}hits=ufFind(L,q);ls.innerHTML='';if(note){const p=d.createElement('p');p.textContent=note;ls.append(p)}
+    if(!hits.length){const p=d.createElement('p');p.textContent='“'+q.trim()+'” isn’t on this plan’s map. It may not have been drawn or numbered yet.';ls.append(p)}
+    hits.slice(0,600).forEach((h,i)=>{const b=d.createElement('button');b.type='button';b.setAttribute('role','option');b.dataset.i=i;const t=d.createElement('b'),s=d.createElement('span');t.textContent=h.t;s.textContent=[h.t!==h.e.t?'in '+h.e.t:'',ufWhat(h.e)].filter(Boolean).join(' · ');b.append(t,s);b.onclick=()=>pick(h);ls.append(b)});ls.scrollTop=0;ls.hidden=false;inp.setAttribute('aria-expanded','true')};
+  const v3sync=()=>{if(!v3||v3.hidden)return;let n=0;const go=()=>{if(!d.defaultView||v3.hidden)return;if(d.defaultView.__v3){setTimeout(()=>{try{uf3d(d,k)}catch(e){console.warn(e)}},k&&!k.seen?350:0)}else if(n++<400)setTimeout(go,100)};go()};
+  function pick(h,quiet){k=h?{e:h.e,t:h.t,seen:h.seen}:null;S.uf=k?{id,t:k.t,n:ufN(k.e.t),b:k.e.b?k.e.b.id:null}:null;inp.value=k?say(k):'';hide();state();ufDraw(d,sv,k);v3sync();if(quiet)return;inp.blur();
+    if(k&&d._qzTo&&sv.classList.contains('qzon'))d._qzTo(k.e.b?k.e.b.P:[[k.e.x-14,k.e.y-14],[k.e.x+14,k.e.y+14]]);
+    else if(k){const g=sv.querySelector('g.uf');if(g){const r=g.getBoundingClientRect(),y=fr.getBoundingClientRect().top+r.top,H=innerHeight;if(y<120||y+r.height>H-20)scrollTo({top:Math.max(0,scrollY+y-Math.max(130,(H-r.height)/2)),behavior:'smooth'})}}}
+  inp.onfocus=()=>{fresh=0;if(k)inp.select();else show(inp.value)};inp.oninput=()=>{if(k){const v=inp.value;k=null;S.uf=null;ufDraw(d,sv,null);v3sync();inp.value=v}state();show(inp.value)};
+  inp.onkeydown=e=>{const o=[...ls.querySelectorAll('button')];if(e.key==='Escape'){e.stopPropagation();hide()}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(ls.hidden)show(k?'':inp.value);cur=Math.max(0,Math.min(o.length-1,cur+(e.key==='ArrowDown'?1:-1)));o.forEach((b,i)=>b.classList.toggle('on',i===cur));if(o[cur])o[cur].scrollIntoView({block:'nearest'})}
+    else if(e.key==='Enter'){e.preventDefault();if(k||!inp.value.trim())return;if(cur>=0&&hits[cur]){pick(hits[cur]);return}show(inp.value);if(!hits.length)return;const same=hits.filter(h=>h.s===hits[0].s);
+      if(hits[0].s<3&&same.length===1||hits.length===1)pick(hits[0]);else show(inp.value,hits[0].s<3?same.length+' matches. Tap the right one.':'No exact match. Tap one of these.')}};
+  tg.onclick=()=>{if(k||inp.value){pick(null,1);inp.value='';state()}else if(ls.hidden){fresh=0;show('')}else hide()};tg.addEventListener('pointerdown',e=>e.preventDefault());ls.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')e.preventDefault()});
+  d.addEventListener('pointerdown',e=>{if(!box.contains(e.target))hide()},true);
+  let raf=0;d._ufR=()=>{if(k&&!raf)raf=requestAnimationFrame(()=>{raf=0;ufDraw(d,sv,k)})};d._ufZ=on=>{box.classList.toggle('z',on===sv);hide();d._ufR()};d.defaultView.addEventListener('resize',d._ufR);
+  if(v3)new d.defaultView.MutationObserver(v3sync).observe(v3,{attributes:true,attributeFilter:['hidden']});
+  if(S.uf){const u=S.uf,e=L.find(e=>ufN(e.t)===u.n&&(e.b?e.b.id:null)===u.b);if(e)pick({e,t:u.t},1);else S.uf=null}state()}
 function jumpBar(fr){const bar=$('#jbar');if(!bar)return;let d;try{d=fr.contentDocument}catch{return}if(!d)return;
   const h2=t=>[...d.querySelectorAll('h2')].find(h=>h.textContent.trim().toLowerCase().startsWith(t));
   const first=(...ts)=>ts.map(h2).filter(Boolean).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
