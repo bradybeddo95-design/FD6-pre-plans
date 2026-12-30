@@ -174,7 +174,7 @@ let timer=setTimeout(()=>{if(!S.loaded){banner('Saved plans can’t be reached y
   db.collection('changes').onSnapshot(s=>{S.changes=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
   // requests/<uid>: plan requests from people who can view the app but not edit it (only admins can read them all)
   db.collection('requests').onSnapshot(s=>{S.admin=true;S.reqs=s.docs.map(d=>({uid:d.id,v:d,...d.data()}));render()},()=>{S.admin=false;S.reqs=[];render()});
-  db.collection('field').onSnapshot(s=>{S.field={};s.docs.forEach(d=>S.field[d.id]=d.data());mergeF();render()},()=>{});
+  db.collection('field').onSnapshot(s=>{S.field={};s.docs.forEach(d=>S.field[d.id]=d.data());Object.entries(S._pend||{}).forEach(([k,v])=>{const f=S.field[k];if(f&&String(f.updatedAt||'')>=String(v.updatedAt||''))delete S._pend[k];else S.field[k]=v});mergeF();render()},()=>{});
   db.collection('unplaced').onSnapshot(s=>{S.unp={};s.docs.forEach(d=>S.unp[d.id]=d.data());if($('#nlist'))renderNeed()},()=>{});db.collection('existing').onSnapshot(s=>{S.ex={};s.docs.forEach(d=>S.ex[d.id]=d.data());if($('#nlist'))renderNeed();if($('#cv')){drawParcels();drawPop()}const v=view();if(v==='library'||v==='plan')render()},()=>{});
   db.collection('auto').onSnapshot(s=>{S.auto={};s.docs.forEach(d=>S.auto[d.id]=d.data());if(view()==='queue')render()},()=>{});
   db.collection('removed').onSnapshot(s=>{S.rm={};s.docs.forEach(d=>S.rm[d.id]=d.data());if($('#nlist'))renderNeed();if($('#cv')){drawParcels();drawPop()}},()=>{});
@@ -196,7 +196,10 @@ function undoBtn(){const id=location.hash.slice(6),st=S.undo&&S.undo[id];['qundo
 function undoKey(e){if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||(e.key||'').toLowerCase()!=='z')return;if(!S.qe)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(input|textarea|select)$/i.test(t.tagName||'')))return;e.preventDefault();undoQuick()}
 document.addEventListener('keydown',undoKey);
-async function saveF(id,data){undoPush(id,data);try{const ref=S.db.collection('field').doc(id);const cur=S.field[id]||{};const p=S.plans.find(x=>x.id===id)||{};await ref.set({quick:p.quick||null,dissem:p.dissem||null,...cur,...data,updatedAt:new Date().toISOString(),...(S.uid?{updatedBy:S.uid}:{})});return true}catch(e){toast('Not saved: '+(e.code||e.message));return false}}
+async function saveF(id,data){undoPush(id,data);try{const ref=S.db.collection('field').doc(id);const cur=S.field[id]||{};const p=S.plans.find(x=>x.id===id)||{};const doc={quick:p.quick||null,dissem:p.dissem||null,...cur,...data,updatedAt:new Date().toISOString(),...(S.uid?{updatedBy:S.uid}:{})};
+  // Brady 12-30: a move/resize must stick the first time: use the new copy at once (later edits build on it, redraws don't snap it back)
+  S._pend=S._pend||{};S._pend[id]=doc;S.field[id]=doc;mergeF();
+  try{await ref.set(doc);return true}catch(e){if(S._pend[id]===doc){delete S._pend[id];if(S.field[id]===doc){if(cur&&Object.keys(cur).length)S.field[id]=cur;else delete S.field[id]}mergeF();render()}throw e}}catch(e){toast('Not saved: '+(e.code||e.message));return false}}
 async function save(id,data){try{await S.db.collection('plans').doc(id).update({...data,updatedAt:new Date().toISOString(),...(S.uid?{updatedBy:S.uid}:{})});return true}catch(e){toast('Not saved: '+(e.code||e.message));return false}}
 
 /* ---------- routing ---------- */
@@ -659,7 +662,7 @@ function itemPop(d,sv,G,ev,id,ps){d.querySelectorAll('.qpop,g.qprev').forEach(x=
   const cls=()=>{box.remove();G.forEach(g=>{if(g.tf)g.w.setAttribute('transform',g.tf);else g.w.removeAttribute('transform')})};
   [['rl',()=>r=(r-5)%360],['rr',()=>r=(r+5)%360],['zm',()=>z=Math.max(.5,Math.round((z-.25)*100)/100)],['zp',()=>z=Math.min(3,Math.round((z+.25)*100)/100)]].forEach(([k,f])=>{box.querySelector('[data-'+k+']').onclick=e=>{e.preventDefault();f();prev()}});
   box.querySelector('[data-x]').onclick=cls;
-  const save=async(back,del)=>{box.remove();const q=structuredClone(p.quick||{});q.moves=q.moves||[];
+  const save=async(back,del)=>{box.remove();const q=structuredClone((S.plans.find(x=>x.id===id)||p).quick||{});q.moves=q.moves||[];
     G.forEach(g=>{const i=q.moves.findIndex(x=>x.k===g.k&&same(x));if(back||(!del&&!g.dx&&!g.dy&&!r&&z===1)){if(i>=0)q.moves.splice(i,1);return}
       const n={...(isMain?{}:{m:mi,w:(sv.getAttribute('aria-label')||'').slice(0,60)}),k:g.k,dx:g.dx,dy:g.dy,...(r||z!==1?{r,z,cx,cy}:{}),...(del?{del:true}:{}),...stamp()};if(i>=0)q.moves[i]=n;else q.moves.push(n)});
     if(back)G.forEach(g=>{g.w.removeAttribute('transform');g.w.removeAttribute('display')});if(del)G.forEach(g=>g.w.setAttribute('display','none'));
@@ -738,8 +741,11 @@ function armMove(fr,id){
       if(await saveF(id,{quick:q}))toast('Moved')};
     sv.addEventListener('pointermove',mv);sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up)};
   ps.forEach(v=>v.addEventListener('pointerdown',d._mvh,true))}
+const MIRK=new Set(['knox','lock','fdc','riser','facp','gas','elec','water','stand','piv','elev','stair','roof','rtu','dext','other']);
+function mirNear(M,u,b){const D=q=>Math.hypot(Math.max(q[0]-u.x,0,u.x-q[1]),Math.max(q[2]-u.y,0,u.y-q[3])),k=Math.min(b[1]-b[0],b[3]-b[2]),me=D(b);if(me<=Math.max(3,.08*k))return true;
+  if(!MIRK.has(u.i)||me>Math.min(25,.25*k))return false;return (M.all||[]).every(q=>q.join()===b.join()||D(q)>=me*1.5)}
 function mirrorSvgs(d){if(d._mir)return d._mir;const out=[];d._mir=out;try{
-  const sc=[...d.querySelectorAll('script')].find(s=>s.textContent.includes('const D='));if(!sc)return out;const s=sc.textContent,i=s.indexOf('const D=')+8,j=s.indexOf(';\n',i);const D=JSON.parse(s.slice(i,j));if(!D.svg||!D.bl)return out;
+  const sc=[...d.querySelectorAll('script')].find(s=>s.textContent.includes('const D='));if(!sc)return out;const s=sc.textContent,i=s.indexOf('const D=')+8,j=s.indexOf(';\n',i);const D=JSON.parse(s.slice(i,j));if(!D.svg||!D.bl)return out;out.all=D.bl.filter(b=>b.b).map(b=>b.b);
   const words=t=>(t||'').toLowerCase().match(/[a-z0-9]+/g)||[],sim=(a,b)=>{if(!a.length||!b.length)return 0;const m={};a.forEach(w=>m[w]=(m[w]||0)+1);let c=0;b.forEach(w=>{if(m[w]>0){m[w]--;c++}});return 2*c/(a.length+b.length)};
   const keyW={};Object.keys(D.svg).forEach(k=>{if(k==='map')return;try{const x=new DOMParser().parseFromString(D.svg[k],'image/svg+xml');keyW[k]=words([...x.querySelectorAll('text')].map(t=>t.textContent).join(' '))}catch{}});
   const ms=mapSvg(d);placeable(d).forEach(sv=>{if(sv===ms)return;const w=words([...sv.querySelectorAll('text')].filter(t=>!t.closest('g.qu,g.qleg')).map(t=>t.textContent).join(' '));let best=0,ks=[];
@@ -760,8 +766,8 @@ function drawUnits(d,units){
       iconInto(d,gi,u.i,u.x,u.y,fs,u.t);if(ur||(u.z&&u.z!==1))gi.setAttribute('transform',`translate(${u.x} ${u.y}) rotate(${ur}) scale(${u.z||1}) translate(${-u.x} ${-u.y})`);
       gi.append(d.createElementNS(SVGNS,'title'));gi.lastChild.textContent=u.t?ic[0]+': '+u.t:ic[0];
       g.append(gi);
-      if(u.m==null)mirrorSvgs(d).forEach(o=>{const [x0,x1,z0,z1]=o.b;const pd=Math.max(3,.08*Math.min(x1-x0,z1-z0));if(!(u.x>=x0-pd&&u.x<=x1+pd&&u.y>=z0-pd&&u.y<=z1+pd)||x1<=x0||z1<=z0)return;
-        const vbL=o.sv.viewBox.baseVal,cl=(v,a,w)=>w?Math.min(a+w,Math.max(a,v)):v;const lx=cl(o.V[0]+(u.x-x0)/(x1-x0)*o.V[2],vbL.x,vbL.width),ly=cl(o.V[1]+(u.y-z0)/(z1-z0)*o.V[3],vbL.y,vbL.height),tg2=turnG(o.sv);let g2=tg2.querySelector(':scope>g.qu');if(!g2){g2=d.createElementNS(SVGNS,'g');g2.setAttribute('class','qu');tg2.append(g2)}
+      if(u.m==null)mirrorSvgs(d).forEach(o=>{const [x0,x1,z0,z1]=o.b;if(x1<=x0||z1<=z0||!mirNear(mirrorSvgs(d),u,o.b))return;const f2=fsOf(o.sv),hw=f2*.62*(u.z||1);
+        const vbL=o.sv.viewBox.baseVal,cl=(v,a,w,e)=>w>2*hw+(e||0)?Math.min(a+w-hw-(e||0),Math.max(a+hw,v)):v;const lx=cl(o.V[0]+(u.x-x0)/(x1-x0)*o.V[2],vbL.x,vbL.width,u.i==='fdc'?f2*2.8*(u.z||1):0),ly=cl(o.V[1]+(u.y-z0)/(z1-z0)*o.V[3],vbL.y,vbL.height),tg2=turnG(o.sv);if(units.some(w=>w.i===u.i&&w.m!=null&&placeable(d)[w.m]===o.sv&&Math.hypot(w.x-lx,w.y-ly)<f2*2.5))return;let g2=tg2.querySelector(':scope>g.qu');if(!g2){g2=d.createElementNS(SVGNS,'g');g2.setAttribute('class','qu');tg2.append(g2)}
         const gm=d.createElementNS(SVGNS,'g');gm.setAttribute('class','qmir');gm.setAttribute('style','pointer-events:none');iconInto(d,gm,u.i,lx,ly,fsOf(o.sv),u.t);
         const r2=(u.r||0)-turnA(o.sv);if(r2||(u.z&&u.z!==1))gm.setAttribute('transform',`translate(${lx} ${ly}) rotate(${r2}) scale(${u.z||1}) translate(${-lx} ${-ly})`);gm.append(d.createElementNS(SVGNS,'title'));gm.lastChild.textContent=(u.t?ic[0]+': '+u.t:ic[0])+' (placed on the site map)';g2.append(gm)});
       return}
@@ -1373,7 +1379,7 @@ function armCtx(fr,id){let d;try{d=fr.contentDocument}catch{return}if(!d)return;
       else if(k==='unit'){d._addUnit=true;const q0=S.qu;S.qu='icon';tap(sv,X,Y);S.qu=q0}
       else if(k==='draw'||k==='erase')lineMode(k,sv,X,Y);
       else if(k==='uedit'){d._tapQu={idx:+hit.unit.getAttribute('data-qu'),t:Date.now()};tap(sv,X,Y,hit.unit)}
-      else if(k==='udel'){const q=structuredClone(p.quick||{});q.units=(q.units||[]).filter((_,i)=>i!==+hit.unit.getAttribute('data-qu'));if(await saveF(id,{quick:q}))toast('Deleted')}
+      else if(k==='udel'){const q=structuredClone((S.plans.find(x=>x.id===id)||p).quick||{});q.units=(q.units||[]).filter((_,i)=>i!==+hit.unit.getAttribute('data-qu'));if(await saveF(id,{quick:q}))toast('Deleted')}
       else if(k==='iturn'||k==='idel'){const el=hit.el,items=mvItems(sv),key=items.get(el);if(!key)return;let w=el.parentNode;if(!(w.classList&&w.classList.contains('qmv'))){w=d.createElementNS(SVGNS,'g');w.setAttribute('class','qmv');el.before(w);w.append(el)}
         const tf=w.getAttribute('transform')||'',t0=tf.match(/-?[\d.]+/g)||[0,0],rest=tf.replace(/^\s*translate\([^)]*\)/,'');const G=[{el,w,tf,rest,k:key,ox:+t0[0],oy:+t0[1],dx:+t0[0],dy:+t0[1]}];
         itemPop(d,sv,G,{pageX:e.pageX,pageY:e.pageY},id,ps);if(k==='idel'){const dl=d.querySelector('.qpop [data-del]');if(dl)dl.click()}}
@@ -1426,7 +1432,7 @@ function armPlace(fr,id){
         const mvF=m=>{const q=sv.createSVGPoint();q.x=m.clientX;q.y=m.clientY;const a2=q.matrixTransform(turnG(sv).getScreenCTM().inverse());at.x=a2.x;at.y=a2.y;pos();ln.at(m)};
         const up=()=>{ln.end();pv.removeEventListener('pointermove',mvF);pv.removeEventListener('pointerup',up);pv.removeEventListener('pointercancel',up);pv.style.cursor='grab';d._pvT=Date.now()};
         pv.addEventListener('pointermove',mvF);pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up)})}
-    const done=async(units,msg)=>{cls();const q=structuredClone(p.quick||{});q.units=units;if(await saveF(id,{quick:q}))toast(msg)};
+    const done=async(units,msg)=>{cls();const q=structuredClone((S.plans.find(x=>x.id===id)||p).quick||{});q.units=units;if(await saveF(id,{quick:q}))toast(msg)};
     const ok=()=>{const t=inp.value.trim();if(!t&&!icon){cls();return}const u=structuredClone((p.quick||{}).units||[]);const extra=icon?{i:sel.value,r:rz.r,z:rz.z,...stamp()}:{r:rz.r,z:rz.z,...stamp()};if(icon)S.qi=sel.value;
       if(cur)u[idx]={...u[idx],t,...extra};else{const n={x:Math.round(at.x*10)/10,y:Math.round(at.y*10)/10,t,...extra};if(!isMain){n.m=mi;n.w=(sv.getAttribute('aria-label')||'').slice(0,60)}u.push(n);if(icon)S.qadd=null}done(u,icon?(cur?'Icon changed':'Icon placed'):(cur?'Unit number changed':'Unit number added'))};
     box.querySelector('.ok').onclick=ok;inp.onkeydown=k=>{if(k.key==='Enter')ok();if(k.key==='Escape')cls()};
