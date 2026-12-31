@@ -561,6 +561,9 @@ function gateGlyph(d,host,cx,cy,s,cls){const w=s*.85,P=`M${cx-w},${cy}H${cx+w}`;
 function findLegend(sv){   // the map legend: the <g> holding the "Hydrant" key text whose first child is the box <rect>
   for(const tx of sv.querySelectorAll('text')){if(!/hydrant/i.test(tx.textContent))continue;let g=tx.parentElement;
     while(g&&g!==sv){const r=g.firstElementChild;if(g.tagName==='g'&&r&&r.tagName==='rect'&&+r.getAttribute('height')>20)return g;g=g.parentElement}}return null}
+function legendFit(d){d.querySelectorAll('svg').forEach(sv=>{try{const L=findLegend(sv);if(!L||L.dataset.qh==null)return;L.setAttribute('transform',L.dataset.qt||'');
+  const vb=(sv.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);if(vb.length<4)return;const M=sv.getScreenCTM();if(!M)return;const r=L.getBoundingClientRect(),pt=sv.createSVGPoint();pt.x=r.left;pt.y=r.bottom;const b=pt.matrixTransform(M.inverse()).y;
+  const over=b-(vb[1]+vb[3])+2;if(over>0)L.setAttribute('transform','translate(0 '+(-over).toFixed(1)+') '+(L.dataset.qt||''))}catch(e){console.warn(e)}})}
 function legendIcons(d,sv,kinds){   // Brady 12-10: placed icons are icon-only on the map; their names go in the legend
   sv.querySelectorAll('.qleg').forEach(e=>e.remove());const L=findLegend(sv);
   if(L&&L.dataset.qh){const r=L.firstElementChild;r.setAttribute('height',L.dataset.qh);if(L.dataset.qt!=null)L.setAttribute('transform',L.dataset.qt);delete L.dataset.qh}
@@ -1226,8 +1229,8 @@ function printExtras(html,p){const doc=new DOMParser().parseFromString(html,'tex
   return '<!DOCTYPE html>'+doc.documentElement.outerHTML}
 function mapUpPrint(doc){const h=doc.querySelector('header.top'),mp=doc.querySelector('main .mapfig')||doc.querySelector('main>.planbox'),qk=doc.querySelector('main .quick'),x=doc.querySelector('.p3d');if(!h||!mp||!qk)return;
   doc.querySelectorAll('.mu-n,.mu-d,.mu-w').forEach(e=>e.remove());doc.querySelectorAll('style').forEach(e=>{if(e.textContent.startsWith('.mu-n,.mu-d,.mu-w{display:none}'))e.remove()});mp.parentElement.classList.remove('mu');mp.after(qk);[...mp.parentElement.children].forEach(e=>{if(e.classList.contains('pbreak'))e.classList.add('mu3')});mp.classList.remove('pg1map');mp.classList.add('mu1');qk.classList.add('mu2');
-  if(x){const url=x.querySelector('a').href,L=h.querySelector('.fd6logo'),w=doc.createElement('div');w.className='muw';if(L)w.append(L);const a=doc.createElement('a');a.className='muq';a.href=url;const sv=x.querySelector('svg');if(sv)a.append(sv);const s=doc.createElement('span');s.textContent='Scan for 3D';a.append(s);w.append(a);h.append(w);
-    const ln=doc.createElement('p');ln.className='mulink';ln.append('Open 3D view: ');const la=doc.createElement('a');la.href=url;la.textContent=url;ln.append(la);h.append(ln);x.remove()}
+  if(x){const url=x.querySelector('a').href,L=h.querySelector('.fd6logo'),w=doc.createElement('div');w.className='muw';if(L)w.append(L);const a=doc.createElement('a');a.className='muq';a.href=url;a.target='_blank';a.rel='noopener';const sv=x.querySelector('svg');if(sv)a.append(sv);const s=doc.createElement('span');s.textContent='Scan for 3D';a.append(s);w.append(a);h.append(w);
+    const ln=doc.createElement('p');ln.className='mulink';ln.append('Open 3D view: ');const la=doc.createElement('a');la.href=url;la.target='_blank';la.rel='noopener';la.textContent=url;ln.append(la);h.append(ln);x.remove()}
   const st=doc.createElement('style');st.textContent='header.top{position:relative;padding-right:190px!important}header.top .mu-p,header.top .test,header.top .fedit{display:block!important}.muw{position:absolute;right:10px;top:8px;display:flex;gap:8px;align-items:flex-start}.muw .fd6logo{position:static!important;width:64px!important;height:64px!important;margin-top:6px}.mulink{margin:6px 0 0!important;font-size:12px!important;line-height:1.3;word-break:break-all}.mulink a{color:inherit;text-decoration:underline}.muq{position:static;width:84px;text-align:center;background:#fff;border-radius:6px;padding:4px;color:#111;text-decoration:none;font:700 11px/1.2 Barlow,system-ui,sans-serif}.muq svg{width:76px;height:76px;display:block}@media print{header.top{min-height:104px;padding-right:190px!important}.mu1 svg:not(li svg){max-height:6.2in!important;width:100%}.mu1{break-after:avoid;margin-top:6px}}';doc.head.append(st)}
 // Full name for sign-offs (Brady 12-11): asked once, kept on this device
 function fullName(){return new Promise(res=>{const saved=localStorage.getItem('d6fullname');if(saved){res(saved);return}
@@ -1264,7 +1267,7 @@ function openPrint0(p,html){
 }
 /* Print preview: apply the plan's own @media print rules on screen at letter width, then mark where pages break. */
 function paginate(f){
-  const d=f.contentDocument;if(!d)return;let css='';
+  const d=f.contentDocument;if(!d)return;legendFit(d);let css='';
   for(const sh of d.styleSheets){let rs;try{rs=sh.cssRules}catch{continue}for(const r of rs){if(r.media&&/print/.test(r.media.mediaText))for(const ir of r.cssRules){if(ir.selectorText)css+=ir.selectorText.split(',').map(x=>':root.pp '+x.trim().replace(/^:root/,'')).join(',')+'{'+ir.style.cssText+'}'}}}
   const st=d.createElement('style');st.textContent=css+':root.pp{background:#fff}:root.pp body{margin:0;overflow:visible}.pgb{position:absolute;left:-10px;right:-10px;height:0;border-top:2px dashed #c8102e;z-index:30;pointer-events:none}.pgb span{position:absolute;right:0;top:-11px;background:#c8102e;color:#fff;font:600 11px system-ui,sans-serif;padding:1px 6px;border-radius:3px}';
   d.head.append(st);d.documentElement.classList.add('pp');
