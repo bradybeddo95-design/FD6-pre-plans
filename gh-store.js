@@ -6,7 +6,7 @@
      status (Editing first draft -> Field checking -> Complete).
    - Without a key, quick edits and change requests are kept on that device only. */
 (function(){
-  'use strict';console.log('gh-store v3');
+  'use strict';console.log('gh-store v4');
   // Which repository? Worked out from the web address: https://OWNER.github.io/REPO/
   const host=location.hostname, seg=location.pathname.split('/').filter(Boolean)[0]||'';
   const GH=window.GH_REPO||{owner:host.endsWith('.github.io')?host.split('.')[0]:'',repo:host.endsWith('.github.io')?(seg&&!/\.html?$/.test(seg)?seg:host):'',branch:'main',path:'db.json'};
@@ -55,7 +55,9 @@
 
   async function write(c,id,op,d){
     // plans/ (status moves, new requests) and requests/ are for editors only, like the Claude app
-    if((c==='plans'||c==='removed'||c==='existing')&&!canWrite)throw err('permission-denied','Only editors can change this. Add your editor key (top right).');
+    // Brady 12-30 sandbox: anyone may practice moving a plan between Field checking and Complete; without a key it stays on this device
+    const stOnly=c==='plans'&&op==='update'&&d&&Object.keys(d).every(k=>/^(status|draftAt|completedAt|fieldCheckedAt|fieldCheckedByName|updatedAt|updatedBy)$/.test(k));
+    if((c==='plans'||c==='removed'||c==='existing')&&!canWrite&&!stOnly)throw err('permission-denied','Only editors can change this. Add your editor key (top right).');
     if(op==='update'){const cur=(view()[c]||{})[id];if(!cur)throw err('not-found')}
     const o={c,id,op,d:d===undefined?undefined:clone(d)};
     if(!canWrite){local.push(o);ls(LS.local,local);notify();localNote();return}
