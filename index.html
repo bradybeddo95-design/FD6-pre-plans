@@ -1078,7 +1078,7 @@ function mapUp(doc,done,te){const h=doc.querySelector('header.top'),mp=doc.query
   const p=[...h.querySelectorAll('p')].find(x=>!x.classList.contains('fedit')),t=p?p.textContent.trim():'',nm=(x=>x.length>60?'':x)(t.split(/[:.]\s|[:.]$/)[0]);
   const el=(tag,c,x)=>{const e=doc.createElement(tag);e.className=c;e.textContent=x;return e};
   if(p){p.classList.add('mu-p');if(nm)p.before(el('p','mu-n',nm));if(t.length>nm.length+2)mp.after(el('p','mu-d',t))}
-  h.append(el('p','mu-w',(done?'':'Not field-verified. ')+'Not an official Fire District 6 plan.'));
+  if(!done)h.append(el('p','mu-w','Not field-verified.'));
   const st=doc.createElement('style');st.textContent='.mu-n,.mu-d,.mu-w{display:none}@media screen and (max-width:600px){header.top{padding:10px 62px 8px 14px!important}header.top h1{font-size:26px!important;margin:0}header.top .mu-p,header.top .test,header.top .unoff,header.top .fedit{display:none!important}header.top .mu-n{display:block;margin:2px 0 0;font-size:15px;line-height:1.25}header.top .mu-w{display:block;margin:4px -50px 0 0;font-size:12px;line-height:1.3;font-weight:700;color:#c8102e}.mu{padding-top:6px!important}.mu>.mu-m{margin:0!important}.mu>.mu-d{order:-2;display:block;margin:10px 0 0}}';doc.head.append(st)}
 function applyQuick(html,q,done){
   const {doc}=parsePlan(html);q=q||{};
